@@ -10,7 +10,7 @@ description: >-
 >
 > _- C.S. Lewis in his Reflections on the Psalms_
 
-Preparing for interviews is a stressful task. There is an enormous amount of resources available in the internet, multiple repositories, there are even companies that help students prepare for interviews at the Big Tech companies. The idea here is to create an web based accessible version of these resources, optimized across devices so people on this journey can benefit from it no matter where they are from.
+Preparing for interviews is a stressful task. There is an enormous amount of resources available in the internet, multiple repositories, there are even companies that help students prepare for interviews at the Big Tech companies. The idea here is to create a web-based accessible version of these resources, optimized across devices so people on this journey can benefit from it no matter where they are from.
 
 This book does not cover the topics in depth, it covers just enough to get you ready for the interview. The assumption here is that the person using it is already familiar with the topic and is here to brush up on the same. Additional resources for someone eager to explore the topic in depth is added. **In short, don't use this as textbook, use it as a revision note.**
 

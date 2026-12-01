@@ -2,3 +2,5 @@ _build/latex/
 _build/pdf/
 *.pdf
 printpdf.py
+proposals/
+gap-analysis-and-roadmap.md
