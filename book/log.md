@@ -4,6 +4,14 @@ description: The journey of the book so far
 
 # Log
 
+**Month of Dec, 2026**
+
+* Added 54 new interview questions with step-by-step solutions and formulas across 14 pages:
+  * **Statistics & Probability:** [Probability Basics](statistics/probability-basics.md), [Probability Distribution](statistics/probability-distribution.md), [Hypothesis Testing](statistics/hypothesis-testing.md), and [A/B Test](statistics/a-b-test.md)
+  * **Algorithms, Model Building & NLP:** [Bias/Variance Tradeoff](algorithms/bias-variance-tradeoff.md), [Regression](algorithms/regression.md), [Classification](algorithms/classification.md), [Clustering](algorithms/clustering.md), [Model Building Overview](model-building/overview.md), and [Lexical Processing](nlp/lexical-processing.md)
+  * **Coding & SQL:** [Python Basics](python/basics.md), [Python Statistics](python/statistics.md), and [SQL Problems](sql/problems.md)
+  * **Analytical Thinking:** [Business Scenarios](analytical-thinking/business-scenarios.md)
+
 **Month of Sep, 2025**
 
 * Well sad news, Gitbook has decided to nerf and remove features from its free tier, so there are things which might stop working here pretty soon. The paid tiers are pretty costly for us to afford, but we will keep this website up as long as possible. If you find this helpful, please spread the word and consider donating using the Buy me a coffee button at the top. Given the current job market, we feel this resource might be more relevant than ever.

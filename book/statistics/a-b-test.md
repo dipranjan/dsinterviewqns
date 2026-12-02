@@ -230,3 +230,155 @@ If there is a statistically significant increase in conversion rate, and uninsta
 And lastly, if there is no statistically significant increase in conversion rate — I would recommend not implementing the test.
 
 <mark style="color:red;">INTERVIEWER —</mark> That all sounds good. Thanks for your response.
+
+## Questions
+
+<details>
+
+<summary>[LYFT] Driver App Feature Experiment</summary>
+
+Suppose Lyft adds new UI capabilities to its driver-facing app with the goal of increasing the number of completed rides. How would you design and analyze an experiment to determine whether the updated app outperforms the original version?
+
+**Answer**
+
+**1. Clarify Goal & Formulate Hypotheses**
+
+First, clarify what "better" means operationally—e.g., increasing completed rides per active driver hour without hurting reliability or driver retention.
+
+* $$H_0$$: There is no difference in average completed rides per active driver between the updated driver app and the original version.
+* $$H_1$$: The updated driver app changes average completed rides per active driver.
+
+**2. Define Metrics & Guardrails**
+
+* **Primary (Driver) Metric:** Completed rides per active driver (or ride acceptance rate / dispatch-to-trip conversion).
+* **Secondary Metrics:** Online hours per driver, time-to-accept a ride request, driver navigation completion time, and driver cancellation rate.
+* **Guardrail Metrics:** App crash rate and latency, driver churn/app uninstalls, driver earnings per hour, and rider pickup ETA (ensuring extra UI elements do not distract drivers or slow down pickups).
+
+**3. Experiment Design & Marketplace Edge Cases**
+
+* **Network Effects (SUTVA Violation):** In a two-sided ride-sharing marketplace, drivers in the same city compete for the same pool of rider requests. If treatment drivers accept trips faster, they can cannibalize rides from control drivers, inflating the apparent treatment lift.
+  * *Mitigation:* If interference is expected to be high, avoid naive driver-level randomization and instead use **geo/city cluster randomization** or **time-based switchback testing** (alternating treatment and control across city-hour windows). If driver-level randomization is used for a localized UI change, stratify by city and driver tenure and explicitly monitor control-group utilization drops.
+* **Power, Sample Size & Duration:** Set significance level $$\alpha = 0.05$$, power $$1 - \beta = 0.80$$, and a practically meaningful Minimum Detectable Effect (MDE) that justifies engineering and rollout costs. Run the test for at least **1–2 full weeks** to cover weekday/weekend demand differences and allow **novelty or learning-curve effects** (drivers adapting to new UI controls) to stabilize.
+
+**4. Analysis & Rollout Decision**
+
+* **Sanity Checks:** Verify assignment balance with a Sample Ratio Mismatch (SRM) chi-square test and confirm pre-experiment metrics (e.g., historical rides per hour) are balanced across arms.
+* **Statistical Test:** Use a two-sample *t*-test (or cluster-robust / switchback variance estimators if geo- or time-clustered; apply CUPED with pre-period ride volume to reduce variance). Check guardrails with appropriate multiple-testing awareness.
+* **Decision:** Ship only if completed rides show a statistically and practically significant lift with no meaningful degradation in app stability, ETAs, or driver retention.
+
+</details>
+
+<details>
+
+<summary>[NETFLIX] Streaming Platform A/B Testing</summary>
+
+When running A/B tests on a subscription video streaming service like Netflix, which data and metrics should you track, and how does experimentation in streaming differ from traditional web or e-commerce A/B testing?
+
+**Answer**
+
+**1. Key Data & Metrics to Track**
+
+* **Engagement / Driver Metrics:** Qualified plays (e.g., viewing beyond a minimum threshold such as 5 minutes to filter accidental clicks), total streaming hours per account, series/title completion rate, and recommendation click-through rate (CTR).
+* **Long-Term Business Metrics:** Monthly subscription retention / churn rate, plan upgrades/downgrades, and active days per month.
+* **Guardrail Metrics:** Playback startup delay, rebuffering/error rate, browse-without-play abandonment rate, and customer support contacts.
+
+**2. How Streaming A/B Testing Differs from Traditional Web/E-Commerce Testing**
+
+* **Delayed Revenue Outcomes & Surrogate Metrics:** In e-commerce, checkout conversion occurs within minutes of exposure. In subscription streaming, renewal or cancellation happens weeks or months later. Experiments must therefore rely on validated short-term **proxy metrics** (e.g., qualified watch hours, repeat viewing) known to correlate with long-term retention.
+* **Account-Level (Household) Randomization:** Multiple family members and devices often share one subscription. Cookie- or session-level randomization causes inconsistent UX across devices and profile spillover, so randomization is typically done at the **account level**.
+* **Skewed, Zero-Inflated Distributions:** Watch time is heavily right-skewed (some binge-watch 10+ hours/day while others stream rarely). Standard mean *t*-tests lose power; teams commonly use **log transforms, capping/winsorization, non-parametric tests, or CUPED** using pre-experiment viewing history.
+* **Catalog Cannibalization & Seasonality:** A major title premiere or holiday weekend can overwhelm UI effects. Furthermore, boosting clicks on one show may simply shift watch time away from another (**catalog cannibalization**) rather than growing total engagement.
+* **Cold Start & Feedback Loops:** Personalization and ranking models need interaction history to adapt, so short tests can understate or distort long-term model behavior, requiring longer holdouts or interleaved ranking evaluations.
+
+</details>
+
+<details>
+
+<summary>[QUORA] Signup Funnel Experiment</summary>
+
+Suppose you want to test whether a new product feature increases user signups on a Q&A platform like Quora. How would you design this experiment, and which statistical test(s) would you apply?
+
+**Answer**
+
+**1. Clarify Goal & State Hypotheses**
+
+Confirm the exact definition of a signup (e.g., account creation vs. completed topic onboarding) and restrict eligibility to **logged-out visitors** landing on entry pages so already-signed-in users do not dilute the denominator.
+
+* $$H_0: p_{\text{treatment}} = p_{\text{control}}$$ (the feature has no effect on signup rate)
+* $$H_1: p_{\text{treatment}} \neq p_{\text{control}}$$ (two-sided, to detect both gains and unexpected regressions)
+
+**2. Metrics & Guardrails**
+
+* **Primary Metric:** Visitor-to-signup conversion rate ($$\text{completed signups} / \text{unique eligible visitors}$$).
+* **Secondary Metrics:** Onboarding completion rate, Day-1 and Day-7 activation (e.g., first answer read, upvote, or question posted).
+* **Guardrail Metrics:** Immediate page bounce rate, page load latency, organic SEO traffic health, and spam/low-quality account rate (ensuring aggressive prompts do not drive fake signups or push visitors away).
+
+**3. Experiment Design**
+
+* **Randomization Unit:** Anonymous visitor / device ID, triggered only at the point where the user becomes eligible to see the feature.
+* **Sample Size & Duration:** Using baseline conversion $$p_0$$, Minimum Detectable Effect $$\delta$$, significance level $$\alpha = 0.05$$, and power $$1 - \beta = 0.80$$, compute sample size per group:
+
+$$n \approx \frac{2\bar{p}(1 - \bar{p})(z_{1-\alpha/2} + z_{1-\beta})^2}{\delta^2}$$
+
+Run for at least **1–2 full weeks** to capture weekday/weekend traffic mixes and allow novelty effects to settle.
+* **Validity Checks:** Check for Sample Ratio Mismatch (SRM) via a chi-square goodness-of-fit test on the traffic split, filter known bot traffic, and watch for cross-device cookie fragmentation.
+
+**4. Statistical Tests**
+
+* **Two-Proportion *z*-Test (or Pearson Chi-Square Test):** Since signup is a binary outcome across independent visitors, test the difference in proportions using the pooled standard error:
+
+$$z = \frac{\hat{p}_t - \hat{p}_c}{\sqrt{\hat{p}(1 - \hat{p})\left(\frac{1}{n_t} + \frac{1}{n_c}\right)}}$$
+
+* **Edge Cases:** Use **Fisher's exact test** if expected conversion counts are very small, or **logistic regression** if adjusting for pre-assignment covariates (traffic source, device, country). When evaluating multiple secondary metrics, control false positives using Benjamini-Hochberg (FDR) or Bonferroni correction.
+
+</details>
+
+<details>
+
+<summary>[AIRBNB] Marketplace Experimentation Challenges</summary>
+
+What factors make designing A/B tests and interpreting metrics particularly challenging on a two-sided lodging marketplace like Airbnb?
+
+**Answer**
+
+* **Two-Sided Network Interference (SUTVA Violations):** Guests and hosts share constrained, unique inventory—each listing can only be booked once for a given set of dates. If a treatment helps treatment guests book faster, they remove inventory from control guests (**supply cannibalization**), biasing guest-level tests upward. Conversely, host-side treatments compete for the same pool of guest demand. Mitigations include **geo/market cluster randomization**, **switchback experiments**, or **bipartite graph randomization**.
+* **Low Frequency & Long Conversion Windows:** Travel happens infrequently; guests often search across weeks before booking, and stays occur months later. Downstream outcomes (check-in completion, cancellations, host reviews) suffer from long feedback loops and attrition.
+* **High Variance & Skewed Metrics:** Booking value (GMV) and nights booked span orders of magnitude (a one-night single room vs. a month-long luxury villa), lowering statistical power unless teams use **CUPED**, capping/winsorization, or non-parametric methods.
+* **Cross-Device & Multi-Person Journeys:** Travelers frequently research logged out on mobile and book later on desktop—or coordinate within a group—causing **identity fragmentation** and treatment leakage across sessions.
+* **Strong Seasonality & Geographic Heterogeneity:** Demand fluctuates heavily around holidays, local events, and weather; results in one city or season may fail to generalize, requiring stratified sampling and multi-week test horizons.
+* **Small Host Sample Sizes & Delayed Adoption:** Host-facing experiments have far fewer units per market than guest tests and often depend on hosts noticing and adopting a new tool.
+
+</details>
+
+<details>
+
+<summary>[AIRBNB] Experiment Duration & P-Value Pitfalls</summary>
+
+How do you determine how long to run an A/B test? What problems arise from relying solely on a fixed p-value threshold, and how can you work around them?
+
+**Answer**
+
+**1. Determining Experiment Duration**
+
+* **Power Analysis:** Calculate the required sample size $$N$$ per arm from the baseline metric variance $$\sigma^2$$ (or baseline rate $$p_0$$), desired Minimum Detectable Effect $$\delta$$, significance level $$\alpha$$ (commonly 0.05), and power $$1 - \beta$$ (commonly 0.80):
+
+$$N \approx \frac{2\sigma^2 (z_{1-\alpha/2} + z_{1-\beta})^2}{\delta^2}$$
+
+Divide total required samples ($$2N$$ for a 50/50 split) by daily eligible traffic to get the minimum number of days.
+* **Cycles & Lag Windows:** Even if traffic reaches $$2N$$ in two days, run for at least **1–2 full weeks** to cover day-of-week behavior, **novelty/primacy effects**, and the full conversion/booking lag window.
+
+**2. Problems with Relying Only on a Fixed P-Value Threshold**
+
+* **Peeking / Optional Stopping:** Continuously checking p-values and stopping as soon as $$p < 0.05$$ inflates the true false-positive rate well above 5%.
+* **Multiple Testing Inflation:** Evaluating many metrics or user segments at $$\alpha = 0.05$$ produces spurious hits by chance (with 20 independent tests, $$1 - 0.95^{20} \approx 64\%$$ chance of at least one false positive).
+* **Statistical vs. Practical Significance:** High-traffic experiments can turn negligible effects into $$p < 0.05$$, while underpowered tests can yield $$p > 0.05$$ for meaningful gains (*absence of evidence is not evidence of absence*).
+* **Misinterpretation & Binary Thinking:** A p-value measures $$P(\text{data as extreme} \mid H_0)$$, not $$P(H_0 \text{ is true})$$, and strips away effect magnitude and uncertainty.
+
+**3. Practical Workarounds**
+
+* **Control Stopping Rules:** Commit to a fixed sample/time horizon before launch, or use valid **sequential testing** frameworks (e.g., alpha-spending / O'Brien-Fleming boundaries or always-valid p-values via mSPRT) when early stopping is required.
+* **Control Multiplicity:** Pre-register one primary OEC, and adjust secondary/slice comparisons using **Bonferroni** (FWER) or **Benjamini-Hochberg** (FDR).
+* **Use Confidence Intervals & MDE:** Check whether the confidence interval excludes zero *and* meets the business MDE rather than checking $$p < 0.05$$ alone.
+* **Consider Bayesian Methods:** Compute posterior probabilities such as $$P(\text{lift} > 0 \mid \text{data})$$ and expected loss, which support continuous monitoring without fixed-horizon p-value inflation.
+
+</details>

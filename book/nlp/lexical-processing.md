@@ -19,3 +19,34 @@ In any large text document (say, a hundred thousand words), the word frequencies
 * Convert the data into tabular form:
   * **Bag of Words(BoW):** A table containing which word is present in which document, can be either count or binary
   * **tf-idf:** is a numerical statistic that is intended to reflect how important a word is to a document in a collection or corpus. The tf–idf value increases proportionally to the number of times a word appears in the document and is offset by the number of documents in the corpus that contain the word, which helps to adjust for the fact that some words appear more frequently in general. $$tf-idf = \frac{\text{freq of term 't' in doc 'd'}}{\text{total terms in 'd'}} * log \frac{\text{total number of docs}}{\text{total number of docs having term 't'}}$$
+
+## Questions
+
+<details>
+
+<summary>[GOOGLE] Identifying Synonyms in a Large Corpus</summary>
+
+Given a very large text corpus, how would you automatically identify pairs or groups of synonymous words?
+
+**Answer**
+
+The foundational idea is the **distributional hypothesis**: words that occur in similar surrounding contexts tend to share similar meanings. Identifying synonyms at scale typically involves generating distributional representations, retrieving nearest neighbors, and filtering out non-synonymous neighbors (such as antonyms).
+
+**1. Generating Word Representations**
+
+* **Count-based Co-occurrence + PPMI + SVD:** Construct a sparse word-context matrix counting how often words co-occur within a fixed window (e.g., $$\pm 5$$ tokens). Weight entries using **Positive Pointwise Mutual Information (PPMI)** so frequent stop words do not dominate, reduce dimensionality with truncated SVD (LSA), and compare word vectors using **cosine similarity**.
+* **Static Dense Embeddings (Word2Vec / GloVe / FastText):** Train Skip-gram/CBOW (Word2Vec) or global co-occurrence embeddings (GloVe) on the corpus. Synonyms map to nearby vectors under cosine similarity. **FastText** further incorporates subword character $$n$$-grams, helping capture rare words and morphological variants.
+* **Contextualized Embeddings & Masked Language Models (e.g., BERT):** Static embeddings merge multiple senses of polysemous words (e.g., *"bank"* as finance vs. river) into one vector. Contextual models generate sense-specific vectors from surrounding sentences or evaluate **mutual substitutability**: two words are strong synonym candidates if a masked language model assigns high probability to substituting one for the other across many contexts.
+
+**2. Separating True Synonyms from Antonyms and Related Words**
+
+Pure distributional similarity treats **antonyms** (e.g., *"hot"* / *"cold"*) and **co-hyponyms** (e.g., *"coffee"* / *"tea"*) as very similar because they appear in nearly identical contexts. To isolate true synonyms:
+
+* **Lexical / pattern filtering:** Cross-reference external knowledge bases (like WordNet synsets) or use lexico-syntactic patterns (e.g., *"X, also known as Y"* vs. contrasting patterns like *"neither X nor Y"* or *"X vs. Y"*).
+* **Symmetric substitutability & retrofitting:** Check whether replacing $$w_1$$ with $$w_2$$ preserves sentence likelihood/meaning under a language model, or apply post-processing (e.g., retrofitting or antonym-repulsion constraints) to pull synonyms closer and push antonyms apart.
+
+**3. Scaling to a Large Vocabulary**
+
+Preprocess the corpus (tokenization, normalization, filtering overly rare tokens and stop words), compute embeddings, and index them with an **Approximate Nearest Neighbors (ANN)** library (e.g., FAISS or HNSW) to retrieve top-$$k$$ synonym candidates in sub-linear time.
+
+</details>

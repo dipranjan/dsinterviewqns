@@ -461,3 +461,265 @@ Probability of winning the 2 out of 3 game = P(Win 2 out of 3) + P(Win 3 out of 
 So, the probability of winning in either a single coin flip game or a 2 out of 3 coin flip game is 50% for both scenarios.
 
 </details>
+
+<details>
+
+<summary>[SNAPCHAT] Mutual Best Friends</summary>
+
+Two disjoint groups $$A$$ and $$B$$ each contain $$n$$ users. Every user in $$A$$ independently and uniformly selects one person in $$B$$ as their best friend, and every user in $$B$$ independently and uniformly selects one person in $$A$$ as their best friend. Two people form a mutual best friendship if they select each other. What is the probability that no mutual best friendships occur?
+
+**Answer**
+
+Label the users in $$A$$ as $$a_1, \dots, a_n$$ and let $$E_i$$ be the event that user $$a_i$$ has a mutual best friend in $$B$$.
+
+**Why isn't the answer simply $$\left(1 - \frac{1}{n^2}\right)^{n^2}$$?**
+While any specific pair $$(a_i, b_j)$$ is mutual with probability $$\frac{1}{n} \cdot \frac{1}{n} = \frac{1}{n^2}$$, the events for different pairs are **not independent** (for instance, if $$a_1$$ and $$b_1$$ are mutual best friends, $$a_1$$ cannot also be mutual with $$b_2$$).
+
+**Small Example ($$n = 2$$) Before Generalizing**
+With $$n = 2$$ users in $$A = \{a_1, a_2\}$$ and $$B = \{b_1, b_2\}$$, there are $$2^2 = 4$$ ways for $$A$$ to choose and $$2^2 = 4$$ ways for $$B$$ to choose ($$16$$ equally likely total outcomes):
+* If both users in $$A$$ pick the same person in $$B$$ (say $$b_1$$), then whoever $$b_1$$ picks in $$A$$ forms a mutual best friendship—so $$0$$ valid outcomes here.
+* If users in $$A$$ pick **distinct** people in $$B$$ ($$2$$ ways: $$a_1 \to b_1, a_2 \to b_2$$ or $$a_1 \to b_2, a_2 \to b_1$$), each chosen person in $$B$$ must pick the *other* user in $$A$$ ($$1$$ way per configuration: e.g., $$b_1 \to a_2$$ and $$b_2 \to a_1$$).
+
+That yields only $$2$$ valid outcomes out of $$16$$, so $$P = \frac{2}{16} = \frac{1}{8}$$.
+
+**Exact General Formula (Inclusion-Exclusion Principle)**
+
+We want $$P\left(\bigcap_{i=1}^n E_i^c\right)$$, which we compute using the **Inclusion-Exclusion Principle**.
+
+Consider any $$k$$ specific users in $$A$$, say $$a_{i_1}, \dots, a_{i_k}$$, and the event $$E_{i_1} \cap \dots \cap E_{i_k}$$ that all $$k$$ of them have mutual best friends:
+
+1. Because every user in $$B$$ chooses only **one** best friend in $$A$$, two distinct users in $$A$$ cannot share the same mutual best friend in $$B$$. Therefore, $$a_{i_1}, \dots, a_{i_k}$$ must choose $$k$$ **distinct** people in $$B$$. The probability that they choose $$k$$ distinct people in $$B$$ out of $$n^k$$ equally likely assignments is:
+
+$$
+\frac{n(n-1)\cdots(n-k+1)}{n^k} = \frac{n!}{(n-k)!\,n^k}
+$$
+
+2. Given those $$k$$ distinct chosen partners in $$B$$, each of those $$k$$ partners must independently choose the corresponding user in $$A$$, which happens with probability $$\left(\frac{1}{n}\right)^k = \frac{1}{n^k}$$. The choices of all remaining users do not affect this event.
+
+Multiplying both parts gives the joint probability for any fixed subset of size $$k$$:
+
+$$
+P(E_{i_1} \cap \dots \cap E_{i_k}) = \frac{n!}{(n-k)!\,n^{2k}}
+$$
+
+Since there are $$\binom{n}{k}$$ subsets of size $$k$$ in $$A$$, Inclusion-Exclusion yields:
+
+$$
+P(\text{no mutual best friends}) = \sum_{k=0}^{n} (-1)^k \binom{n}{k} \frac{n!}{(n-k)!\,n^{2k}} = \sum_{k=0}^{n} (-1)^k \frac{(n!)^2}{k!\,((n-k)!)^2\,n^{2k}}
+$$
+
+* **Sanity checks:** For $$n=1$$, $$1 - 1 = 0$$. For $$n=2$$, $$1 - 1 + \frac{1}{8} = \frac{1}{8}$$. For $$n=3$$, $$1 - 1 + \frac{2}{9} - \frac{2}{243} = \frac{52}{243} \approx 0.214$$.
+* **Asymptotic limit ($$n \to \infty$$):** Each of the $$n^2$$ pairs $$(a_i, b_j)$$ becomes mutual with probability $$\frac{1}{n^2}$$, so the expected number of mutual pairs is $$n^2 \cdot \frac{1}{n^2} = 1$$. The $$k$$-th term approaches $$\frac{(-1)^k}{k!}$$, so the probability converges to $$e^{-1} \approx 0.3679$$.
+
+</details>
+
+<details>
+
+<summary>[ROBINHOOD] One Extra Coin Toss</summary>
+
+Player A tosses $$n+1$$ fair coins and Player B tosses $$n$$ fair coins. What is the probability that Player A ends up with strictly more heads than Player B?
+
+**Answer**
+
+The probability is $$\frac{1}{2}$$ for every $$n \ge 0$$. There are two clean ways to see this:
+
+**Method 1: Conditioning on the first $$n$$ flips**
+
+Split A's tosses into the first $$n$$ coins (let $$A_n$$ be the number of heads) and the final coin $$X \in \{0, 1\}$$. Let $$B_n$$ be B's number of heads. By symmetry between A's first $$n$$ coins and B's $$n$$ coins:
+
+$$
+p = P(A_n > B_n) = P(A_n < B_n), \quad q = P(A_n = B_n), \quad \text{with } 2p + q = 1
+$$
+
+Now examine the three cases after A flips the $$(n+1)$$-th coin $$X$$:
+
+* If $$A_n > B_n$$ (probability $$p$$): $$A_n + X > B_n$$ always holds (probability $$1$$).
+* If $$A_n = B_n$$ (probability $$q$$): $$A_n + X > B_n$$ holds if and only if $$X = 1$$ (probability $$\frac{1}{2}$$).
+* If $$A_n < B_n$$ (probability $$p$$): since $$A_n \le B_n - 1$$ and $$X \le 1$$, we have $$A_n + X \le B_n$$ (probability $$0$$).
+
+Summing over all cases:
+
+$$
+P(A_{n+1} > B_n) = p(1) + q\left(\frac{1}{2}\right) + p(0) = \frac{2p + q}{2} = \frac{1}{2}
+$$
+
+**Method 2: Heads–Tails complement symmetry**
+
+Let $$H_A, T_A$$ and $$H_B, T_B$$ denote the numbers of heads and tails for A and B. Since $$H_A + T_A = n + 1$$ and $$H_B + T_B = n$$:
+
+$$
+H_A \le H_B \iff (n + 1 - T_A) \le (n - T_B) \iff T_A \ge T_B + 1 \iff T_A > T_B
+$$
+
+Thus, the events $$\{H_A > H_B\}$$ and $$\{T_A > T_B\}$$ are exact complements, and because the coins are fair, they have equal probability. Therefore, $$P(H_A > H_B) = \frac{1}{2}$$.
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] Flipping Game (HH vs TH)</summary>
+
+You and a friend repeatedly toss a fair coin until either the consecutive pattern **HH** or **TH** appears. If **HH** appears first, you win; if **TH** appears first, your friend wins. What is the probability that you win?
+
+**Answer**
+
+Your probability of winning is $$\frac{1}{4}$$.
+
+Think about the possible paths from the very first toss:
+
+```text
+Flip 1:
+ ├── T ──► Game continues until the first H appears ──► creates "TH" ──► Friend wins (P = 0 for you)
+ └── H (1/2)
+      ├── H (1/2) ──► "HH" formed immediately ──► You win! (1/2 × 1/2 = 1/4)
+      └── T (1/2) ──► "HT" on board; next H ever seen creates "TH" ──► Friend wins
+```
+
+* **Case 1 (Flip 1 is T):** **HH** has not occurred yet, and the sequence remains all **T**'s until the very first **H** appears—at which point **TH** is immediately formed and your friend wins.
+* **Case 2 (Flip 1 is H, flip 2 is T):** You now have **HT**, which behaves identically to Case 1: there is a **T** right at the end with no **HH** yet, so the next **H** creates **TH** and your friend wins.
+* **Case 3 (Flips 1 and 2 are both H):** You win immediately on toss 2.
+
+Therefore, you win **if and only if** the first two tosses are **HH**, which occurs with probability:
+
+$$
+P(\text{you win}) = \frac{1}{2} \times \frac{1}{2} = \frac{1}{4}
+$$
+
+</details>
+
+<details>
+
+<summary>[LYFT] First to Roll Side k</summary>
+
+Players A and B pick a target face $$k \in \{1, 2, 3, 4, 5, 6\}$$ and alternate rolling a fair six-sided die, with A rolling first. Whoever rolls $$k$$ first wins a prize of 100 dollars. How much is A willing to pay to go first?
+
+**Answer**
+
+First compute A's probability of winning when rolling first, denoted $$p$$:
+
+* On the first roll, A rolls $$k$$ and wins immediately with probability $$\frac{1}{6}$$.
+* With probability $$\frac{5}{6}$$, A misses and B gets a turn. If B also misses (probability $$\frac{5}{6}$$), the game returns to its starting state with A about to roll, so A's conditional win probability from that point is again $$p$$.
+
+This gives the recurrence:
+
+$$
+p = \frac{1}{6} + \left(\frac{5}{6}\right)^2 p = \frac{1}{6} + \frac{25}{36}p
+$$
+
+Solving for $$p$$:
+
+$$
+\frac{11}{36}p = \frac{1}{6} \implies p = \frac{6}{11}
+$$
+
+Because the game always ends with a winner, A's win probability if B rolls first (i.e., A goes second) is $$1 - p = \frac{5}{11}$$.
+
+Now compute the expected payouts for the 100-dollar prize:
+
+* **Going first:** $$E[\text{first}] = 100 \times \frac{6}{11} = \frac{600}{11} \approx 54.55\text{ dollars}$$
+* **Going second:** $$E[\text{second}] = 100 \times \frac{5}{11} = \frac{500}{11} \approx 45.45\text{ dollars}$$
+
+Depending on how the question is framed:
+
+* **Paying for the first-mover advantage** (switching from going second to going first): A would pay up to the difference in expected value, $$\frac{600}{11} - \frac{500}{11} = \frac{100}{11} \approx 9.09\text{ dollars}$$.
+* **Paying to enter the game as the first player** (instead of not playing): A would pay up to $$E[\text{first}] = \frac{600}{11} \approx 54.55\text{ dollars}$$.
+
+</details>
+
+<details>
+
+<summary>[AIRBNB] Fair Odds from Unfair Coin</summary>
+
+You are given a coin with an unknown bias $$p \in (0, 1)$$ toward heads ($$p \neq \frac{1}{2}$$). How can you use this coin to produce an exact 50/50 outcome?
+
+**Answer**
+
+You can use **von Neumann's trick** by flipping the coin in independent pairs:
+
+1. Toss the coin twice. The four possible outcomes have probabilities:
+   * $$P(HH) = p^2$$
+   * $$P(TT) = (1-p)^2$$
+   * $$P(HT) = p(1-p)$$
+   * $$P(TH) = (1-p)p$$
+2. Notice that **HT** and **TH** have the exact same probability regardless of the unknown bias $$p$$.
+3. Map the outcomes as follows:
+   * If you observe **HT**, output **Heads** (or event 1).
+   * If you observe **TH**, output **Tails** (or event 2).
+   * If you observe **HH** or **TT**, discard both flips and repeat from step 1.
+
+Conditioned on terminating (seeing either **HT** or **TH**), the probability of outputting Heads is:
+
+$$
+P(HT \mid HT \text{ or } TH) = \frac{p(1-p)}{p(1-p) + (1-p)p} = \frac{1}{2}
+$$
+
+Each pair succeeds with probability $$2p(1-p)$$, so the expected number of pairs needed is $$\frac{1}{2p(1-p)}$$ (or $$\frac{1}{p(1-p)}$$ individual flips).
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] Picking Between Two Dice Games</summary>
+
+Compare two games played with fair six-sided dice:
+
+* **Game 1:** Roll two dice simultaneously and receive a payout in dollars equal to the product of the two rolls.
+* **Game 2:** Roll one die and receive a payout in dollars equal to the square of the roll.
+
+Which game has the larger expected payout, and why?
+
+**Answer**
+
+**Game 2** has the higher expected payout.
+
+Let $$X$$ and $$Y$$ be independent uniform outcomes on $$\{1, 2, 3, 4, 5, 6\}$$, with $$E[X] = E[Y] = \frac{1+2+3+4+5+6}{6} = 3.5$$.
+
+* **Game 1 (Product of two independent rolls):** Because $$X$$ and $$Y$$ are independent, expectation factors over the product:
+
+$$
+E[XY] = E[X]E[Y] = 3.5 \times 3.5 = 12.25
+$$
+
+* **Game 2 (Square of one roll):**
+
+$$
+E[X^2] = \frac{1^2 + 2^2 + 3^2 + 4^2 + 5^2 + 6^2}{6} = \frac{91}{6} \approx 15.17
+$$
+
+**Why Game 2 is strictly better:**
+
+Using the variance identity $$\text{Var}(X) = E[X^2] - (E[X])^2$$, we have:
+
+$$
+E[X^2] = (E[X])^2 + \text{Var}(X) = E[XY] + \text{Var}(X)
+$$
+
+Because a die roll is not constant, $$\text{Var}(X) = \frac{35}{12} \approx 2.92 > 0$$, so $$E[X^2]$$ always exceeds $$(E[X])^2$$ (which also follows from Jensen's inequality for the strictly convex function $$f(x) = x^2$$). Thus Game 2 pays about $$2.92$$ dollars more in expectation ($$15.17 > 12.25$$).
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Minimum of Two Uniform Random Variables</summary>
+
+Let $$X \sim \text{Uniform}(0, 1)$$ and $$Y \sim \text{Uniform}(0, 1)$$ be independent random variables. What is $$E[\min(X, Y)]$$?
+
+**Answer**
+
+Let $$M = \min(X, Y)$$. For any $$m \in [0, 1]$$, the minimum exceeds $$m$$ if and only if **both** $$X$$ and $$Y$$ exceed $$m$$. By independence:
+
+$$
+P(M > m) = P(X > m)\,P(Y > m) = (1 - m)(1 - m) = (1 - m)^2
+$$
+
+Hence the CDF of $$M$$ is $$F_M(m) = 1 - (1 - m)^2$$ and the PDF is $$f_M(m) = 2(1 - m)$$ for $$m \in [0, 1]$$.
+
+Using the tail-integral identity for non-negative random variables (or integrating $$m f_M(m)$$):
+
+$$
+E[M] = \int_0^1 P(M > m)\,dm = \int_0^1 (1 - m)^2\,dm = \left[-\frac{(1 - m)^3}{3}\right]_0^1 = \frac{1}{3}
+$$
+
+**Intuition:** Two independent points sampled uniformly on $$[0, 1]$$ divide the unit interval into three segments whose expected lengths are equal by symmetry, so the expected position of the smaller point is $$\frac{1}{3}$$ (and the larger point is $$\frac{2}{3}$$).
+
+</details>

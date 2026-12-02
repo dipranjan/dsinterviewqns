@@ -305,3 +305,57 @@ But this is just the **negative of the sum of squared errors!**
 Thus, if you want to maximize the likelihood (or log likelihood) of the errors, you better minimize the sum of squared errors of the estimates.
 
 </details>
+
+<details>
+
+<summary>[GOOGLE] Linear Regression Assumptions and Diagnostics</summary>
+
+What are the core assumptions of ordinary least squares (OLS) linear regression, and how can you diagnose whether each assumption is violated?
+
+**Answer**
+
+For a linear model $$Y = X\beta + \epsilon$$, the key assumptions and their corresponding diagnostic checks are:
+
+1. **Linearity:** The true conditional mean $$\mathbb{E}[Y \mid X]$$ is a linear function of the parameters $$\beta$$.
+   * **Diagnosis:** Plot **Residuals vs. Fitted values** (or residuals vs. individual predictors / partial residual plots). A random scatter around $$0$$ supports linearity, whereas a curved or U-shaped pattern signals non-linearity.
+2. **Independence of Errors (No Autocorrelation):** Error terms $$\epsilon_i$$ are uncorrelated across observations ($$\text{Cov}(\epsilon_i, \epsilon_j) = 0$$ for $$i \neq j$$). This is frequently violated in time-series or clustered/spatial data.
+   * **Diagnosis:** Inspect **Residuals vs. Time/Order**, plot the **Autocorrelation Function (ACF)** of residuals, or run the **Durbin-Watson test** (values far from $$2$$ indicate autocorrelation).
+3. **Homoscedasticity (Constant Variance):** The variance of the error term is constant across all levels of the predictors, $$\text{Var}(\epsilon_i \mid X) = \sigma^2$$.
+   * **Diagnosis:** Check the **Residuals vs. Fitted** or **Scale-Location** plot for a fan/cone shape (heteroscedasticity), or run formal tests such as **Breusch-Pagan** or **White's test**.
+4. **Normality of Errors:** Residuals are approximately normally distributed, $$\epsilon_i \sim \mathcal{N}(0, \sigma^2)$$. (Note: OLS coefficients remain unbiased without normality, but finite-sample $$t$$-tests, $$F$$-tests, and prediction intervals rely on it.)
+   * **Diagnosis:** Use a **Q-Q plot** (points should fall along the 45-degree reference line), histogram of residuals, or formal tests like **Shapiro-Wilk** or **Kolmogorov-Smirnov**.
+5. **No Perfect Multicollinearity (Low Collinearity):** Predictors are linearly independent ($$X^T X$$ is invertible). High correlation among predictors inflates coefficient variance.
+   * **Diagnosis:** Compute pairwise correlations and **Variance Inflation Factors** ($$\text{VIF}_j = \frac{1}{1 - R_j^2}$$); values above $$5$$–$$10$$ warrant attention.
+6. **Exogeneity (Zero Conditional Mean):** $$\mathbb{E}[\epsilon \mid X] = 0$$, meaning errors are uncorrelated with the predictors (no omitted variable bias, simultaneity, or measurement error in $$X$$).
+   * **Diagnosis:** Difficult to prove from residuals alone because OLS forces sample residuals to be orthogonal to $$X$$; rely on domain knowledge, omitted-variable checks, or instrumental variable diagnostics.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Multicollinearity in Multiple Linear Regression</summary>
+
+Suppose you fit a multiple linear regression and suspect that several predictors are strongly correlated with one another. How does multicollinearity affect the regression results, and how can you address it?
+
+**Answer**
+
+**Effects on Regression Results**
+
+* **Unbiasedness & Predictions Largely Intact:** Assuming the predictors are not *perfectly* collinear (so $$X^T X$$ remains invertible), OLS estimates $$\hat{\beta}$$ are still unbiased, and overall model fit ($$R^2$$) and predictions $$\hat{y}$$ on data with the same correlation structure remain largely unaffected. (If predictors are *perfectly* collinear, $$X^T X$$ is singular and no unique OLS solution exists.)
+* **Inflated Coefficient Variance:** Because $$(X^T X)^{-1}$$ becomes ill-conditioned, the standard errors of the correlated coefficients grow by a factor of $$\sqrt{\text{VIF}_j}$$.
+* **Unstable Estimates & Sign Flips:** Small changes in the training sample or adding/removing a feature can cause correlated coefficients to swing wildly or even flip signs, hurting interpretability.
+* **Misleading Hypothesis Tests:** Inflated standard errors shrink $$t$$-statistics and raise $$p$$-values. Truly important predictors may look statistically insignificant individually, even when the overall $$F$$-test shows the model is highly significant.
+
+**Detection**
+
+* Compute the **Variance Inflation Factor (VIF)** for each predictor $$\text{VIF}_j = \frac{1}{1 - R_j^2}$$, where $$R_j^2$$ comes from regressing feature $$j$$ on all other predictors. A VIF $$> 5$$ or $$10$$ indicates problematic multicollinearity.
+* Inspect the correlation matrix of predictors and the **condition number** of $$X^T X$$.
+
+**Remedies**
+
+1. **Remove Redundant Predictors:** Drop one or more highly correlated features guided by domain knowledge, VIF, or stepwise/subset selection.
+2. **Combine Features:** Merge correlated variables into a single meaningful composite (e.g., averaging standardized scores or forming a ratio/difference).
+3. **Dimensionality Reduction:** Transform predictors into orthogonal components using **Principal Component Analysis (PCA)** or **Partial Least Squares (PLS)** before fitting the regression (trading off raw feature interpretability).
+4. **Regularization:** Use **Ridge Regression ($$L_2$$)**, which adds $$\lambda I$$ to $$X^T X$$ so $$(X^T X + \lambda I)^{-1}$$ is well-conditioned and shrinks correlated coefficients together smoothly, or **Elastic Net ($$L_1 + L_2$$)** to combine variance reduction with feature selection.
+
+</details>

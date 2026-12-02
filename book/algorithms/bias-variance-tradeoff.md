@@ -117,3 +117,47 @@ If we consider different values of $$k$$, we can observe the trade-off between b
 
 </details>
 
+<details>
+
+<summary>[MICROSOFT] Bias-Variance Tradeoff and Error Decomposition</summary>
+
+What is the bias-variance tradeoff in machine learning, and how is it expressed mathematically as an error decomposition equation?
+
+**Answer**
+
+**Concept**
+
+The **bias-variance tradeoff** describes the tension between two sources of generalization error when choosing model complexity:
+
+* **Bias** is the systematic error introduced by approximating a complex real-world relationship with an overly simple model. High bias causes **underfitting** (high error on both training and test sets).
+* **Variance** is the sensitivity of the learned model to fluctuations in the specific training dataset sampled. High variance causes **overfitting** (very low training error, but poor generalization to unseen test data).
+
+As model complexity increases (for example, higher polynomial degree, deeper decision trees, or weaker regularization), bias typically decreases while variance increases. Optimal generalization occurs at the complexity "sweet spot" that minimizes the sum of squared bias and variance.
+
+**Mathematical Formulation**
+
+Assume the true data-generating process is $$Y = f(X) + \epsilon$$, where $$\mathbb{E}[\epsilon] = 0$$ and $$\text{Var}(\epsilon) = \sigma_\epsilon^2$$ independently of $$X$$ and the training sample $$D$$. Let $$\hat{f}(x)$$ be the estimator trained on $$D$$, and let expectations be taken over both random training sets $$D$$ and test noise $$\epsilon$$ at a fixed test point $$x$$.
+
+The expected squared prediction error decomposes as:
+
+$$\mathbb{E}\big[(Y - \hat{f}(x))^2\big] = \big(\text{Bias}[\hat{f}(x)]\big)^2 + \text{Var}\big(\hat{f}(x)\big) + \sigma_\epsilon^2$$
+
+where:
+
+* $$\text{Bias}[\hat{f}(x)] = \mathbb{E}[\hat{f}(x)] - f(x)$$
+* $$\text{Var}(\hat{f}(x)) = \mathbb{E}\big[(\hat{f}(x) - \mathbb{E}[\hat{f}(x)])^2\big]$$
+* $$\sigma_\epsilon^2 = \text{Var}(\epsilon)$$ is the **irreducible error** inherent to the data noise, which no model can eliminate.
+
+**Brief Derivation**
+
+Writing $$Y - \hat{f}(x) = \big(f(x) - \mathbb{E}[\hat{f}(x)]\big) + \big(\mathbb{E}[\hat{f}(x)] - \hat{f}(x)\big) + \epsilon$$ and squaring:
+
+$$\begin{aligned}
+\mathbb{E}\big[(Y - \hat{f}(x))^2\big] &= \mathbb{E}\Big[\big(f(x) - \mathbb{E}[\hat{f}(x)]\big)^2\Big] + \mathbb{E}\Big[\big(\hat{f}(x) - \mathbb{E}[\hat{f}(x)]\big)^2\Big] + \mathbb{E}[\epsilon^2] \\
+&= \big(\mathbb{E}[\hat{f}(x)] - f(x)\big)^2 + \text{Var}\big(\hat{f}(x)\big) + \sigma_\epsilon^2
+\end{aligned}$$
+
+All three cross-terms vanish because $$\mathbb{E}[\epsilon] = 0$$ (independent of $$\hat{f}(x)$$) and $$\mathbb{E}\big[\mathbb{E}[\hat{f}(x)] - \hat{f}(x)\big] = 0$$.
+
+</details>
+

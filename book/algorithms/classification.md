@@ -208,3 +208,150 @@ Decision trees and logistic regression are both machine learning algorithms used
 In practice, the choice between decision trees and logistic regression depends on the specific characteristics of your data and the problem you are trying to solve. Decision trees are more suitable for non-linear and interpretable problems, while logistic regression is a good choice for problems where linear relationships are predominant and well-calibrated probability estimates are required.
 
 </details>
+
+<details>
+
+<summary>[STITCH FIX] Customer Item Purchase Propensity Model</summary>
+
+How would you design a machine learning model to estimate the probability (propensity) that a given customer will purchase a particular item? What are the main trade-offs, pros, and cons of your chosen approach?
+
+**Answer**
+
+**1. Problem Framing & Data Setup**
+
+Frame the problem as binary classification predicting $$P(\text{purchase} = 1 \mid \text{customer } u, \text{item } i, \text{context } c)$$ for exposed `(customer, item)` impressions (or sampled `(customer, item)` pairs if modeling general catalog propensity). Because purchase rates per item are typically low, log impressions vs. organic purchases carefully, guard against **exposure/position bias** (items never shown to a user aren't true negatives), and split train/validation sets **chronologically** so future purchases never leak into past features.
+
+**2. Feature Engineering**
+
+* **Customer features:** Historical order frequency, average spend, return rate, tenure, recency, category/brand affinity, and style/size preferences.
+* **Item features:** Category, price, brand, attributes (color, material, fit), historical conversion rate, popularity, and inventory availability.
+* **Interaction & context features:** Price relative to the customer's typical spend, similarity to previously kept vs. returned items, collaborative filtering embedding dot products, channel, and seasonality.
+
+**3. Modeling Choices & Pros/Cons**
+
+* **Gradient Boosted Decision Trees (e.g., LightGBM / XGBoost):** Strong default for mixed tabular features.
+  * *Pros:* Captures complex non-linear feature interactions automatically, handles missing values, and trains quickly on tabular aggregates.
+  * *Cons:* Does not natively learn dense embeddings for high-cardinality user/item IDs (cold-start or sparse IDs require target encoding or precomputed embeddings), and raw tree scores often need post-hoc calibration (e.g., isotonic regression or Platt scaling) to yield true probabilities.
+* **Logistic Regression / Factorization Machines (FM):**
+  * *Pros:* Fast, interpretable, outputs naturally well-calibrated probabilities (logistic regression), and FMs handle sparse `(user, item)` interactions efficiently.
+  * *Cons:* Limited expressive power for higher-order non-linearities unless features are manually crossed.
+* **Two-Tower Neural Network (or Hybrid CF + Tabular):**
+  * *Pros:* Learns joint user and item representations, handles cold-start via side features, and scales to millions of items via Approximate Nearest Neighbors (ANN).
+  * *Cons:* Higher engineering/serving complexity, requires larger data volume, and is less interpretable.
+
+**4. Evaluation**
+
+Since propensity scores are used as probabilities (not just rankings), evaluate both **calibration** (**Log-Loss**, **Brier Score**, reliability diagrams) and **ranking/discrimination** (**ROC-AUC**, **PR-AUC**), followed by online A/B tests to confirm downstream conversion and retention lift.
+
+</details>
+
+<details>
+
+<summary>[AFFIRM] Effect of Square-Root Score Transformation on ROC Curve</summary>
+
+Suppose a fraud classifier outputs predicted probabilities $$p \in [0, 1]$$ for loan applications. If we transform every predicted score by taking its square root, $$\hat{s} = \sqrt{p}$$, how does the ROC curve change? What types of score transformations *would* change the ROC curve?
+
+**Answer**
+
+**1. Impact of $$\hat{s} = \sqrt{p}$$ on the ROC Curve**
+
+The ROC curve **does not change at all** (and therefore ROC-AUC remains identical).
+
+An ROC curve plots the True Positive Rate ($$\text{TPR}$$) against the False Positive Rate ($$\text{FPR}$$) across all possible decision thresholds. Consequently, the ROC curve depends **only on the relative rank ordering** of the predicted scores across positive and negative examples—not on their absolute magnitudes or calibration.
+
+On the domain $$p \in [0, 1]$$, the function $$g(p) = \sqrt{p}$$ is **strictly monotonically increasing**:
+
+$$0 \le p_1 < p_2 \le 1 \implies \sqrt{p_1} < \sqrt{p_2}$$
+
+Although taking the square root shifts score values upward (e.g., $$0.25 \to 0.50$$) and changes which observations fall above a *fixed* threshold like $$0.5$$ (distorting probability calibration), every threshold $$t$$ on $$p$$ corresponds one-to-one to threshold $$\sqrt{t}$$ on $$\sqrt{p}$$ with the exact same classification decisions. Thus, the entire set of $$(\text{FPR}, \text{TPR})$$ pairs traced out across all thresholds is unchanged.
+
+**2. Which Transformations Change vs. Preserve the ROC Curve?**
+
+* **Strictly monotonic increasing transformations preserve the ROC curve:** Any strictly increasing function on $$[0, 1]$$ (such as $$a p + b$$ for $$a > 0$$, $$p^2$$, $$\sqrt{p}$$, $$\log(p)$$, or $$\text{logit}(p)$$) preserves all pairwise orderings and leaves the ROC curve identical.
+* **Non-monotonic transformations change the ROC curve:** Any function that reverses or scrambles the ordering between positive and negative examples alters the ROC curve. For example:
+  * $$g(p) = (p - 0.5)^2$$ maps both low and high probabilities to high scores, mixing positives and negatives.
+  * $$g(p) = \sin(2\pi p)$$ is non-monotonic on $$[0, 1]$$.
+  * A **strictly decreasing** transformation such as $$g(p) = 1 - p$$ reverses every ranking, reflecting the ROC curve across the diagonal so that $$\text{AUC}_{\text{new}} = 1 - \text{AUC}_{\text{old}}$$.
+* **Non-strictly monotonic (many-to-one) transformations can change the ROC curve:** Operations that collapse distinct scores into ties—such as rounding, coarse bucketing, or clipping (e.g., $$\min(p, 0.5)$$)—merge distinct thresholds into straight-line segments on the ROC plot and generally change both the curve and ROC-AUC.
+
+</details>
+
+<details>
+
+<summary>[AFFIRM] Selection Bias Above a Credit Score Cutoff</summary>
+
+Suppose a credit model produces well-calibrated creditworthiness scores, subject to small zero-mean estimation noise—for example, if the model estimates a score of $$92\%$$, the individual's true score lies within $$91\%$$ to $$93\%$$. If we set a cutoff at $$92$$ and approve everyone scoring above $$92$$, are we overestimating or underestimating the true creditworthiness of that approved group?
+
+**Answer**
+
+We are **overestimating** the true average creditworthiness of the approved group (a classic instance of **selection bias** / the **winner's curse**).
+
+**Concrete Toy Example**
+
+Suppose there are 100 applicants with true score $$91.5$$ and 100 applicants with true score $$92.5$$, and the model adds symmetric noise $$\epsilon \in \{-1, +1\}$$ with $$50/50$$ probability:
+
+* From the $$91.5$$ group: the $$50$$ applicants who get $$\epsilon = +1$$ score $$\hat{S} = 92.5 \ge 92$$ and get **approved** (with observed score $$92.5$$, which is $$+1$$ higher than their true $$91.5$$). The $$50$$ who get $$\epsilon = -1$$ score $$90.5$$ and are rejected.
+* From the $$92.5$$ group: the $$50$$ who get $$\epsilon = +1$$ score $$\hat{S} = 93.5$$ and get **approved**; the $$50$$ who get $$\epsilon = -1$$ score $$91.5 < 92$$ and are **rejected**!
+
+Notice the asymmetric filter: among the $$100$$ approved applicants ($$50$$ from the $$91.5$$ group and $$50$$ from the $$92.5$$ group), **every** person who entered from below the cutoff had a $$+1$$ error, while borderline candidates who received a $$-1$$ error were dropped! As a result:
+
+* **Average estimated score of the approved group:** $$\frac{50(92.5) + 50(93.5)}{100} = 93.0$$
+* **Average true score of the approved group:** $$\frac{50(91.5) + 50(92.5)}{100} = 92.0$$
+
+The model's estimate ($$93.0$$) **overestimates** the approved group's true quality ($$92.0$$) by a full point.
+
+**General Mathematical Explanation**
+
+Let $$S$$ denote an applicant's true creditworthiness score and let the model's noisy estimate be:
+
+$$\hat{S} = S + \epsilon$$
+
+where the estimation error $$\epsilon$$ has mean zero and is symmetric around $$0$$ (e.g., $$\epsilon \in [-1, +1]$$). Across the entire population, the model is unbiased ($$\mathbb{E}[\hat{S} - S] = 0$$). However, once we **condition on passing the threshold** $$\hat{S} \ge c$$ (here $$c = 92$$), the errors no longer average to zero:
+
+* Applicants whose true score is **just below $$92$$** (e.g., $$91.5$$) will still pass the cutoff whenever they receive a **positive error** ($$\epsilon > +0.5$$), pulling them into the approved cohort.
+* Applicants whose true score is **just above $$92$$** (e.g., $$92.5$$) will be **excluded** whenever they receive a **negative error** ($$\epsilon < -0.5$$).
+
+Mathematically, for any symmetric error distribution $$f_\epsilon$$ and any continuous distribution $$F_S$$ with density near $$c$$:
+
+$$\mathbb{E}[\epsilon \mid S + \epsilon \ge c] = \frac{\int_0^\infty \epsilon \big[P(S \ge c - \epsilon) - P(S \ge c + \epsilon)\big] f_\epsilon(\epsilon)\,d\epsilon}{P(S + \epsilon \ge c)} > 0$$
+
+Because $$P(S \ge c - \epsilon) \ge P(S \ge c + \epsilon)$$ for all $$\epsilon > 0$$ (and strictly greater wherever $$S$$ has positive mass around the cutoff), positive noise is disproportionately represented among those selected above $$c$$. Thus:
+
+$$\mathbb{E}[\hat{S} \mid \hat{S} \ge 92] > \mathbb{E}[S \mid \hat{S} \ge 92]$$
+
+*(Note: In realistic credit populations where fewer applicants have extreme high scores above $$92$$ than just below $$92$$, this asymmetry—and **regression to the mean**—is even stronger. Conversely, for the rejected pool $$\hat{S} < 92$$, the model slightly underestimates true creditworthiness, while across the unselected population as a whole the errors cancel out.)*
+
+</details>
+
+<details>
+
+<summary>[UBER] Classification Metrics for Fraud Detection</summary>
+
+You are building a binary classifier for fraud detection. Which evaluation metrics would you monitor, how is each defined, and what does each tell you?
+
+**Answer**
+
+In fraud detection, the positive class (fraud) is typically very rare (often $$< 1\%$$), and false negatives (missed fraud) and false positives (blocking legitimate users) carry very different business costs. Because **Accuracy** ($$\frac{TP + TN}{TP + TN + FP + FN}$$) can exceed $$99\%$$ even for a trivial model that predicts "not fraud" for every transaction, it is uninformative on its own. Instead, monitor a combination of threshold-dependent, ranking, calibration, and cost-based metrics:
+
+1. **Precision (Positive Predictive Value):**
+   $$\text{Precision} = \frac{TP}{TP + FP}$$
+   * *Interpretation:* Out of all transactions flagged as fraud, what fraction are genuinely fraudulent? High precision limits customer friction, manual review volume, and lost revenue from false declines.
+2. **Recall (Sensitivity / True Positive Rate):**
+   $$\text{Recall} = \frac{TP}{TP + FN}$$
+   * *Interpretation:* Out of all actual fraudulent transactions, what fraction did the model catch? High recall directly minimizes direct financial losses from missed fraud.
+3. **False Positive Rate (FPR) / Specificity:**
+   $$\text{FPR} = \frac{FP}{FP + TN} = 1 - \text{Specificity}$$
+   * *Interpretation:* What fraction of legitimate transactions are wrongly flagged? Often fraud systems tune thresholds to hit a strict FPR ceiling (e.g., $$\text{FPR} \le 0.5\%$$) while maximizing recall.
+4. **$$F_1$$ and $$F_\beta$$ Score:**
+   $$F_\beta = (1 + \beta^2) \cdot \frac{\text{Precision} \cdot \text{Recall}}{\beta^2 \cdot \text{Precision} + \text{Recall}}$$
+   * *Interpretation:* Harmonic mean balancing precision and recall. $$F_1$$ ($$\beta = 1$$) weights both equally; $$\beta > 1$$ prioritizes catching fraud (recall), while $$\beta < 1$$ prioritizes avoiding false declines (precision).
+5. **PR-AUC (Area Under the Precision-Recall Curve) vs. ROC-AUC:**
+   * **ROC-AUC** plots $$\text{TPR}$$ vs. $$\text{FPR}$$ across thresholds and measures how well the model ranks a random fraud case above a random legitimate case. However, when $$TN$$ is huge, $$\text{FPR}$$ stays small even with many false positives, making ROC-AUC appear overly optimistic.
+   * **PR-AUC** plots Precision vs. Recall across thresholds, ignoring $$TN$$ and focusing directly on performance on the minority fraud class—making it much more sensitive to false-positive improvements under heavy class imbalance.
+6. **Log-Loss (Binary Cross-Entropy) & Calibration:**
+   $$\text{Log-Loss} = -\frac{1}{N}\sum_{i=1}^N \big[y_i \log(\hat{p}_i) + (1 - y_i)\log(1 - \hat{p}_i)\big]$$
+   * *Interpretation:* Evaluates whether predicted probabilities $$\hat{p}_i$$ are well-calibrated, which is essential if downstream rules combine probability with transaction dollar amount (expected loss $$= \hat{p}_i \times \text{amount}_i$$).
+7. **Dollar-Weighted / Expected Cost Metric:**
+   * *Interpretation:* Weighs actual fraud losses prevented against operational review costs and lost lifetime value from wrongly declined good transactions to align model selection directly with business impact.
+
+</details>

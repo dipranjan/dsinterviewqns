@@ -234,3 +234,123 @@ The ANOVA test would provde statistical significance of each of the three terms 
 ```
 
 </details>
+
+<details>
+
+<summary>[TWITTER] Improving Product Engagement</summary>
+
+How would you diagnose and improve user engagement on a real-time social platform like Twitter?
+
+**Answer**
+
+**1. Clarify the Goal & Segment Users**
+
+"Engagement" spans distinct behaviors—passive consumption (reading), lightweight feedback (likes, reposts), and content creation (posting, replying). Break users into three segments with different bottlenecks:
+
+* **New users:** High Day-1 drop-off if their initial timeline feels empty or irrelevant.
+* **Casual readers ("lurkers"):** Consume content but rarely interact or post.
+* **Creators / power users:** Drive the supply of fresh content and conversations.
+
+**2. Define Metrics & Guardrails**
+
+* **Primary / Driver Metrics:** Daily Active Users (DAU), DAU/MAU stickiness, Engaged DAU (users performing at least one meaningful action such as reading $$> N$$ posts, liking, replying, or posting), and sessions per user per day.
+* **Ecosystem Metrics:** Original posts per DAU, replies per post (conversation health), and D1/D7/D30 retention by cohort.
+* **Guardrail Metrics:** Spam/bot prevalence, toxic/reported content rate, ad fatigue, and push-notification opt-out rate.
+
+**3. High-Leverage Product & Data Science Initiatives**
+
+* **Cold-Start Onboarding:** Prompt new users to pick granular interests and seed their feed with curated local and topic leaders so they experience immediate value in session one.
+* **Feed & Conversation Ranking:** Optimize ranking models not just for clicks, but for multi-turn replies and dwell time—while down-ranking outrage-bait or low-quality spam via negative-feedback signals.
+* **Lower Creation Friction:** Introduce lightweight participation formats (polls, topic prompts, quote-tweet templates) to convert passive readers into occasional contributors.
+* **Smart Notifications:** Send personalized alerts for breaking updates in followed topics or replies to a user's interactions, using frequency caps to protect opt-in rates.
+
+**4. Experimentation & Edge Cases**
+
+Prioritize hypotheses by impact vs. effort and validate via A/B tests. Because creator activity affects follower timelines (**social graph network effects**), use **cluster or ego-network randomization** when testing features that change content supply or viral distribution, and run tests long enough to separate true retention lift from short-term novelty.
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] News Feed Metrics & Optimization</summary>
+
+Imagine you are the first data scientist working on the Facebook News Feed. What metrics would you track to evaluate it, and how would you improve those metrics?
+
+**Answer**
+
+**1. Clarify Product Purpose**
+
+The News Feed aims to connect people with friends, family, and relevant interests so they return consistently and engage meaningfully—while sustaining healthy content creation and ad monetization.
+
+**2. Metric Framework**
+
+* **Primary Engagement Metrics:** DAU/MAU stickiness, sessions per day, time spent in Feed, and **meaningful social interactions** (comments, shares, and reactions weighted higher than passive clicks or scroll impressions).
+* **Supply & Funnel Metrics:** Posts created per active user (ensuring healthy content supply), Feed scroll depth, and story click-through rate (CTR).
+* **Guardrail Metrics:** Negative feedback rate (hide post, unfollow, report spam), bounce/short-session rate, Feed load latency, and ad-to-organic ratio (preventing monetization from crowding out social connection).
+
+**3. Levers to Improve News Feed Performance**
+
+* **Relevance-Based Ranking:** Replace purely chronological sorting with ML models predicting $$P(\text{comment})$$, $$P(\text{share})$$, $$P(\text{long dwell})$$, and $$P(\text{hide})$$, combining positive and negative signals into a calibrated utility score per candidate post.
+* **Solving Cold Start for Sparse Graphs:** Surface "People You May Know" prompts and high-signal interest groups or local pages until a new user builds enough friend connections.
+* **Content Diversity & Quality Control:** Penalize clickbait, sensationalism, and repetitive posts from the same author; support richer media formats (photos, video) where they drive genuine interaction.
+* **Long-Horizon Validation:** Test ranking changes via A/B experiments (using **cluster randomization** when creator feedback loops may spill over across friends) and verify that short-term CTR gains also improve D28 retention rather than rewarding clickbait.
+
+</details>
+
+<details>
+
+<summary>[UBER] Surge Pricing Strategy & Metrics</summary>
+
+As a data scientist on Uber's marketplace team working on surge pricing, why does surge pricing need to exist, and what data and metrics should you track?
+
+**Answer**
+
+**1. Why Surge Pricing Exists**
+
+Ride-hailing is a hyper-local, real-time two-sided marketplace with perishable supply (driver-hours) and volatile demand (commute peaks, concerts, rainstorms). At a static price during demand spikes, available drivers are quickly exhausted, leading to severe wait times and unfulfilled rides.
+
+Dynamic surge pricing restores equilibrium through two levers:
+
+* **Demand Shaping:** Higher prices encourage price-flexible riders to wait or take alternatives, preserving limited cars for high-urgency trips.
+* **Supply Mobilization:** Higher earnings incentivize offline or distant drivers to go online and relocate into undersupplied zones.
+
+**2. Data to Collect**
+
+* **Spatial-Temporal Marketplace State:** Real-time app opens ("eyeballs"), ride requests, idle drivers, and en-route drivers bucketed by geo-cell and time window.
+* **Pricing & Funnel Events:** Displayed surge multiplier, upfront fare quote, estimated pickup ETA, request conversion, and driver acceptance/cancellation logs.
+* **Contextual Signals:** Weather, transit outages, major events, and historical baseline demand by zone.
+
+**3. Metrics & Guardrails to Track**
+
+* **Marketplace Health (Primary):** **Fulfillment / match rate** (completed trips divided by ride requests), **average pickup ETA**, and **driver utilization** (share of online time spent on active trips).
+* **Price & Supply Responsiveness:** **Eyeball-to-request conversion rate** (demand elasticity), **driver surge acceptance rate**, and **net supply inflow** (drivers logging on or moving into the surge zone).
+* **Business & Guardrail Metrics:** Gross bookings per zone-hour, **long-term rider retention/churn** (monitoring whether "sticker shock" causes permanent user drop-off), driver earnings per hour, and sharp price cliffs across adjacent geo-boundaries.
+
+**4. Experimentation Note**
+
+Because surge algorithms reshape shared city supply and demand, evaluate changes using **time-based switchback experiments** or **geo-cluster tests** rather than naive rider-level A/B splits.
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] Social Graph Structure & Skewness</summary>
+
+Compare the social graphs of Facebook and Twitter. How do their structures differ, and what metrics would you use to quantify how skewed each graph is?
+
+**Answer**
+
+**1. Structural Differences Between the Social Graphs**
+
+* **Edge Directionality:** Facebook's core friend network is **undirected (mutual/symmetric)**—connections require two-way confirmation (aside from a smaller directed Pages/Follow layer). Twitter's graph is **directed (asymmetric)**—User A can follow User B without reciprocity.
+* **Degree Caps & Topology:** Facebook imposes a friend cap (historically 5,000) and mirrors real-world ties (family, coworkers, classmates), yielding dense local **cliques** with a high clustering coefficient. Twitter has no practical follower limit and functions as an **interest/broadcast network** dominated by mega-hubs (celebrities, news outlets, creators).
+* **Reciprocity & Information Flow:** Facebook shows high reciprocity and tightly knit communities; Twitter exhibits low average reciprocity and a **hub-and-spoke / heavy-tailed** structure where content spreads rapidly across weak ties.
+
+**2. Metrics to Measure Graph Skewness**
+
+* **Degree Distribution Skewness & Mean-to-Median Ratio:** Compute in-degree (followers) and out-degree (following) separately on directed graphs (or total degree on undirected graphs). Sample skewness $$\gamma_1 = \frac{\mathbb{E}[(X - \mu)^3]}{\sigma^3}$$ and the $$\text{mean} / \text{median}$$ degree ratio quantify right-tail asymmetry.
+* **Power-Law Exponent ($$\alpha$$):** Fit the degree tail $$P(k) \propto k^{-\alpha}$$ on a log-log scale; a smaller exponent reflects a heavier tail with more extreme hubs (Twitter's in-degree tail is far heavier than Facebook's friend distribution).
+* **Gini Coefficient & Top-k Share:** Measure edge concentration via the Gini index of node degrees or the fraction of total incoming edges held by the top 1% of accounts.
+* **Quantile & Asymmetry Ratios:** Track $$P_{99}/P_{50}$$ of degree and the distribution of $$\text{in-degree} / \text{out-degree}$$ ratios to distinguish broadcast hubs from typical consumers.
+
+</details>

@@ -775,3 +775,299 @@ on a.user_id = b.user_id
 ```
 
 </details>
+
+<details>
+
+<summary>[FACEBOOK] Distribution of User Posts</summary>
+
+Given a `users` table and a `posts` table, write a SQL query to find the distribution of post counts across all users (i.e., the number of users with 0 posts, 1 post, 2 posts, and so on).
+
+**`users`**
+
+| Column | Type |
+|---|---|
+| `user_id` | `integer` |
+| `date` | `datetime` |
+
+**`posts`**
+
+| Column | Type |
+|---|---|
+| `post_id` | `integer` |
+| `user_id` | `integer` |
+| `body` | `string` |
+| `date` | `datetime` |
+
+**Answer**
+
+Build the histogram in two stages:
+
+1. **Count posts per user (`LEFT JOIN`):** Start from `users` so inactive users with zero rows in `posts` are not dropped. Use `COUNT(p.post_id)` rather than `COUNT(*)` because `COUNT(column)` ignores `NULL`s and returns `0` for unmatched users (whereas `COUNT(*)` would return `1`).
+2. **Aggregate users per bucket:** Group the CTE output by `post_count` and count `user_id` to get the frequency distribution.
+
+**Toy example:** If `users` has `{u1, u2, u3}` and `posts` has 2 posts by `u1` and none by `u2` or `u3`, the CTE produces `(u1, 2), (u2, 0), (u3, 0)`, and the final query returns `post_count=0 -> user_count=2` and `post_count=2 -> user_count=1`.
+
+```sql
+WITH user_post_counts AS (
+    SELECT
+        u.user_id,
+        COUNT(p.post_id) AS post_count
+    FROM users u
+    LEFT JOIN posts p
+        ON u.user_id = p.user_id
+    GROUP BY u.user_id
+)
+SELECT
+    post_count,
+    COUNT(user_id) AS user_count
+FROM user_post_counts
+GROUP BY post_count
+ORDER BY post_count;
+```
+
+</details>
+
+<details>
+
+<summary>[SNAPCHAT] Daily Cohorts</summary>
+
+Given a `users` table recording user signups and a `sessions` table tracking user activity sessions, write a SQL query to compute the active user count for each daily signup cohort.
+
+**`sessions`**
+
+| Column | Type |
+|---|---|
+| `session_id` | `integer` |
+| `user_id` | `integer` |
+| `date` | `datetime` |
+
+**`users`**
+
+| Column | Type |
+|---|---|
+| `user_id` | `integer` |
+| `email` | `string` |
+| `date` | `datetime` |
+
+**Answer**
+
+Build the cohort summary in two steps:
+
+1. **Preserve every signup cohort (`LEFT JOIN`):** Group `users` by `CAST(u.date AS DATE)` and `LEFT JOIN` `sessions` on `user_id` so cohorts whose users never logged a session still appear with `active_users = 0`.
+2. **Deduplicate multiple sessions per user:** Use `COUNT(DISTINCT u.user_id)` and `COUNT(DISTINCT s.user_id)` so a registered user with 5 sessions counts as `1` active user rather than `5`.
+
+**Toy example:** On `2024-01-01`, users `u1` (2 sessions) and `u2` (0 sessions) sign up. The join emits `(2024-01-01, u1, s1)`, `(2024-01-01, u1, s2)`, `(2024-01-01, u2, NULL)`, yielding `registered_users = 2` and `active_users = 1`.
+
+```sql
+SELECT
+    CAST(u.date AS DATE) AS cohort_date,
+    COUNT(DISTINCT u.user_id) AS registered_users,
+    COUNT(DISTINCT s.user_id) AS active_users
+FROM users u
+LEFT JOIN sessions s
+    ON u.user_id = s.user_id
+GROUP BY CAST(u.date AS DATE)
+ORDER BY cohort_date;
+```
+
+If daily cohort activity over subsequent session dates is needed, group by both `CAST(u.date AS DATE)` and `CAST(s.date AS DATE)` (using an `INNER JOIN` on `user_id`) and count `DISTINCT s.user_id`.
+
+</details>
+
+<details>
+
+<summary>[UBER] Cumulative Spend by Product</summary>
+
+Given a `total_transactions` table of customer orders, write a SQL query to compute the running cumulative spend for each product in chronological order.
+
+**`total_transactions`**
+
+| Column | Type |
+|---|---|
+| `order_id` | `integer` |
+| `user_id` | `integer` |
+| `product_id` | `string` |
+| `spend` | `float` |
+| `date` | `datetime` |
+
+**Answer**
+
+Use a running window sum partitioned by product:
+
+1. **`PARTITION BY product_id`:** Reset the running total for each separate product.
+2. **`ORDER BY date, order_id`:** Accumulate rows chronologically within each product, using `order_id` as a tie-breaker. Without `order_id`, SQL's default frame (`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`) combines peer rows sharing the same `date` into identical totals rather than stepping row by row.
+
+**Toy example:** For `product_id = 10` with orders `(order 1, Jan 1, spend = 20)`, `(order 2, Jan 1, spend = 15)`, `(order 3, Jan 2, spend = 30)`, the running total outputs `20 -> 35 -> 65`. Without `order_id`, both Jan 1 rows would show `35`.
+
+```sql
+SELECT
+    order_id,
+    product_id,
+    date,
+    spend,
+    SUM(spend) OVER (
+        PARTITION BY product_id
+        ORDER BY date, order_id
+    ) AS cumulative_spend
+FROM total_transactions
+ORDER BY product_id, date, order_id;
+```
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] App Click-Through Rate (2019)</summary>
+
+Given an `events` table logging app impressions and clicks, write a SQL query to calculate the click-through rate (CTR, as a percentage) for each app during 2019.
+
+**`events`**
+
+| Column | Type |
+|---|---|
+| `app_id` | `integer` |
+| `event_id` | `string` (`"impression"`, `"click"`) |
+| `timestamp` | `datetime` |
+
+**Answer**
+
+By definition, percentage click-through rate is:
+
+$$\text{CTR (\%)} = 100 \times \frac{\text{clicks}}{\text{impressions}}$$
+
+Compute this per app in three steps:
+
+1. **Filter to 2019 (`>= '2019-01-01'` and `< '2020-01-01'`):** A half-open interval captures every timestamp on `2019-12-31` accurately without relying on `YEAR(...)`, which often disables index usage.
+2. **Count clicks and impressions with conditional aggregation:** `SUM(CASE WHEN event_id = 'click' THEN 1 ELSE 0 END)` computes clicks per app without a self-join, and similarly for impressions.
+3. **Avoid integer truncation and division by zero:** Multiplying by `100.0` forces floating-point division (otherwise `3 / 120` evaluates to `0` in SQL integer math), and `NULLIF(..., 0)` returns `NULL` instead of raising an error if an app has zero impressions.
+
+**Toy example:** If `app_id = 1` logs `3` clicks and `120` impressions in 2019, `100.0 * 3 / 120 = 2.5`, and `ROUND(..., 2)` outputs `2.50`.
+
+```sql
+SELECT
+    app_id,
+    ROUND(
+        100.0 * SUM(CASE WHEN event_id = 'click' THEN 1 ELSE 0 END)
+        / NULLIF(SUM(CASE WHEN event_id = 'impression' THEN 1 ELSE 0 END), 0),
+        2
+    ) AS ctr_pct
+FROM events
+WHERE timestamp >= '2019-01-01'
+  AND timestamp < '2020-01-01'
+GROUP BY app_id
+ORDER BY app_id;
+```
+
+</details>
+
+<details>
+
+<summary>[ROBINHOOD] Top 3 Cities by Completed Orders</summary>
+
+Given `trades` and `users` tables, write a SQL query to find the top 3 cities with the largest number of completed orders.
+
+**`trades`**
+
+| Column | Type |
+|---|---|
+| `order_id` | `integer` |
+| `user_id` | `integer` |
+| `symbol` | `string` (e.g., `"NFLX"`, `"FB"`) |
+| `price` | `float` |
+| `quantity` | `integer` |
+| `side` | `string` (`"buy"`, `"sell"`) |
+| `status` | `string` (`"complete"`, `"cancelled"`) |
+| `timestamp` | `datetime` |
+
+**`users`**
+
+| Column | Type |
+|---|---|
+| `user_id` | `integer` |
+| `city` | `string` |
+| `email` | `string` |
+| `signup_date` | `datetime` |
+
+**Answer**
+
+Find the top 3 cities in three steps:
+
+1. **Attach city labels (`INNER JOIN`):** Join `trades` to `users` on `user_id` (every trade belongs to a user whose `city` lives in `users`).
+2. **Keep completed orders only (`WHERE t.status = 'complete'`):** Filter out cancelled or pending trades *before* aggregating (`WHERE`, not `HAVING`, avoids wasted grouping work).
+3. **Count and take the top 3 (`GROUP BY` + `ORDER BY ... DESC LIMIT 3`):** Count matching `order_id`s per city and return the top three.
+
+**Toy example:** Suppose trades belong to NYC (`2` complete, `1` cancelled), SF (`3` complete), Austin (`1` complete), and Boston (`2` complete). After filtering out NYC's cancelled trade, counts are SF=`3`, NYC=`2`, Boston=`2`, Austin=`1`. `LIMIT 3` returns 3 rows (one of NYC/Boston may be arbitrary on a tie—use the `DENSE_RANK()` variant below if ties for 3rd place must all be kept).
+
+```sql
+SELECT
+    u.city,
+    COUNT(t.order_id) AS completed_orders
+FROM trades t
+INNER JOIN users u
+    ON t.user_id = u.user_id
+WHERE t.status = 'complete'
+GROUP BY u.city
+ORDER BY completed_orders DESC
+LIMIT 3;
+```
+
+If ties for third place should all be included, rank cities using `DENSE_RANK() OVER (ORDER BY COUNT(t.order_id) DESC)` in a CTE and filter where `city_rank <= 3`.
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] Monthly Active User Retention</summary>
+
+Given a `user_actions` table recording user activity events, write a SQL query to measure month-over-month active user retention.
+
+**`user_actions`**
+
+| Column | Type |
+|---|---|
+| `user_id` | `integer` |
+| `event_id` | `string` (`"sign-in"`, `"like"`, `"comment"`) |
+| `timestamp` | `datetime` |
+
+**Answer**
+
+First deduplicate `user_actions` to distinct `(user_id, activity_month)` pairs using `DATE_TRUNC('month', timestamp)` (PostgreSQL/ANSI syntax). Then self-join each active user-month against the previous calendar month (`prev.activity_month + INTERVAL '1 month'`) to count how many users in month $$m$$ were also active in month $$m - 1$$, and divide by the previous month's MAU using `NULLIF(..., 0)` to guard against missing prior months or zero denominators.
+
+**Step-by-step walk-through:**
+1. **`monthly_active` CTE:** Truncate every event timestamp to the first day of its month and `SELECT DISTINCT` so a user with 20 likes in January counts once for January.
+2. **`monthly_summary` CTE:** `LEFT JOIN` `monthly_active` (`curr`) to itself (`prev`) matching the same `user_id` and `curr.activity_month = prev.activity_month + 1 month`. `COUNT(curr.user_id)` gives the current month's MAU; `COUNT(prev.user_id)` counts only users who were also active the prior month.
+3. **Final `SELECT`:** Join `monthly_summary` to its prior month row (`prev_m`) so you can divide `retained_users` by `prev_m.mau` (the denominator of month-over-month retention).
+
+```sql
+WITH monthly_active AS (
+    SELECT DISTINCT
+        user_id,
+        CAST(DATE_TRUNC('month', timestamp) AS DATE) AS activity_month
+    FROM user_actions
+),
+monthly_summary AS (
+    SELECT
+        curr.activity_month,
+        COUNT(curr.user_id) AS mau,
+        COUNT(prev.user_id) AS retained_users
+    FROM monthly_active curr
+    LEFT JOIN monthly_active prev
+        ON curr.user_id = prev.user_id
+       AND curr.activity_month = CAST(prev.activity_month + INTERVAL '1 month' AS DATE)
+    GROUP BY curr.activity_month
+)
+SELECT
+    m.activity_month,
+    m.mau,
+    m.retained_users,
+    ROUND(
+        100.0 * m.retained_users / NULLIF(prev_m.mau, 0),
+        2
+    ) AS retention_rate_pct
+FROM monthly_summary m
+LEFT JOIN monthly_summary prev_m
+    ON m.activity_month = CAST(prev_m.activity_month + INTERVAL '1 month' AS DATE)
+ORDER BY m.activity_month;
+```
+
+</details>

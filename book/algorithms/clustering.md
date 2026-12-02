@@ -204,3 +204,58 @@ Here are a few ways clustering is used for outlier detection:
 Remember, the choice of clustering algorithm and the parameters used can greatly affect the results of outlier detection. It’s always a good idea to understand the nature of your data and the assumptions of the algorithm before applying it for outlier analysis.
 
 </details>
+
+<details>
+
+<summary>[NETFLIX] K-Means Loss Function and Gradient Updates</summary>
+
+For $$K$$ clusters and $$n$$ data points, what is the loss function minimized by K-means clustering? Derive the update rule for the centroid $$\mu_k$$ of cluster $$k$$ using a learning rate $$\varepsilon$$ under:
+
+1. Batch gradient descent (BGD)
+2. Stochastic gradient descent (SGD)
+
+**Answer**
+
+**1. K-Means Loss Function (Within-Cluster Sum of Squares)**
+
+Given data points $$x_1, x_2, \dots, x_n \in \mathbb{R}^d$$, cluster centroids $$\mu_1, \dots, \mu_K \in \mathbb{R}^d$$, and binary assignment indicators $$r_{ik} \in \{0, 1\}$$ (where $$r_{ik} = 1$$ if $$x_i$$ is assigned to cluster $$k$$ and $$0$$ otherwise, with $$\sum_{k=1}^K r_{ik} = 1$$), K-means minimizes the total squared Euclidean distance from each point to its assigned centroid:
+
+$$J(\{r_{ik}\}, \{\mu_k\}) = \sum_{i=1}^{n} \sum_{k=1}^{K} r_{ik} \|x_i - \mu_k\|_2^2$$
+
+(Some texts include a $$\frac{1}{2}$$ or $$\frac{1}{n}$$ scaling factor for convenience, which simply scales the gradient by a constant and can be absorbed into the learning rate $$\varepsilon$$.)
+
+Let $$C_k = \{i : r_{ik} = 1\}$$ denote the set of indices of points assigned to cluster $$k$$. Holding the assignments $$r_{ik}$$ fixed during the centroid-update step, compute the partial derivative with respect to each coordinate $$\mu_{kj}$$ of $$\mu_k$$ using the chain rule:
+
+$$\frac{\partial}{\partial \mu_{kj}} \left[\sum_{m=1}^{d} (x_{im} - \mu_{km})^2\right] = 2(x_{ij} - \mu_{kj})(-1) = -2(x_{ij} - \mu_{kj})$$
+
+Stacking all $$d$$ coordinates back into a vector gives the gradient of $$J$$ with respect to $$\mu_k$$:
+
+$$\nabla_{\mu_k} J = \sum_{i=1}^{n} r_{ik} \nabla_{\mu_k} \|x_i - \mu_k\|_2^2 = -2 \sum_{i \in C_k} (x_i - \mu_k)$$
+
+*(Geometric intuition: $$x_i - \mu_k$$ is the vector pointing **from** centroid $$\mu_k$$ **toward** data point $$x_i$$, so moving in the negative gradient direction $$-\nabla_{\mu_k} J$$ pulls $$\mu_k$$ closer to the points in its cluster.)*
+
+**2. Batch Gradient Descent (BGD) Update**
+
+In batch gradient descent, we compute the gradient over all $$n$$ points (equivalently, all points currently in $$C_k$$) and take a step in the negative gradient direction:
+
+$$\mu_k^{(t+1)} = \mu_k^{(t)} - \varepsilon \nabla_{\mu_k} J = \mu_k^{(t)} + 2\varepsilon \sum_{i \in C_k} \big(x_i - \mu_k^{(t)}\big)$$
+
+*Note:* If the loss is written with a $$\frac{1}{2}$$ factor, $$J = \frac{1}{2}\sum_{i=1}^n \sum_{k=1}^K r_{ik}\|x_i - \mu_k\|_2^2$$, the factor of $$2$$ cancels and the update becomes $$\mu_k^{(t+1)} = \mu_k^{(t)} + \varepsilon \sum_{i \in C_k} (x_i - \mu_k^{(t)})$$. Furthermore, setting $$\nabla_{\mu_k} J = 0$$ gives the standard closed-form Lloyd's update $$\mu_k = \frac{1}{|C_k|}\sum_{i \in C_k} x_i$$, which is equivalent to one BGD step with exact step size $$\varepsilon = \frac{1}{2|C_k|}$$.
+
+**3. Stochastic Gradient Descent (SGD) Update**
+
+In stochastic gradient descent, we pick a single data point $$x_i$$ at each iteration with per-sample loss:
+
+$$J_i = \sum_{j=1}^{K} r_{ij} \|x_i - \mu_j\|_2^2$$
+
+Only the centroid of the cluster $$k$$ to which $$x_i$$ is assigned ($$r_{ik} = 1$$) has a non-zero gradient:
+
+$$\nabla_{\mu_k} J_i = -2(x_i - \mu_k)$$
+
+Thus, for the assigned cluster $$k$$, the SGD update is:
+
+$$\mu_k^{(t+1)} = \mu_k^{(t)} - \varepsilon \nabla_{\mu_k} J_i = \mu_k^{(t)} + 2\varepsilon \big(x_i - \mu_k^{(t)}\big)$$
+
+while all other centroids $$\mu_j$$ ($$j \neq k$$) remain unchanged. (Under the $$\frac{1}{2}$$-scaled loss, this is $$\mu_k^{(t+1)} = \mu_k^{(t)} + \varepsilon(x_i - \mu_k^{(t)})$$. In online/sequential K-means, setting $$\varepsilon_t = \frac{1}{2 n_k}$$ where $$n_k$$ is the cumulative count of points assigned to cluster $$k$$ keeps $$\mu_k$$ equal to the exact running mean.)
+
+</details>

@@ -178,3 +178,74 @@ Selection bias is the phenomenon of selecting individuals, groups or data for an
 Handling missing data can make selection bias worse because different methods impact the data in different ways. For example, if you replace null values with the mean of the data, you are adding bias in the sense that you’re assuming that the data is not as spread out as it might actually be.
 
 </details>
+
+<details>
+
+<summary>[LYFT] Coin Flips Needed to Detect Bias</summary>
+
+Suppose you have a biased coin that lands on heads $$60\%$$ of the time. How many coin flips are required to detect that the coin is unfair?
+
+**Answer**
+
+Because coin flips are random, there is no single deterministic flip count that guarantees detection; instead, we frame this as a **statistical power / sample size** problem for testing a single proportion:
+
+* **Null hypothesis:** $$H_0: p = p_0 = 0.50$$ (fair coin)
+* **Alternative hypothesis:** $$H_1: p \neq 0.50$$ (two-sided test), where the true probability is $$p_1 = 0.60$$ (effect size $$\Delta = |p_1 - p_0| = 0.10$$)
+
+To solve for sample size $$n$$, we choose standard thresholds:
+
+* **Significance level:** $$\alpha = 0.05$$ (two-sided critical value $$z_{1-\alpha/2} \approx 1.96$$)
+* **Statistical power:** $$1 - \beta = 0.80$$ (so $$\beta = 0.20$$ and $$z_{1-\beta} \approx 0.842$$)
+
+Using the normal-approximation sample-size formula for a one-sample proportion test:
+
+$$
+n = \left(\frac{z_{1-\alpha/2}\sqrt{p_0(1-p_0)} + z_{1-\beta}\sqrt{p_1(1-p_1)}}{p_1 - p_0}\right)^2
+$$
+
+Substituting $$p_0(1-p_0) = 0.25$$ and $$p_1(1-p_1) = 0.24$$:
+
+$$
+n = \left(\frac{1.96\sqrt{0.25} + 0.842\sqrt{0.24}}{0.10}\right)^2 = \left(\frac{0.98 + 0.412}{0.10}\right)^2 \approx (13.92)^2 \approx 194\text{ flips}
+$$
+
+*(Note: Using the quick mental-math rule of thumb for one-sample tests at $$\alpha=0.05$$ and $$80\%$$ power, $$n \approx \frac{8\,p_0(1-p_0)}{\Delta^2} = \frac{8 \times 0.25}{0.01} = 200$$ flips. If you only ask when the expected count $$0.6n$$ crosses the $$95\%$$ significance boundary $$0.5n + 1.96\sqrt{0.25n}$$—corresponding to $$50\%$$ power—you get $$n \approx 96$$ flips.)*
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Is the Coin Biased?</summary>
+
+A coin is tossed $$1000$$ times and lands on heads $$550$$ times. Would you conclude that the coin is biased? Explain why or why not.
+
+**Answer**
+
+Yes—there is strong statistical evidence that the coin is biased.
+
+Set up a two-sided hypothesis test for a proportion:
+
+* $$H_0: p = 0.5$$ (the coin is fair)
+* $$H_1: p \neq 0.5$$ (the coin is biased)
+
+Under $$H_0$$, the number of heads $$X \sim \text{Binomial}(1000, 0.5)$$ has mean and standard deviation:
+
+$$
+\mu = np_0 = 1000 \times 0.5 = 500
+$$
+
+$$
+\sigma = \sqrt{np_0(1 - p_0)} = \sqrt{1000 \times 0.5 \times 0.5} = \sqrt{250} \approx 15.81
+$$
+
+Because $$n$$ is large, $$X$$ is well-approximated by a normal distribution. Computing the $$z$$-score for observing $$550$$ heads:
+
+$$
+z = \frac{550 - 500}{\sqrt{250}} = \frac{50}{15.811} = \sqrt{10} \approx 3.16
+$$
+
+*(Equivalently, in terms of sample proportion $$\hat{p} = 0.55$$, the standard error under $$H_0$$ is $$\sqrt{\frac{0.25}{1000}} \approx 0.01581$$, giving $$z = \frac{0.55 - 0.50}{0.01581} \approx 3.16$$.)*
+
+Since $$|z| \approx 3.16$$ exceeds both the $$\alpha = 0.05$$ critical value ($$1.96$$) and the $$\alpha = 0.01$$ critical value ($$2.58$$), the two-sided $$p$$-value is approximately $$0.0016$$ (exact binomial $$p \approx 0.0017$$). Therefore, we **reject the null hypothesis** and conclude the coin is very likely biased.
+
+</details>
