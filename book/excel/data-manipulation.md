@@ -12,7 +12,7 @@ Can you write a formula to generate the SUM of all digits in a cell?
 
 **Answer**
 
-![](<../.gitbook/assets/image5 (6).png>)
+![](<../.gitbook/assets/image5 (5).png>)
 
 To use when you are sure that there are only digits in the column:
 

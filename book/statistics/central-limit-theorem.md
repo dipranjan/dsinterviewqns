@@ -15,7 +15,7 @@ Let's start with an example, suppose from the SAT math scores
 * Then, you do it again with a new sample of $$10$$ students. You might get a mean of $$480$$ this time.
 * Then, you do it again. And again. And again...... and get the following means for each of those three new samples of $$10$$ people: $$550$$, $$517$$, $$472$$
 
-<figure><img src="../.gitbook/assets/image8 (2).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image8 (1).png" alt=""><figcaption></figcaption></figure>
 
 The sampling distribution, which is basically the distribution of sample means of a population, has some interesting properties which are collectively called the **central limit theorem**, _which states that no matter how the original population is distributed, the sampling distribution will follow these three properties_ –
 
@@ -25,7 +25,7 @@ The sampling distribution, which is basically the distribution of sample means o
 
 To prove the thrid point let's take a uniform distribution, in the image below $$500,000$$ times for each sample size $$(5, 20, 40)$$ have been drawn and their mean plotted. We’d expect the average to be $$(1 + 2 + 3 + 4 + 5 + 6 / 6 = 3.5)$$. The sampling distributions of the means center on this value. Just as the central limit theorem predicts, as we increase the sample size, the sampling distributions more closely approximate a normal distribution and have a tighter spread of values.
 
-<figure><img src="../.gitbook/assets/image9 (1).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image9.png" alt=""><figcaption></figcaption></figure>
 
 ### Confidence Interval <a href="#what_is_confidence_interval" id="what_is_confidence_interval"></a>
 
@@ -33,7 +33,7 @@ To prove the thrid point let's take a uniform distribution, in the image below $
 
 A confidence interval shows the probability that a parameter will fall between a pair of values around the mean. Confidence intervals show the degree of uncertainty or certainty in a sampling method. They are constructed using confidence levels of 95% or 99%.
 
-<figure><img src="../.gitbook/assets/image (37).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (35).png" alt=""><figcaption></figcaption></figure>
 
 The formula for CI is given by: (_mean – (z\* (std\_dev/sqrt(n))_
 

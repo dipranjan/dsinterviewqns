@@ -37,28 +37,20 @@ Clustering analysis is a method used in unsupervised machine learning to group s
 
 Each type of clustering algorithm has its own strengths and weaknesses, making them suitable for different types of datasets and applications. Choosing the appropriate clustering method depends on factors such as the nature of the data, the desired number of clusters, and computational resources available.
 
-<figure><img src="../.gitbook/assets/image (9).png" alt=""><figcaption><p>(<a href="https://www.linkedin.com/newsletters/the-ai-vanguard-7043488558778626048/">Source</a>)</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (8).png" alt=""><figcaption><p>(<a href="https://www.linkedin.com/newsletters/the-ai-vanguard-7043488558778626048/">Source</a>)</p></figcaption></figure>
 
 ## K-Means Intuition & Choosing $$k$$
 
 Because K-Means requires you to pick the number of clusters $$k$$ before seeing the answer (no target labels to rescue you!), understanding both what K-Means optimizes and how to select $$k$$ is an interview staple:
 
-* **How K-Means Thinks (Lloyd's Algorithm):** K-Means seeks centroids $$\mu_1, \dots, \mu_k$$ that minimize **Within-Cluster Sum of Squares (WCSS / Inertia)**:
-  $$W_k = \sum_{j=1}^{k} \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2$$
-  It alternates between assigning each point to its nearest centroid and recomputing each centroid as the cluster mean. Because it uses Euclidean distance, **always standardize your features** first (otherwise a feature in dollars dwarfs one in years!), and prefer **K-Means++** initialization (spreading starting centroids apart) so you don't land in a poor local minimum.
-* **1. The Elbow Method:** Plot WCSS $$W_k$$ against $$k = 1, 2, 3, \dots$$. Adding clusters *always* reduces WCSS (at $$k = n$$, WCSS hits $$0$$—one tiny cluster per point, completely useless!). Look for the "elbow" bend where adding another cluster suddenly delivers tiny marginal variance reduction. *(Catch: real-world curves are often smooth bananas rather than sharp hockey sticks!)*
-* **2. Silhouette Score:** Measures how cozy each point $$i$$ is inside its own cluster compared to its nearest neighboring cluster:
-  $$s(i) = \frac{b(i) - a(i)}{\max\big(a(i),\, b(i)\big)} \in [-1, 1]$$
-  where $$a(i)$$ is the mean distance from point $$i$$ to other points in its *own* cluster, and $$b(i)$$ is the mean distance to points in the *nearest neighboring* cluster. Near $$+1$$ means well-clustered; near $$0$$ means sitting on a border; negative means probably assigned to the wrong cluster! Pick $$k$$ maximizing average silhouette score (note: $$\mathcal{O}(n^2)$$ pairwise distances get slow on huge datasets—subsample first!).
-* **3. The Gap Statistic:** Compares the log-WCSS on your real dataset against the expected log-WCSS on $$B$$ random uniform reference datasets (with no true cluster structure):
-  $$\text{Gap}(k) = \mathbb{E}_n^*\big[\log W_k^*\big] - \log W_k$$
-  Choose the smallest $$k$$ where $$\text{Gap}(k) \ge \text{Gap}(k+1) - s_{k+1}$$ (within one simulation standard error). Unlike the Elbow method, the Gap statistic can even tell you when $$k = 1$$ (your data is actually just one homogeneous blob!).
+* **How K-Means Thinks (Lloyd's Algorithm):** K-Means seeks centroids $$\mu_1, \dots, \mu_k$$ that minimize **Within-Cluster Sum of Squares (WCSS / Inertia)**: $$W_k = \sum_{j=1}^{k} \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2$$ It alternates between assigning each point to its nearest centroid and recomputing each centroid as the cluster mean. Because it uses Euclidean distance, **always standardize your features** first (otherwise a feature in dollars dwarfs one in years!), and prefer **K-Means++** initialization (spreading starting centroids apart) so you don't land in a poor local minimum.
+* **1. The Elbow Method:** Plot WCSS $$W_k$$ against $$k = 1, 2, 3, \dots$$. Adding clusters _always_ reduces WCSS (at $$k = n$$, WCSS hits $$0$$—one tiny cluster per point, completely useless!). Look for the "elbow" bend where adding another cluster suddenly delivers tiny marginal variance reduction. _(Catch: real-world curves are often smooth bananas rather than sharp hockey sticks!)_
+* **2. Silhouette Score:** Measures how cozy each point $$i$$ is inside its own cluster compared to its nearest neighboring cluster: $$s(i) = \frac{b(i) - a(i)}{\max\big(a(i),\, b(i)\big)} \in [-1, 1]$$ where $$a(i)$$ is the mean distance from point $$i$$ to other points in its _own_ cluster, and $$b(i)$$ is the mean distance to points in the _nearest neighboring_ cluster. Near $$+1$$ means well-clustered; near $$0$$ means sitting on a border; negative means probably assigned to the wrong cluster! Pick $$k$$ maximizing average silhouette score (note: $$\mathcal{O}(n^2)$$ pairwise distances get slow on huge datasets—subsample first!).
+* **3. The Gap Statistic:** Compares the log-WCSS on your real dataset against the expected log-WCSS on $$B$$ random uniform reference datasets (with no true cluster structure): $$\text{Gap}(k) = \mathbb{E}_n^*\big[\log W_k^*\big] - \log W_k$$ Choose the smallest $$k$$ where $$\text{Gap}(k) \ge \text{Gap}(k+1) - s_{k+1}$$ (within one simulation standard error). Unlike the Elbow method, the Gap statistic can even tell you when $$k = 1$$ (your data is actually just one homogeneous blob!).
 
 ***
 
 ## Questions
-
-
 
 <details>
 
@@ -105,7 +97,7 @@ This concept is widely used in data science and machine learning, especially in 
 
 <summary>MeanShift vs <strong>Similarity-Based</strong> Clustering</summary>
 
-Can you explain the difference between MeanShift  vs **Similarity-Based** clustering?
+Can you explain the difference between MeanShift vs **Similarity-Based** clustering?
 
 **Answer**
 
@@ -245,7 +237,7 @@ Stacking all $$d$$ coordinates back into a vector gives the gradient of $$J$$ wi
 
 $$\nabla_{\mu_k} J = \sum_{i=1}^{n} r_{ik} \nabla_{\mu_k} \|x_i - \mu_k\|_2^2 = -2 \sum_{i \in C_k} (x_i - \mu_k)$$
 
-*(Geometric intuition: $$x_i - \mu_k$$ is the vector pointing **from** centroid $$\mu_k$$ **toward** data point $$x_i$$, so moving in the negative gradient direction $$-\nabla_{\mu_k} J$$ pulls $$\mu_k$$ closer to the points in its cluster.)*
+_(Geometric intuition:_ $$x_i - \mu_k$$ _is the vector pointing **from** centroid_ $$\mu_k$$ _**toward** data point_ $$x_i$$_, so moving in the negative gradient direction_ $$-\nabla_{\mu_k} J$$ _pulls_ $$\mu_k$$ _closer to the points in its cluster.)_
 
 **2. Batch Gradient Descent (BGD) Update**
 
@@ -253,7 +245,7 @@ In batch gradient descent, we compute the gradient over all $$n$$ points (equiva
 
 $$\mu_k^{(t+1)} = \mu_k^{(t)} - \varepsilon \nabla_{\mu_k} J = \mu_k^{(t)} + 2\varepsilon \sum_{i \in C_k} \big(x_i - \mu_k^{(t)}\big)$$
 
-*Note:* If the loss is written with a $$\frac{1}{2}$$ factor, $$J = \frac{1}{2}\sum_{i=1}^n \sum_{k=1}^K r_{ik}\|x_i - \mu_k\|_2^2$$, the factor of $$2$$ cancels and the update becomes $$\mu_k^{(t+1)} = \mu_k^{(t)} + \varepsilon \sum_{i \in C_k} (x_i - \mu_k^{(t)})$$. Furthermore, setting $$\nabla_{\mu_k} J = 0$$ gives the standard closed-form Lloyd's update $$\mu_k = \frac{1}{|C_k|}\sum_{i \in C_k} x_i$$, which is equivalent to one BGD step with exact step size $$\varepsilon = \frac{1}{2|C_k|}$$.
+_Note:_ If the loss is written with a $$\frac{1}{2}$$ factor, $$J = \frac{1}{2}\sum_{i=1}^n \sum_{k=1}^K r_{ik}\|x_i - \mu_k\|_2^2$$, the factor of $$2$$ cancels and the update becomes $$\mu_k^{(t+1)} = \mu_k^{(t)} + \varepsilon \sum_{i \in C_k} (x_i - \mu_k^{(t)})$$. Furthermore, setting $$\nabla_{\mu_k} J = 0$$ gives the standard closed-form Lloyd's update $$\mu_k = \frac{1}{|C_k|}\sum_{i \in C_k} x_i$$, which is equivalent to one BGD step with exact step size $$\varepsilon = \frac{1}{2|C_k|}$$.
 
 **3. Stochastic Gradient Descent (SGD) Update**
 
@@ -285,23 +277,19 @@ Since clustering has no ground-truth labels to cross-validate against directly, 
 
 **1. The Elbow Method (WCSS / Inertia Curve)**
 
-* Train K-Means for a range of $$k$$ values (e.g., $$k = 1, \dots, 15$$) and plot the **Within-Cluster Sum of Squares (WCSS)**:
-  $$\text{WCSS}(k) = \sum_{j=1}^{k} \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2$$
-* Because adding more centroids *always* shrinks WCSS monotonically (all the way down to $$0$$ at $$k = n$$), look for the **elbow**—the inflection point where the curve shifts from a steep drop to a flat plateau, signaling diminishing returns.
-* *Limitation:* Real noisy datasets often produce a smooth curve with no obvious kink, making the elbow subjective.
+* Train K-Means for a range of $$k$$ values (e.g., $$k = 1, \dots, 15$$) and plot the **Within-Cluster Sum of Squares (WCSS)**: $$\text{WCSS}(k) = \sum_{j=1}^{k} \sum_{x_i \in C_j} \|x_i - \mu_j\|_2^2$$
+* Because adding more centroids _always_ shrinks WCSS monotonically (all the way down to $$0$$ at $$k = n$$), look for the **elbow**—the inflection point where the curve shifts from a steep drop to a flat plateau, signaling diminishing returns.
+* _Limitation:_ Real noisy datasets often produce a smooth curve with no obvious kink, making the elbow subjective.
 
 **2. Silhouette Analysis**
 
-* For each observation $$i$$, compute its silhouette coefficient:
-  $$s(i) = \frac{b(i) - a(i)}{\max\big(a(i),\, b(i)\big)}$$
-  where $$a(i)$$ is the average distance from $$i$$ to points in the **same** cluster (cohesion) and $$b(i)$$ is the average distance to points in the **nearest other** cluster (separation).
+* For each observation $$i$$, compute its silhouette coefficient: $$s(i) = \frac{b(i) - a(i)}{\max\big(a(i),\, b(i)\big)}$$ where $$a(i)$$ is the average distance from $$i$$ to points in the **same** cluster (cohesion) and $$b(i)$$ is the average distance to points in the **nearest other** cluster (separation).
 * Values near $$+1$$ indicate tight, well-separated clusters; values near $$0$$ signal overlapping boundaries; values $$< 0$$ suggest misassigned points. Choose the $$k$$ that maximizes the mean silhouette score (while inspecting per-cluster silhouette widths so no cluster is degenerate).
-* *Caveat:* Computing pairwise distances costs $$\mathcal{O}(n^2)$$, so compute on a stratified/random sample if $$n$$ is large.
+* _Caveat:_ Computing pairwise distances costs $$\mathcal{O}(n^2)$$, so compute on a stratified/random sample if $$n$$ is large.
 
 **3. The Gap Statistic (Checking Against Random Uniform Noise)**
 
-* Compare $$\log(\text{WCSS}_k)$$ on your data to the expected $$\log(\text{WCSS}_k^*)$$ generated from $$B$$ uniform random reference datasets spanning the same bounding box:
-  $$\text{Gap}(k) = \mathbb{E}^*\big[\log W_k^*\big] - \log W_k$$
+* Compare $$\log(\text{WCSS}_k)$$ on your data to the expected $$\log(\text{WCSS}_k^*)$$ generated from $$B$$ uniform random reference datasets spanning the same bounding box: $$\text{Gap}(k) = \mathbb{E}^*\big[\log W_k^*\big] - \log W_k$$
 * Pick the smallest $$k$$ such that $$\text{Gap}(k) \ge \text{Gap}(k+1) - s_{k+1}$$. Bonus: unlike Elbow or Silhouette, the Gap statistic works for $$k = 1$$ too, catching when your data has no meaningful clusters at all!
 
 **4. Stability, Interpretability & Business Intuition**
@@ -313,7 +301,7 @@ Since clustering has no ground-truth labels to cross-validate against directly, 
 
 <details>
 
-<summary>[STRIPE] Gaussian Mixture Models (GMM) for Fraud &amp; Anomaly Detection</summary>
+<summary>[STRIPE] Gaussian Mixture Models (GMM) for Fraud &#x26; Anomaly Detection</summary>
 
 Suppose you use a Gaussian Mixture Model (GMM) with $$K$$ latent components to model incoming payment transactions for anomaly/fraud detection. Write down the model setup, posterior cluster responsibilities, and log-likelihood, and explain how you would flag a new transaction as potentially fraudulent.
 
@@ -321,7 +309,7 @@ Suppose you use a Gaussian Mixture Model (GMM) with $$K$$ latent components to m
 
 Think of a GMM as soft, probabilistic clustering: instead of forcing every point into one rigid box like K-means, each transaction is assumed to come from one of $$K$$ multivariate Gaussian "behavioral profiles" (for instance, everyday groceries, SaaS subscriptions, travel purchases).
 
-**1. Generative Model Setup &amp; Likelihood**
+**1. Generative Model Setup & Likelihood**
 
 Let $$\pi_k$$ be the mixing weight of cluster $$k$$ (with $$\pi_k \ge 0$$ and $$\sum_{k=1}^{K} \pi_k = 1$$), $$\mu_k \in \mathbb{R}^d$$ its mean vector, and $$\Sigma_k \in \mathbb{R}^{d \times d}$$ its covariance matrix. The probability density of an observation $$x \in \mathbb{R}^d$$ is the weighted sum of all $$K$$ Gaussian components:
 
@@ -342,7 +330,7 @@ Because there is no closed-form solution when summing inside a logarithm, parame
 **3. Flagging a New Transaction as Fraud**
 
 1. **Compute mixture density (or log-density):** Evaluate $$s_{\text{new}} = \log p(x_{\text{new}} \mid \hat{\theta})$$ using the fitted GMM.
-2. **Threshold low-density anomalies:** Normal transactions sit comfortably inside one of the $$K$$ Gaussian regions (high density). Suspicious transactions fall far in the tails of *every* component (very negative log-likelihood). Flag transactions where $$\log p(x_{\text{new}} \mid \hat{\theta}) < \tau$$, choosing $$\tau$$ from a validation percentile (e.g., bottom $$1\%$$) or precision–recall / manual-review capacity trade-offs!
-3. *(Practical safeguard):* Standardize features first, add small diagonal regularization ($$\Sigma_k + \epsilon I$$) so rare clusters don't collapse to singular matrices, and monitor whether "rare" actually means a legitimate VIP purchase rather than fraud!
+2. **Threshold low-density anomalies:** Normal transactions sit comfortably inside one of the $$K$$ Gaussian regions (high density). Suspicious transactions fall far in the tails of _every_ component (very negative log-likelihood). Flag transactions where $$\log p(x_{\text{new}} \mid \hat{\theta}) < \tau$$, choosing $$\tau$$ from a validation percentile (e.g., bottom $$1\%$$) or precision–recall / manual-review capacity trade-offs!
+3. _(Practical safeguard):_ Standardize features first, add small diagonal regularization ($$\Sigma_k + \epsilon I$$) so rare clusters don't collapse to singular matrices, and monitor whether "rare" actually means a legitimate VIP purchase rather than fraud!
 
 </details>

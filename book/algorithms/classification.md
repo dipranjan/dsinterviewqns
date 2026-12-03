@@ -14,9 +14,9 @@ One more thing to note here is that logistic regression uses maximum likelihood 
 
 ## Metrics
 
-<figure><img src="../.gitbook/assets/image5 (5).png" alt=""><figcaption><p>Confusion Matrix and key Metrics</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image5 (4).png" alt=""><figcaption><p>Confusion Matrix and key Metrics</p></figcaption></figure>
 
-<figure><img src="../.gitbook/assets/image6 (5).png" alt=""><figcaption><p>(a) ROC curve (b) Precision-Recall curve. Both are a helpful diagnostic tool for evaluating a single classifier but challenging for comparing classifiers. Like ROC AUC, we can calculate the area under the curve as a score and use that score to compare classifiers. The focus on the minority class makes the Precision-Recall AUC more useful for imbalanced classification problems. (<a href="https://machinelearningmastery.com/tour-of-evaluation-metrics-for-imbalanced-classification/">Source</a>)</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image6 (4).png" alt=""><figcaption><p>(a) ROC curve (b) Precision-Recall curve. Both are a helpful diagnostic tool for evaluating a single classifier but challenging for comparing classifiers. Like ROC AUC, we can calculate the area under the curve as a score and use that score to compare classifiers. The focus on the minority class makes the Precision-Recall AUC more useful for imbalanced classification problems. (<a href="https://machinelearningmastery.com/tour-of-evaluation-metrics-for-imbalanced-classification/">Source</a>)</p></figcaption></figure>
 
 In classification problems, various evaluation metrics are used to assess the performance of a machine learning model. The choice of metric depends on the specific characteristics of your problem and your priorities, such as the relative importance of false positives and false negatives. Here's an explanation of common classification metrics and when to use them, along with examples:
 
@@ -67,7 +67,7 @@ Where:
 * P(C) is the prior probability of class C.
 * P(Xᵢ | C) is the conditional probability of feature Xᵢ given class C.
 
-&#x20;**Training:** To train a Naive Bayes classifier, you need labeled training data where you know both the features and the corresponding class labels. The training process involves:
+**Training:** To train a Naive Bayes classifier, you need labeled training data where you know both the features and the corresponding class labels. The training process involves:
 
 a. Calculating Prior Probabilities (P(C)):
 
@@ -77,7 +77,7 @@ b. Estimating Conditional Probabilities (P(Xᵢ | C)):
 
 * For each feature Xᵢ and each class C, estimate the conditional probability that the feature Xᵢ occurs given the class C. This is typically done using techniques like Maximum Likelihood Estimation (MLE) or Laplace smoothing (to handle zero probabilities).
 
-&#x20;**Types of Naive Bayes:** There are different variants of Naive Bayes classifiers, including:
+**Types of Naive Bayes:** There are different variants of Naive Bayes classifiers, including:
 
 * **Gaussian Naive Bayes**: Assumes that continuous features follow a Gaussian distribution.
 * **Multinomial Naive Bayes**: Used for discrete data like text data, where features represent word counts or frequencies.
@@ -89,7 +89,7 @@ b. Estimating Conditional Probabilities (P(Xᵢ | C)):
 * It works well with small to moderate-sized datasets.
 * It is particularly effective for text classification tasks like spam detection and sentiment analysis.
 
-&#x20;**Limitations:**
+**Limitations:**
 
 * The "naive" assumption of feature independence may not hold in some real-world scenarios.
 * It can perform poorly when features are highly correlated.
@@ -103,13 +103,10 @@ While Logistic Regression tries to maximize the probability of all points on bot
 
 * **Decision Hyperplane & Margin Maximization:** For labels $$y_i \in \{-1, +1\}$$, an SVM fits a hyperplane $$w^T x + b = 0$$ flanked by two parallel margin boundaries $$w^T x + b = +1$$ and $$w^T x + b = -1$$. The perpendicular distance between those two gutters (the **margin**) equals $$\frac{2}{\|w\|_2}$$. Maximizing the margin is therefore equivalent to minimizing $$\frac{1}{2}\|w\|_2^2$$ subject to $$y_i(w^T x_i + b) \ge 1$$.
 * **Support Vectors:** Only the tricky training points sitting directly on (or violating) the margin edges determine $$w$$ and $$b$$—these points are the **support vectors**. You could move points sitting far back on the safe side of the street and the hyperplane wouldn't budge a millimeter!
-* **Soft-Margin SVM & Hyperparameter `C`:** Real-world data is rarely cleanly linearly separable. Soft-margin SVM introduces non-negative **slack variables** $$\xi_i \ge 0$$ allowing margin violations and minimizes:
-  $$\min_{w, b, \xi} \frac{1}{2}\|w\|_2^2 + C \sum_{i=1}^{n} \xi_i \quad \text{s.t. } y_i(w^T x_i + b) \ge 1 - \xi_i$$
-  (Equivalently, this is L2-regularized **Hinge Loss**: $$\frac{1}{2}\|w\|_2^2 + C \sum_i \max(0, 1 - y_i(w^T x_i + b))$$.)
+* **Soft-Margin SVM & Hyperparameter `C`:** Real-world data is rarely cleanly linearly separable. Soft-margin SVM introduces non-negative **slack variables** $$\xi_i \ge 0$$ allowing margin violations and minimizes: $$\min_{w, b, \xi} \frac{1}{2}\|w\|_2^2 + C \sum_{i=1}^{n} \xi_i \quad \text{s.t. } y_i(w^T x_i + b) \ge 1 - \xi_i$$ (Equivalently, this is L2-regularized **Hinge Loss**: $$\frac{1}{2}\|w\|_2^2 + C \sum_i \max(0, 1 - y_i(w^T x_i + b))$$.)
   * **Large `C`:** Hates misclassifications $$\to$$ narrow margin, lower bias, higher risk of overfitting noisy points.
   * **Small `C`:** Welcomes a wider street with a few margin violations $$\to$$ stronger regularization, lower variance.
-* **The Kernel Trick (Non-Linear Boundaries):** When classes twist around each other in a circle or spiral, we can conceptually map inputs into a higher-dimensional feature space $$\phi(x)$$ where a flat hyperplane *can* slice them apart. Instead of explicitly computing huge (or infinite-dimensional!) vectors $$\phi(x)$$, the dual optimization only needs pairwise dot products—so a **kernel function** computes that high-dimensional inner product directly in the original input space:
-  $$K(x_i, x_j) = \phi(x_i)^T \phi(x_j)$$
+* **The Kernel Trick (Non-Linear Boundaries):** When classes twist around each other in a circle or spiral, we can conceptually map inputs into a higher-dimensional feature space $$\phi(x)$$ where a flat hyperplane _can_ slice them apart. Instead of explicitly computing huge (or infinite-dimensional!) vectors $$\phi(x)$$, the dual optimization only needs pairwise dot products—so a **kernel function** computes that high-dimensional inner product directly in the original input space: $$K(x_i, x_j) = \phi(x_i)^T \phi(x_j)$$
   * **Linear kernel:** $$K(x_i, x_j) = x_i^T x_j$$ (fast baseline, great for high-dimensional sparse text).
   * **Polynomial kernel:** $$K(x_i, x_j) = (\gamma x_i^T x_j + r)^d$$ (captures feature interactions up to degree $$d$$).
   * **RBF / Gaussian kernel:** $$K(x_i, x_j) = \exp\!\big(-\gamma \|x_i - x_j\|_2^2\big)$$ (infinite-dimensional smooth local boundaries; tune both `C` and `\gamma`).
@@ -130,7 +127,7 @@ How would you interpret coefficients of logistic regression for categorical and 
 
 **Reference:** [Explanation](https://www.displayr.com/how-to-interpret-logistic-regression-coefficients/)
 
-Let's explain this using an example. The table below shows the main outputs from the logistic regression. It is very obvious which are the categorial variables out here: ![](<../.gitbook/assets/image1 (3).png>)
+Let's explain this using an example. The table below shows the main outputs from the logistic regression. It is very obvious which are the categorial variables out here: ![](<../.gitbook/assets/image1 (2).png>)
 
 The first category (usually not shown) has a coefficient of $$0$$. So, if we can say, for example, that:
 
@@ -251,14 +248,14 @@ Frame the problem as binary classification predicting $$P(\text{purchase} = 1 \m
 **3. Modeling Choices & Pros/Cons**
 
 * **Gradient Boosted Decision Trees (e.g., LightGBM / XGBoost):** Strong default for mixed tabular features.
-  * *Pros:* Captures complex non-linear feature interactions automatically, handles missing values, and trains quickly on tabular aggregates.
-  * *Cons:* Does not natively learn dense embeddings for high-cardinality user/item IDs (cold-start or sparse IDs require target encoding or precomputed embeddings), and raw tree scores often need post-hoc calibration (e.g., isotonic regression or Platt scaling) to yield true probabilities.
+  * _Pros:_ Captures complex non-linear feature interactions automatically, handles missing values, and trains quickly on tabular aggregates.
+  * _Cons:_ Does not natively learn dense embeddings for high-cardinality user/item IDs (cold-start or sparse IDs require target encoding or precomputed embeddings), and raw tree scores often need post-hoc calibration (e.g., isotonic regression or Platt scaling) to yield true probabilities.
 * **Logistic Regression / Factorization Machines (FM):**
-  * *Pros:* Fast, interpretable, outputs naturally well-calibrated probabilities (logistic regression), and FMs handle sparse `(user, item)` interactions efficiently.
-  * *Cons:* Limited expressive power for higher-order non-linearities unless features are manually crossed.
+  * _Pros:_ Fast, interpretable, outputs naturally well-calibrated probabilities (logistic regression), and FMs handle sparse `(user, item)` interactions efficiently.
+  * _Cons:_ Limited expressive power for higher-order non-linearities unless features are manually crossed.
 * **Two-Tower Neural Network (or Hybrid CF + Tabular):**
-  * *Pros:* Learns joint user and item representations, handles cold-start via side features, and scales to millions of items via Approximate Nearest Neighbors (ANN).
-  * *Cons:* Higher engineering/serving complexity, requires larger data volume, and is less interpretable.
+  * _Pros:_ Learns joint user and item representations, handles cold-start via side features, and scales to millions of items via Approximate Nearest Neighbors (ANN).
+  * _Cons:_ Higher engineering/serving complexity, requires larger data volume, and is less interpretable.
 
 **4. Evaluation**
 
@@ -270,11 +267,11 @@ Since propensity scores are used as probabilities (not just rankings), evaluate 
 
 <summary>[AFFIRM] Effect of Square-Root Score Transformation on ROC Curve</summary>
 
-Suppose a fraud classifier outputs predicted probabilities $$p \in [0, 1]$$ for loan applications. If we transform every predicted score by taking its square root, $$\hat{s} = \sqrt{p}$$, how does the ROC curve change? What types of score transformations *would* change the ROC curve?
+Suppose a fraud classifier outputs predicted probabilities $$p \in [0, 1]$$ for loan applications. If we transform every predicted score by taking its square root, $$\hat{s} = \sqrt{p}$$, how does the ROC curve change? What types of score transformations _would_ change the ROC curve?
 
 **Answer**
 
-**1. Impact of $$\hat{s} = \sqrt{p}$$ on the ROC Curve**
+**1. Impact of** $$\hat{s} = \sqrt{p}$$ **on the ROC Curve**
 
 The ROC curve **does not change at all** (and therefore ROC-AUC remains identical).
 
@@ -284,7 +281,7 @@ On the domain $$p \in [0, 1]$$, the function $$g(p) = \sqrt{p}$$ is **strictly m
 
 $$0 \le p_1 < p_2 \le 1 \implies \sqrt{p_1} < \sqrt{p_2}$$
 
-Although taking the square root shifts score values upward (e.g., $$0.25 \to 0.50$$) and changes which observations fall above a *fixed* threshold like $$0.5$$ (distorting probability calibration), every threshold $$t$$ on $$p$$ corresponds one-to-one to threshold $$\sqrt{t}$$ on $$\sqrt{p}$$ with the exact same classification decisions. Thus, the entire set of $$(\text{FPR}, \text{TPR})$$ pairs traced out across all thresholds is unchanged.
+Although taking the square root shifts score values upward (e.g., $$0.25 \to 0.50$$) and changes which observations fall above a _fixed_ threshold like $$0.5$$ (distorting probability calibration), every threshold $$t$$ on $$p$$ corresponds one-to-one to threshold $$\sqrt{t}$$ on $$\sqrt{p}$$ with the exact same classification decisions. Thus, the entire set of $$(\text{FPR}, \text{TPR})$$ pairs traced out across all thresholds is unchanged.
 
 **2. Which Transformations Change vs. Preserve the ROC Curve?**
 
@@ -329,8 +326,8 @@ $$\hat{S} = S + \epsilon$$
 
 where the estimation error $$\epsilon$$ has mean zero and is symmetric around $$0$$ (e.g., $$\epsilon \in [-1, +1]$$). Across the entire population, the model is unbiased ($$\mathbb{E}[\hat{S} - S] = 0$$). However, once we **condition on passing the threshold** $$\hat{S} \ge c$$ (here $$c = 92$$), the errors no longer average to zero:
 
-* Applicants whose true score is **just below $$92$$** (e.g., $$91.5$$) will still pass the cutoff whenever they receive a **positive error** ($$\epsilon > +0.5$$), pulling them into the approved cohort.
-* Applicants whose true score is **just above $$92$$** (e.g., $$92.5$$) will be **excluded** whenever they receive a **negative error** ($$\epsilon < -0.5$$).
+* Applicants whose true score is **just below** $$92$$ (e.g., $$91.5$$) will still pass the cutoff whenever they receive a **positive error** ($$\epsilon > +0.5$$), pulling them into the approved cohort.
+* Applicants whose true score is **just above** $$92$$ (e.g., $$92.5$$) will be **excluded** whenever they receive a **negative error** ($$\epsilon < -0.5$$).
 
 Mathematically, for any symmetric error distribution $$f_\epsilon$$ and any continuous distribution $$F_S$$ with density near $$c$$:
 
@@ -340,7 +337,7 @@ Because $$P(S \ge c - \epsilon) \ge P(S \ge c + \epsilon)$$ for all $$\epsilon >
 
 $$\mathbb{E}[\hat{S} \mid \hat{S} \ge 92] > \mathbb{E}[S \mid \hat{S} \ge 92]$$
 
-*(Note: In realistic credit populations where fewer applicants have extreme high scores above $$92$$ than just below $$92$$, this asymmetry—and **regression to the mean**—is even stronger. Conversely, for the rejected pool $$\hat{S} < 92$$, the model slightly underestimates true creditworthiness, while across the unselected population as a whole the errors cancel out.)*
+_(Note: In realistic credit populations where fewer applicants have extreme high scores above_ $$92$$ _than just below_ $$92$$_, this asymmetry—and **regression to the mean**—is even stronger. Conversely, for the rejected pool_ $$\hat{S} < 92$$_, the model slightly underestimates true creditworthiness, while across the unselected population as a whole the errors cancel out.)_
 
 </details>
 
@@ -354,26 +351,21 @@ You are building a binary classifier for fraud detection. Which evaluation metri
 
 In fraud detection, the positive class (fraud) is typically very rare (often $$< 1\%$$), and false negatives (missed fraud) and false positives (blocking legitimate users) carry very different business costs. Because **Accuracy** ($$\frac{TP + TN}{TP + TN + FP + FN}$$) can exceed $$99\%$$ even for a trivial model that predicts "not fraud" for every transaction, it is uninformative on its own. Instead, monitor a combination of threshold-dependent, ranking, calibration, and cost-based metrics:
 
-1. **Precision (Positive Predictive Value):**
-   $$\text{Precision} = \frac{TP}{TP + FP}$$
-   * *Interpretation:* Out of all transactions flagged as fraud, what fraction are genuinely fraudulent? High precision limits customer friction, manual review volume, and lost revenue from false declines.
-2. **Recall (Sensitivity / True Positive Rate):**
-   $$\text{Recall} = \frac{TP}{TP + FN}$$
-   * *Interpretation:* Out of all actual fraudulent transactions, what fraction did the model catch? High recall directly minimizes direct financial losses from missed fraud.
-3. **False Positive Rate (FPR) / Specificity:**
-   $$\text{FPR} = \frac{FP}{FP + TN} = 1 - \text{Specificity}$$
-   * *Interpretation:* What fraction of legitimate transactions are wrongly flagged? Often fraud systems tune thresholds to hit a strict FPR ceiling (e.g., $$\text{FPR} \le 0.5\%$$) while maximizing recall.
-4. **$$F_1$$ and $$F_\beta$$ Score:**
-   $$F_\beta = (1 + \beta^2) \cdot \frac{\text{Precision} \cdot \text{Recall}}{\beta^2 \cdot \text{Precision} + \text{Recall}}$$
-   * *Interpretation:* Harmonic mean balancing precision and recall. $$F_1$$ ($$\beta = 1$$) weights both equally; $$\beta > 1$$ prioritizes catching fraud (recall), while $$\beta < 1$$ prioritizes avoiding false declines (precision).
+1. **Precision (Positive Predictive Value):** $$\text{Precision} = \frac{TP}{TP + FP}$$
+   * _Interpretation:_ Out of all transactions flagged as fraud, what fraction are genuinely fraudulent? High precision limits customer friction, manual review volume, and lost revenue from false declines.
+2. **Recall (Sensitivity / True Positive Rate):** $$\text{Recall} = \frac{TP}{TP + FN}$$
+   * _Interpretation:_ Out of all actual fraudulent transactions, what fraction did the model catch? High recall directly minimizes direct financial losses from missed fraud.
+3. **False Positive Rate (FPR) / Specificity:** $$\text{FPR} = \frac{FP}{FP + TN} = 1 - \text{Specificity}$$
+   * _Interpretation:_ What fraction of legitimate transactions are wrongly flagged? Often fraud systems tune thresholds to hit a strict FPR ceiling (e.g., $$\text{FPR} \le 0.5\%$$) while maximizing recall.
+4. $$F_1$$ **and** $$F_\beta$$ **Score:** $$F_\beta = (1 + \beta^2) \cdot \frac{\text{Precision} \cdot \text{Recall}}{\beta^2 \cdot \text{Precision} + \text{Recall}}$$
+   * _Interpretation:_ Harmonic mean balancing precision and recall. $$F_1$$ ($$\beta = 1$$) weights both equally; $$\beta > 1$$ prioritizes catching fraud (recall), while $$\beta < 1$$ prioritizes avoiding false declines (precision).
 5. **PR-AUC (Area Under the Precision-Recall Curve) vs. ROC-AUC:**
    * **ROC-AUC** plots $$\text{TPR}$$ vs. $$\text{FPR}$$ across thresholds and measures how well the model ranks a random fraud case above a random legitimate case. However, when $$TN$$ is huge, $$\text{FPR}$$ stays small even with many false positives, making ROC-AUC appear overly optimistic.
    * **PR-AUC** plots Precision vs. Recall across thresholds, ignoring $$TN$$ and focusing directly on performance on the minority fraud class—making it much more sensitive to false-positive improvements under heavy class imbalance.
-6. **Log-Loss (Binary Cross-Entropy) & Calibration:**
-   $$\text{Log-Loss} = -\frac{1}{N}\sum_{i=1}^N \big[y_i \log(\hat{p}_i) + (1 - y_i)\log(1 - \hat{p}_i)\big]$$
-   * *Interpretation:* Evaluates whether predicted probabilities $$\hat{p}_i$$ are well-calibrated, which is essential if downstream rules combine probability with transaction dollar amount (expected loss $$= \hat{p}_i \times \text{amount}_i$$).
+6. **Log-Loss (Binary Cross-Entropy) & Calibration:** $$\text{Log-Loss} = -\frac{1}{N}\sum_{i=1}^N \big[y_i \log(\hat{p}_i) + (1 - y_i)\log(1 - \hat{p}_i)\big]$$
+   * _Interpretation:_ Evaluates whether predicted probabilities $$\hat{p}_i$$ are well-calibrated, which is essential if downstream rules combine probability with transaction dollar amount (expected loss $$= \hat{p}_i \times \text{amount}_i$$).
 7. **Dollar-Weighted / Expected Cost Metric:**
-   * *Interpretation:* Weighs actual fraud losses prevented against operational review costs and lost lifetime value from wrongly declined good transactions to align model selection directly with business impact.
+   * _Interpretation:_ Weighs actual fraud losses prevented against operational review costs and lost lifetime value from wrongly declined good transactions to align model selection directly with business impact.
 
 </details>
 
@@ -390,7 +382,7 @@ With a 99:1 split, a lazy model that yells "Negative!" at every single user inst
 1. **Check Whether You Can Source More Positive Data:**
    * Before tweaking algorithms, ask if additional positive examples exist (longer historical lookback window, adjacent product labels, or weak supervision/data augmentation). More genuine minority signal beats synthetic tricks almost every time.
 2. **Switch to Imbalance-Aware Evaluation Metrics:**
-   * Ditch raw accuracy. Track **PR-AUC** (Precision-Recall AUC—far more sensitive to false positives under heavy imbalance than ROC-AUC), **Precision**, **Recall**, **$$F_1$$ / $$F_\beta$$**, **Matthews Correlation Coefficient (MCC)**, and **Log-Loss / Brier Score** if calibrated probabilities matter.
+   * Ditch raw accuracy. Track **PR-AUC** (Precision-Recall AUC—far more sensitive to false positives under heavy imbalance than ROC-AUC), **Precision**, **Recall**, $$F_1$$ **/** $$F_\beta$$, **Matthews Correlation Coefficient (MCC)**, and **Log-Loss / Brier Score** if calibrated probabilities matter.
 3. **Tune the Decision Threshold & Cost Matrix (Often Highest ROI!):**
    * Classifiers don't have to cut off at $$0.50$$! Keep the model trained on the natural class priors so probabilities remain calibrated, then pick the threshold $$t$$ on a validation set that optimizes $$F_\beta$$ or minimizes expected business cost (e.g., missed fraud cost vs. false-alarm friction).
 4. **Use Class Weights / Cost-Sensitive Loss:**
@@ -398,7 +390,7 @@ With a 99:1 split, a lazy model that yells "Negative!" at every single user inst
 5. **Resampling Techniques (Strictly Inside Training Folds!):**
    * **Undersampling the majority class:** Fast and great when you have millions of negative rows; pair with **Balanced Bagging** (train $$K$$ models, each using all 1% positives plus a different random subset of negatives, then average predictions) so no negative information is wasted.
    * **Oversampling / SMOTE:** Duplicate rare rows or generate synthetic minority neighbors via **SMOTE** (interpolating between nearby minority points in feature space).
-   * *Golden rule:* **Never** oversample or apply SMOTE before splitting train/validation/test—otherwise clones leak across folds and make validation scores look magically over-optimistic! (Also remember to **recalibrate** predicted probabilities afterward if you resample.)
+   * _Golden rule:_ **Never** oversample or apply SMOTE before splitting train/validation/test—otherwise clones leak across folds and make validation scores look magically over-optimistic! (Also remember to **recalibrate** predicted probabilities afterward if you resample.)
 
 </details>
 
@@ -447,9 +439,8 @@ Even when a model is an opaque black box—meaning you can only feed inputs $$x$
 
 **1. Global & Marginal Sensitivity: Partial Dependence Plots (PDPs) & ICE Curves**
 
-* A **Partial Dependence Plot (PDP)** shows the average marginal effect of a single feature $$x_j$$ on the predicted approval probability while holding all other features fixed across the dataset:
-  $$\hat{f}_j(x_j) = \frac{1}{n} \sum_{i=1}^{n} \hat{f}\big(x_j, x_{i, -j}\big)$$
-* **Individual Conditional Expectation (ICE)** curves take this one step further for a *specific* rejected applicant: hold that applicant's other features fixed and sweep one feature (e.g., FICO score from 550 to 800, or debt-to-income ratio from 60% down to 15%) to see which feature moves their approval odds the fastest!
+* A **Partial Dependence Plot (PDP)** shows the average marginal effect of a single feature $$x_j$$ on the predicted approval probability while holding all other features fixed across the dataset: $$\hat{f}_j(x_j) = \frac{1}{n} \sum_{i=1}^{n} \hat{f}\big(x_j, x_{i, -j}\big)$$
+* **Individual Conditional Expectation (ICE)** curves take this one step further for a _specific_ rejected applicant: hold that applicant's other features fixed and sweep one feature (e.g., FICO score from 550 to 800, or debt-to-income ratio from 60% down to 15%) to see which feature moves their approval odds the fastest!
 
 **2. Concrete "All-Else-Equal" Counterfactual Example**
 
@@ -460,7 +451,7 @@ Imagine four applicants whose income (100k USD), existing debt (10k USD), and cr
 * Applicant C: FICO $$650 \implies$$ Rejected
 * Applicant D: FICO $$600 \implies$$ Rejected
 
-By probing the model *ceteris paribus* (all else equal) and observing that raising Applicant C's FICO score above ~680 flips the decision to "Approved," we can cleanly report: *"Primary reason for decline: Credit score too low relative to approval threshold."*
+By probing the model _ceteris paribus_ (all else equal) and observing that raising Applicant C's FICO score above \~680 flips the decision to "Approved," we can cleanly report: _"Primary reason for decline: Credit score too low relative to approval threshold."_
 
 **3. Local Post-Hoc Perturbation Methods (LIME & KernelSHAP)**
 
@@ -484,7 +475,7 @@ For a continuous random variable $$X$$ with probability density function $$p(x)$
 
 $$h(X) = -\int_{-\infty}^{\infty} p(x) \ln p(x)\,dx = \mathbb{E}\big[-\ln p(X)\big]$$
 
-**Step 1: Write Down the Gaussian PDF and Take $$-\ln p(x)$$**
+**Step 1: Write Down the Gaussian PDF and Take** $$-\ln p(x)$$
 
 For $$X \sim \mathcal{N}(\mu, \sigma^2)$$, the PDF is:
 
@@ -494,7 +485,7 @@ Taking the negative natural logarithm turns that scary exponent into a tidy sum:
 
 $$-\ln p(x) = \ln\big(\sigma\sqrt{2\pi}\big) + \frac{(x - \mu)^2}{2\sigma^2}$$
 
-**Step 2: Take the Expectation (Integrate Against $$p(x)$$)**
+**Step 2: Take the Expectation (Integrate Against** $$p(x)$$**)**
 
 Substitute into the entropy formula and use linearity of integration:
 
@@ -502,21 +493,19 @@ $$h(X) = \int_{-\infty}^{\infty} p(x)\,\ln\big(\sigma\sqrt{2\pi}\big)\,dx + \int
 
 Let's evaluate each piece:
 
-1. **First term:** Since $$\ln(\sigma\sqrt{2\pi})$$ is a constant and any valid PDF integrates to $$1$$ ($$\int_{-\infty}^\infty p(x)\,dx = 1$$):
-   $$\ln\big(\sigma\sqrt{2\pi}\big) \int_{-\infty}^{\infty} p(x)\,dx = \ln\big(\sigma\sqrt{2\pi}\big)$$
-2. **Second term:** Notice $$\int_{-\infty}^\infty p(x)(x - \mu)^2\,dx$$ is literally the definition of $$\text{Var}(X) = \sigma^2$$! So:
-   $$\frac{1}{2\sigma^2} \int_{-\infty}^{\infty} (x - \mu)^2 p(x)\,dx = \frac{\sigma^2}{2\sigma^2} = \frac{1}{2}$$
+1. **First term:** Since $$\ln(\sigma\sqrt{2\pi})$$ is a constant and any valid PDF integrates to $$1$$ ($$\int_{-\infty}^\infty p(x)\,dx = 1$$): $$\ln\big(\sigma\sqrt{2\pi}\big) \int_{-\infty}^{\infty} p(x)\,dx = \ln\big(\sigma\sqrt{2\pi}\big)$$
+2. **Second term:** Notice $$\int_{-\infty}^\infty p(x)(x - \mu)^2\,dx$$ is literally the definition of $$\text{Var}(X) = \sigma^2$$! So: $$\frac{1}{2\sigma^2} \int_{-\infty}^{\infty} (x - \mu)^2 p(x)\,dx = \frac{\sigma^2}{2\sigma^2} = \frac{1}{2}$$
 
 **Step 3: Combine and Simplify**
 
 $$h(X) = \frac{1}{2} + \ln\big(\sigma\sqrt{2\pi}\big) = \frac{1}{2}\ln(e) + \frac{1}{2}\ln(2\pi\sigma^2) = \frac{1}{2}\ln\big(2\pi e \sigma^2\big) \text{ nats}$$
 
-*(If using base-2 logarithms for bits instead of nats, simply swap $$\ln$$ for $$\log_2$$: $$h(X) = \frac{1}{2}\log_2(2\pi e \sigma^2)$$ bits.)*
+_(If using base-2 logarithms for bits instead of nats, simply swap_ $$\ln$$ _for_ $$\log_2$$_:_ $$h(X) = \frac{1}{2}\log_2(2\pi e \sigma^2)$$ _bits.)_
 
 **Two Neat Sanity Checks:**
 
-* **Independent of the mean $$\mu$$:** Shifting a bell curve left or right doesn't change how uncertain or spread out it is—only the standard deviation $$\sigma$$ matters!
-* **Can be negative:** Unlike discrete Shannon entropy (always $$\ge 0$$), differential entropy drops below $$0$$ when the distribution is super tightly concentrated ($$\sigma < \frac{1}{\sqrt{2\pi e}}$$). Also, among *all* continuous distributions with fixed variance $$\sigma^2$$, the Gaussian achieves the **maximum possible entropy**!
+* **Independent of the mean** $$\mu$$**:** Shifting a bell curve left or right doesn't change how uncertain or spread out it is—only the standard deviation $$\sigma$$ matters!
+* **Can be negative:** Unlike discrete Shannon entropy (always $$\ge 0$$), differential entropy drops below $$0$$ when the distribution is super tightly concentrated ($$\sigma < \frac{1}{\sqrt{2\pi e}}$$). Also, among _all_ continuous distributions with fixed variance $$\sigma^2$$, the Gaussian achieves the **maximum possible entropy**!
 
 </details>
 
@@ -541,9 +530,9 @@ At first glance, Gaussian Naive Bayes and Logistic Regression look like complete
 
 **2. The Surprising Mathematical Link**
 
-If GNB uses **shared class variances** ($$\sigma_{j,0}^2 = \sigma_{j,1}^2 = \sigma_j^2$$ for each feature), plugging the Gaussian densities into the log-odds $$\ln\frac{P(Y=1\mid X)}{P(Y=0\mid X)}$$ cancels all $$x_j^2$$ terms—producing a **linear decision boundary identical in functional form to Logistic Regression**! (If class variances differ, GNB produces a *quadratic* boundary.)
+If GNB uses **shared class variances** ($$\sigma_{j,0}^2 = \sigma_{j,1}^2 = \sigma_j^2$$ for each feature), plugging the Gaussian densities into the log-odds $$\ln\frac{P(Y=1\mid X)}{P(Y=0\mid X)}$$ cancels all $$x_j^2$$ terms—producing a **linear decision boundary identical in functional form to Logistic Regression**! (If class variances differ, GNB produces a _quadratic_ boundary.)
 
-The crucial difference is *how* they fit those weights: GNB forces conditional independence when estimating parameters, whereas Logistic Regression lets correlated features adjust jointly to minimize classification error.
+The crucial difference is _how_ they fit those weights: GNB forces conditional independence when estimating parameters, whereas Logistic Regression lets correlated features adjust jointly to minimize classification error.
 
 **3. When to Use Which? (The Ng & Jordan Sample-Size Trade-off)**
 
@@ -564,25 +553,25 @@ Explain how the kernel trick works in Support Vector Machines (SVMs) with a conc
 
 **Answer**
 
-Suppose your data points look like a bullseye—red dots inside a circle of radius $$1$$, blue dots in a ring outside—impossible to slice cleanly with a straight line in 2D! You *could* manually create polynomial features into 3D, 10D, or even infinite dimensions... except computing dot products in million-dimensional spaces would melt your CPU before lunch.
+Suppose your data points look like a bullseye—red dots inside a circle of radius $$1$$, blue dots in a ring outside—impossible to slice cleanly with a straight line in 2D! You _could_ manually create polynomial features into 3D, 10D, or even infinite dimensions... except computing dot products in million-dimensional spaces would melt your CPU before lunch.
 
 **1. The Core Idea of the Kernel Trick**
 
-In the dual formulation of an SVM, training and prediction only ever depend on **pairwise dot products** $$\langle \phi(x_i), \phi(x_j) \rangle$$ between mapped feature vectors—never on the raw coordinates $$\phi(x)$$ themselves! A **kernel function** $$K(x_i, x_j)$$ computes that exact high-dimensional dot product *directly inside the original low-dimensional space*:
+In the dual formulation of an SVM, training and prediction only ever depend on **pairwise dot products** $$\langle \phi(x_i), \phi(x_j) \rangle$$ between mapped feature vectors—never on the raw coordinates $$\phi(x)$$ themselves! A **kernel function** $$K(x_i, x_j)$$ computes that exact high-dimensional dot product _directly inside the original low-dimensional space_:
 
 $$K(x_i, x_j) = \phi(x_i)^T \phi(x_j)$$
 
-**2. Concrete Quadratic Example (2D $$\to$$ 3D)**
+**2. Concrete Quadratic Example (2D** $$\to$$ **3D)**
 
 Take two 2D vectors $$u = (u_1, u_2)^T$$ and $$v = (v_1, v_2)^T$$, and define the simple polynomial kernel $$K(u, v) = (u^T v)^2$$:
 
 $$K(u, v) = (u_1 v_1 + u_2 v_2)^2 = u_1^2 v_1^2 + 2 u_1 u_2 v_1 v_2 + u_2^2 v_2^2 = \phi(u)^T \phi(v)$$
 
-where $$\phi(x) = (x_1^2,\, \sqrt{2}\,x_1 x_2,\, x_2^2)^T$$! Notice what happened: we implicitly evaluated a dot product in 3D space using only 2 multiplications and 1 squaring in 2D! Extend that logic to the **RBF (Gaussian) kernel** $$K(u, v) = \exp(-\gamma \|u - v\|_2^2)$$, and via Taylor expansion it corresponds to an *infinite-dimensional* feature mapping computed in $$\mathcal{O}(d)$$ time!
+where $$\phi(x) = (x_1^2,\, \sqrt{2}\,x_1 x_2,\, x_2^2)^T$$! Notice what happened: we implicitly evaluated a dot product in 3D space using only 2 multiplications and 1 squaring in 2D! Extend that logic to the **RBF (Gaussian) kernel** $$K(u, v) = \exp(-\gamma \|u - v\|_2^2)$$, and via Taylor expansion it corresponds to an _infinite-dimensional_ feature mapping computed in $$\mathcal{O}(d)$$ time!
 
 **3. How to Choose a Kernel**
 
-* **Linear kernel ($$K(u, v) = u^T v$$):** First thing to try when features $$d$$ are already huge (e.g., TF-IDF text, sparse tabular data) or when data is roughly linearly separable—fastest and lowest overfitting risk.
+* **Linear kernel (**$$K(u, v) = u^T v$$**):** First thing to try when features $$d$$ are already huge (e.g., TF-IDF text, sparse tabular data) or when data is roughly linearly separable—fastest and lowest overfitting risk.
 * **RBF / Gaussian kernel:** Best default when features are modest, boundaries are curved/nonlinear, and you don't have strong domain structure. Tune `(C, gamma)` via cross-validation after scaling features!
 * **Polynomial kernel:** Useful when fixed-degree feature interactions matter (e.g., NLP bigrams/trigrams, vision).
 * Always validate kernel choice + hyperparameters empirically using CV on your task's target metric (`ROC-AUC`, `PR-AUC`, `F1`, etc.).
@@ -591,7 +580,7 @@ where $$\phi(x) = (x_1^2,\, \sqrt{2}\,x_1 x_2,\, x_2^2)^T$$! Notice what happene
 
 <details>
 
-<summary>[CITADEL] Binary Logistic Regression Formulation &amp; MLE Derivation</summary>
+<summary>[CITADEL] Binary Logistic Regression Formulation &#x26; MLE Derivation</summary>
 
 Write down the probabilistic formulation of binary logistic regression and derive the log-likelihood function along with its gradient for Maximum Likelihood Estimation (MLE).
 
@@ -599,7 +588,7 @@ Write down the probabilistic formulation of binary logistic regression and deriv
 
 Linear regression outputs numbers from $$-\infty$$ to $$+\infty$$, which makes for terrible probabilities (predicting a `-0.4` or `1.7` probability of loan default tends to raise eyebrows!). Logistic regression fixes this by wrapping a linear score inside the logistic sigmoid function.
 
-**1. Model Formulation (Log-Odds &amp; Sigmoid)**
+**1. Model Formulation (Log-Odds & Sigmoid)**
 
 For observation $$x_i \in \mathbb{R}^d$$ (including a constant `1` for intercept $$\beta_0$$) and binary label $$y_i \in \{0, 1\}$$, logistic regression assumes the log-odds (logit) is linear in $$x_i$$:
 
@@ -609,7 +598,7 @@ Solving for $$p_i = P(y_i = 1 \mid x_i, \beta)$$ gives the sigmoid probability:
 
 $$p_i = \sigma(\beta^T x_i) = \frac{1}{1 + e^{-\beta^T x_i}}, \qquad 1 - p_i = \frac{e^{-\beta^T x_i}}{1 + e^{-\beta^T x_i}} = \frac{1}{1 + e^{\beta^T x_i}}$$
 
-**2. Likelihood &amp; Log-Likelihood**
+**2. Likelihood & Log-Likelihood**
 
 Assuming $$N$$ independent Bernoulli observations, $$P(y_i \mid x_i, \beta) = p_i^{y_i}(1 - p_i)^{1 - y_i}$$. Multiplying across all $$N$$ points gives the likelihood $$L(\beta) = \prod_{i=1}^{N} p_i^{y_i}(1 - p_i)^{1 - y_i}$$. Taking logs turns the product into a concave sum:
 

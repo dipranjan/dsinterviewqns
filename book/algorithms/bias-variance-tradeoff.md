@@ -113,7 +113,7 @@ If we consider different values of $$k$$, we can observe the trade-off between b
 
 <img src="../.gitbook/assets/KNN vs bias var.png" alt="" data-size="original">
 
-&#x20;As $$k$$ increases, we have a more stable model, i.e., smaller variance, however, the bias is also increased. As $$k$$ decreases, the bias also decreases, but the model is less stable. Formally, the prediction error (at a given target point $$x_0$$) can be broken into three parts: the irreducible error, the bias squared, and variance.$$[\begin{aligned} E\Big[ \big( Y - \widehat f(x_0) \big)^2 \Big] &= E \Big[ \big( Y - f(x_0) + f(x_0) -  E[\widehat f(x_0)] + E[\widehat f(x_0)] - \widehat f(x_0) \big)^2 \Big] \\ &= E \Big[ \big( Y - f(x_0) \big)^2 \Big] + E \Big[ \big(f(x_0) -  E[\widehat f(x_0)] \big)^2 \Big] + E\Big[ \big(E[\widehat f(x_0)] - \widehat f(x_0) \big)^2 \Big] + \text{Cross Terms}\\ &= \underbrace{E\Big[ ( Y - f(x_0))^2 \big]}_{\text{Irreducible Error}} + \underbrace{\Big(f(x_0) - E[\widehat f(x_0)]\Big)^2}_{\text{Bias}^2} +  \underbrace{E\Big[ \big(\widehat f(x_0) - E[\widehat f(x_0)] \big)^2 \Big]}_{\text{Variance}} \end{aligned}]$$
+As $$k$$ increases, we have a more stable model, i.e., smaller variance, however, the bias is also increased. As $$k$$ decreases, the bias also decreases, but the model is less stable. Formally, the prediction error (at a given target point $$x_0$$) can be broken into three parts: the irreducible error, the bias squared, and variance.$$[\begin{aligned} E\Big[ \big( Y - \widehat f(x_0) \big)^2 \Big] &= E \Big[ \big( Y - f(x_0) + f(x_0) - E[\widehat f(x_0)] + E[\widehat f(x_0)] - \widehat f(x_0) \big)^2 \Big] \\ &= E \Big[ \big( Y - f(x_0) \big)^2 \Big] + E \Big[ \big(f(x_0) - E[\widehat f(x_0)] \big)^2 \Big] + E\Big[ \big(E[\widehat f(x_0)] - \widehat f(x_0) \big)^2 \Big] + \text{Cross Terms}\\ &= \underbrace{E\Big[ ( Y - f(x_0))^2 \big]}_{\text{Irreducible Error}} + \underbrace{\Big(f(x_0) - E[\widehat f(x_0)]\Big)^2}_{\text{Bias}^2} + \underbrace{E\Big[ \big(\widehat f(x_0) - E[\widehat f(x_0)] \big)^2 \Big]}_{\text{Variance}} \end{aligned}]$$
 
 </details>
 
@@ -152,12 +152,6 @@ where:
 
 Writing $$Y - \hat{f}(x) = \big(f(x) - \mathbb{E}[\hat{f}(x)]\big) + \big(\mathbb{E}[\hat{f}(x)] - \hat{f}(x)\big) + \epsilon$$ and squaring:
 
-$$\begin{aligned}
-\mathbb{E}\big[(Y - \hat{f}(x))^2\big] &= \mathbb{E}\Big[\big(f(x) - \mathbb{E}[\hat{f}(x)]\big)^2\Big] + \mathbb{E}\Big[\big(\hat{f}(x) - \mathbb{E}[\hat{f}(x)]\big)^2\Big] + \mathbb{E}[\epsilon^2] \\
-&= \big(\mathbb{E}[\hat{f}(x)] - f(x)\big)^2 + \text{Var}\big(\hat{f}(x)\big) + \sigma_\epsilon^2
-\end{aligned}$$
 
-All three cross-terms vanish because $$\mathbb{E}[\epsilon] = 0$$ (independent of $$\hat{f}(x)$$) and $$\mathbb{E}\big[\mathbb{E}[\hat{f}(x)] - \hat{f}(x)\big] = 0$$.
 
 </details>
-

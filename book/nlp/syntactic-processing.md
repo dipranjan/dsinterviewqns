@@ -81,7 +81,7 @@ Top-down parsers have a specific limitation- Left Recursion.
 
 Example of a left recursion: VP -> VP NP. Whenever a top-down parser encounters such a rule, it runs into an infinite loop, thus no parse tree is obtained. Following is the illustration of top-down parse:
 
-<figure><img src="../.gitbook/assets/image4 (4).png" alt=""><figcaption><p>Top-down parse</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image4 (1).png" alt=""><figcaption><p>Top-down parse</p></figcaption></figure>
 
 * **Bottom-up parsing:** reduces each terminal word to a production rule, i.e. reduces the right-hand-side of the grammar to the left-hand-side. It continues the reduction process until the entire sentence has been reduced to the start symbol S. Shift-Reduce Parser algorithm, which parses the words of the sentence one-by-one either by shifting a word to the stack or reducing the stack by using the production rules. Below is an example of bottom-up parse tree.
 

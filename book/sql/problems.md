@@ -664,45 +664,45 @@ where p.price > c.avg_trans_price
 
 Given the following tables:
 
-&#x20;<img src="../.gitbook/assets/image (31).png" alt="" data-size="original">&#x20;
+![](<../.gitbook/assets/image (29).png>)
 
-&#x20;Where
+Where
 
-Experiments is a table in which we store whether a user is part of an experiment and if so whether they are in test or control (assume there is only one test variant per experiment).  The fields are:
+Experiments is a table in which we store whether a user is part of an experiment and if so whether they are in test or control (assume there is only one test variant per experiment). The fields are:
 
-●     user\_id - There are many users each of whom can be in many experiments
+● user\_id - There are many users each of whom can be in many experiments
 
-●     assignment\_ts - timestamp of when the user was allocated to the experiment.  A user is only allocated once per experiment.
+● assignment\_ts - timestamp of when the user was allocated to the experiment. A user is only allocated once per experiment.
 
-●     experiment\_id - An experiment has many users
+● experiment\_id - An experiment has many users
 
-●     experiment\_assignment - Whether the user is in test or control.  Assignments are immutable and there is only one assignment per user/experiment combo.
+● experiment\_assignment - Whether the user is in test or control. Assignments are immutable and there is only one assignment per user/experiment combo.
 
-&#x20;Subscriptions is a table of subscription related events.  For each user, there will always be a trial start event however there will only be a subscription start event if the user subscribes.  Assume a given user can only have one trial start and at most one subscription start.  The subscription can start at any time after the trial start and times for either event type are captured in event\_ts.
+Subscriptions is a table of subscription related events. For each user, there will always be a trial start event however there will only be a subscription start event if the user subscribes. Assume a given user can only have one trial start and at most one subscription start. The subscription can start at any time after the trial start and times for either event type are captured in event\_ts.
 
 **Questions**
 
 Write queries to produce the following:
 
-1. When did each experiment start?  Use the first instance of an experiment assignment to either test or control for an experiment to equate to when the experiment started.  Results should look like:
+1. When did each experiment start? Use the first instance of an experiment assignment to either test or control for an experiment to equate to when the experiment started. Results should look like:
 
-&#x20;![](<../.gitbook/assets/image (32).png>)
+![](<../.gitbook/assets/image (30).png>)
 
-2. How long did each experiment last, expressed in days?  Assume the last instance of an experiment assignment to test or control for an experiment to equate to when the experiment ended.  Results should look like:
+2. How long did each experiment last, expressed in days? Assume the last instance of an experiment assignment to test or control for an experiment to equate to when the experiment ended. Results should look like:
 
-&#x20;![](<../.gitbook/assets/image (33).png>)
+![](<../.gitbook/assets/image (31).png>)
 
-3. How many users are in test and control for each experiment?  Result should look like:
+3. How many users are in test and control for each experiment? Result should look like:
 
-![](<../.gitbook/assets/image (34).png>)
+![](<../.gitbook/assets/image (32).png>)
 
-4. What is the conversion rate by experiment assignment for each experiment?  A conversion is any user for whom there is a subscription start event in addition to the trial start event (all users have a trial start event).  If a user is in multiple experiments at the same time, it’s ok to count them towards the conversion rate of each experiment.  We also want to only return one row per experiment.  Result should look like:
+4. What is the conversion rate by experiment assignment for each experiment? A conversion is any user for whom there is a subscription start event in addition to the trial start event (all users have a trial start event). If a user is in multiple experiments at the same time, it’s ok to count them towards the conversion rate of each experiment. We also want to only return one row per experiment. Result should look like:
 
-![](<../.gitbook/assets/image (35).png>)
+![](<../.gitbook/assets/image (33).png>)
 
 5\) For each experiment\_id, rank and list first 3 user\_ids who subscribed to the product. Output should look like:
 
-&#x20;![](<../.gitbook/assets/image (36).png>)
+![](<../.gitbook/assets/image (34).png>)
 
 </details>
 
@@ -716,9 +716,7 @@ We're given a table called _**employers**_ that consists of a _user\_id, year_, 
 
 Write a query to add a flag to each user if they've added a new employer in the current year.
 
-Example:&#x20;
-
-
+Example:
 
 ```
 # employer
@@ -784,19 +782,19 @@ Given a `users` table and a `posts` table, write a SQL query to find the distrib
 
 **`users`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
-| `date` | `datetime` |
+| Column    | Type       |
+| --------- | ---------- |
+| `user_id` | `integer`  |
+| `date`    | `datetime` |
 
 **`posts`**
 
-| Column | Type |
-|---|---|
-| `post_id` | `integer` |
-| `user_id` | `integer` |
-| `body` | `string` |
-| `date` | `datetime` |
+| Column    | Type       |
+| --------- | ---------- |
+| `post_id` | `integer`  |
+| `user_id` | `integer`  |
+| `body`    | `string`   |
+| `date`    | `datetime` |
 
 **Answer**
 
@@ -835,19 +833,19 @@ Given a `users` table recording user signups and a `sessions` table tracking use
 
 **`sessions`**
 
-| Column | Type |
-|---|---|
-| `session_id` | `integer` |
-| `user_id` | `integer` |
-| `date` | `datetime` |
+| Column       | Type       |
+| ------------ | ---------- |
+| `session_id` | `integer`  |
+| `user_id`    | `integer`  |
+| `date`       | `datetime` |
 
 **`users`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
-| `email` | `string` |
-| `date` | `datetime` |
+| Column    | Type       |
+| --------- | ---------- |
+| `user_id` | `integer`  |
+| `email`   | `string`   |
+| `date`    | `datetime` |
 
 **Answer**
 
@@ -882,13 +880,13 @@ Given a `total_transactions` table of customer orders, write a SQL query to comp
 
 **`total_transactions`**
 
-| Column | Type |
-|---|---|
-| `order_id` | `integer` |
-| `user_id` | `integer` |
-| `product_id` | `string` |
-| `spend` | `float` |
-| `date` | `datetime` |
+| Column       | Type       |
+| ------------ | ---------- |
+| `order_id`   | `integer`  |
+| `user_id`    | `integer`  |
+| `product_id` | `string`   |
+| `spend`      | `float`    |
+| `date`       | `datetime` |
 
 **Answer**
 
@@ -923,11 +921,11 @@ Given an `events` table logging app impressions and clicks, write a SQL query to
 
 **`events`**
 
-| Column | Type |
-|---|---|
-| `app_id` | `integer` |
-| `event_id` | `string` (`"impression"`, `"click"`) |
-| `timestamp` | `datetime` |
+| Column      | Type                                 |
+| ----------- | ------------------------------------ |
+| `app_id`    | `integer`                            |
+| `event_id`  | `string` (`"impression"`, `"click"`) |
+| `timestamp` | `datetime`                           |
 
 **Answer**
 
@@ -968,24 +966,24 @@ Given `trades` and `users` tables, write a SQL query to find the top 3 cities wi
 
 **`trades`**
 
-| Column | Type |
-|---|---|
-| `order_id` | `integer` |
-| `user_id` | `integer` |
-| `symbol` | `string` (e.g., `"NFLX"`, `"FB"`) |
-| `price` | `float` |
-| `quantity` | `integer` |
-| `side` | `string` (`"buy"`, `"sell"`) |
-| `status` | `string` (`"complete"`, `"cancelled"`) |
-| `timestamp` | `datetime` |
+| Column      | Type                                   |
+| ----------- | -------------------------------------- |
+| `order_id`  | `integer`                              |
+| `user_id`   | `integer`                              |
+| `symbol`    | `string` (e.g., `"NFLX"`, `"FB"`)      |
+| `price`     | `float`                                |
+| `quantity`  | `integer`                              |
+| `side`      | `string` (`"buy"`, `"sell"`)           |
+| `status`    | `string` (`"complete"`, `"cancelled"`) |
+| `timestamp` | `datetime`                             |
 
 **`users`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
-| `city` | `string` |
-| `email` | `string` |
+| Column        | Type       |
+| ------------- | ---------- |
+| `user_id`     | `integer`  |
+| `city`        | `string`   |
+| `email`       | `string`   |
 | `signup_date` | `datetime` |
 
 **Answer**
@@ -993,7 +991,7 @@ Given `trades` and `users` tables, write a SQL query to find the top 3 cities wi
 Find the top 3 cities in three steps:
 
 1. **Attach city labels (`INNER JOIN`):** Join `trades` to `users` on `user_id` (every trade belongs to a user whose `city` lives in `users`).
-2. **Keep completed orders only (`WHERE t.status = 'complete'`):** Filter out cancelled or pending trades *before* aggregating (`WHERE`, not `HAVING`, avoids wasted grouping work).
+2. **Keep completed orders only (`WHERE t.status = 'complete'`):** Filter out cancelled or pending trades _before_ aggregating (`WHERE`, not `HAVING`, avoids wasted grouping work).
 3. **Count and take the top 3 (`GROUP BY` + `ORDER BY ... DESC LIMIT 3`):** Count matching `order_id`s per city and return the top three.
 
 **Toy example:** Suppose trades belong to NYC (`2` complete, `1` cancelled), SF (`3` complete), Austin (`1` complete), and Boston (`2` complete). After filtering out NYC's cancelled trade, counts are SF=`3`, NYC=`2`, Boston=`2`, Austin=`1`. `LIMIT 3` returns 3 rows (one of NYC/Boston may be arbitrary on a tie—use the `DENSE_RANK()` variant below if ties for 3rd place must all be kept).
@@ -1023,17 +1021,18 @@ Given a `user_actions` table recording user activity events, write a SQL query t
 
 **`user_actions`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
-| `event_id` | `string` (`"sign-in"`, `"like"`, `"comment"`) |
-| `timestamp` | `datetime` |
+| Column      | Type                                          |
+| ----------- | --------------------------------------------- |
+| `user_id`   | `integer`                                     |
+| `event_id`  | `string` (`"sign-in"`, `"like"`, `"comment"`) |
+| `timestamp` | `datetime`                                    |
 
 **Answer**
 
 First deduplicate `user_actions` to distinct `(user_id, activity_month)` pairs using `DATE_TRUNC('month', timestamp)` (PostgreSQL/ANSI syntax). Then self-join each active user-month against the previous calendar month (`prev.activity_month + INTERVAL '1 month'`) to count how many users in month $$m$$ were also active in month $$m - 1$$, and divide by the previous month's MAU using `NULLIF(..., 0)` to guard against missing prior months or zero denominators.
 
 **Step-by-step walk-through:**
+
 1. **`monthly_active` CTE:** Truncate every event timestamp to the first day of its month and `SELECT DISTINCT` so a user with 20 likes in January counts once for January.
 2. **`monthly_summary` CTE:** `LEFT JOIN` `monthly_active` (`curr`) to itself (`prev`) matching the same `user_id` and `curr.activity_month = prev.activity_month + 1 month`. `COUNT(curr.user_id)` gives the current month's MAU; `COUNT(prev.user_id)` counts only users who were also active the prior month.
 3. **Final `SELECT`:** Join `monthly_summary` to its prior month row (`prev_m`) so you can divide `retained_users` by `prev_m.mau` (the denominator of month-over-month retention).
@@ -1080,11 +1079,11 @@ Given a `viewership` table tracking content views across three device types (`"l
 
 **`viewership`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
+| Column        | Type                                         |
+| ------------- | -------------------------------------------- |
+| `user_id`     | `integer`                                    |
 | `device_type` | `string` (`"laptop"`, `"tablet"`, `"phone"`) |
-| `view_time` | `datetime` |
+| `view_time`   | `datetime`                                   |
 
 **Answer**
 
@@ -1108,25 +1107,25 @@ FROM viewership;
 
 <summary>[EBAY] Top 10 High-Spending Customers by Product Count</summary>
 
-Given a `user_transactions` table of customer orders, find the top 10 customers who ordered the highest total number of products, considering **only** customers whose cumulative spend is at least \$1,000.
+Given a `user_transactions` table of customer orders, find the top 10 customers who ordered the highest total number of products, considering **only** customers whose cumulative spend is at least $1,000.
 
 **`user_transactions`**
 
-| Column | Type |
-|---|---|
-| `transaction_id` | `integer` |
-| `product_id` | `integer` |
-| `user_id` | `integer` |
-| `spend` | `float` |
-| `trans_date` | `datetime` |
+| Column           | Type       |
+| ---------------- | ---------- |
+| `transaction_id` | `integer`  |
+| `product_id`     | `integer`  |
+| `user_id`        | `integer`  |
+| `spend`          | `float`    |
+| `trans_date`     | `datetime` |
 
 **Answer**
 
-Think of this as a two-part club bouncer problem: first check if a customer's total spend clears the \$1,000 VIP minimum, *then* rank the VIPs by how many products they bought.
+Think of this as a two-part club bouncer problem: first check if a customer's total spend clears the $1,000 VIP minimum, _then_ rank the VIPs by how many products they bought.
 
 1. **Aggregate per customer (`GROUP BY user_id`):** Compute `COUNT(product_id)` (or `COUNT(DISTINCT product_id)` if the interviewer defines "highest number of products" as unique items rather than total line items—always good to clarify!).
-2. **Enforce the spend threshold (`HAVING SUM(spend) >= 1000`):** Because total spend is an *aggregate* across all of a user's transactions, it belongs in `HAVING`, never `WHERE`! Watch the wording too: "at least \$1,000" means `>= 1000`, not `> 1000`.
-3. **Sort and limit (`ORDER BY product_count DESC LIMIT 10`):** Return the top 10 qualifying customers. *(Note: Since the table only provides `user_id`, return `user_id`; if a `users` table with customer names were provided, you'd join on `user_id`.)*
+2. **Enforce the spend threshold (`HAVING SUM(spend) >= 1000`):** Because total spend is an _aggregate_ across all of a user's transactions, it belongs in `HAVING`, never `WHERE`! Watch the wording too: "at least $1,000" means `>= 1000`, not `> 1000`.
+3. **Sort and limit (`ORDER BY product_count DESC LIMIT 10`):** Return the top 10 qualifying customers. _(Note: Since the table only provides `user_id`, return `user_id`; if a `users` table with customer names were provided, you'd join on `user_id`.)_
 
 **Toy example:** User `101` spends `\$600 + \$450 = \$1,050` across `2` items (qualifies), User `102` spends `\$900` across `5` items (filtered out by `HAVING`), and User `103` spends `\$1,000` across `4` items (qualifies and ranks ahead of `101`).
 
@@ -1151,11 +1150,11 @@ Given a `tweets` table, write a SQL query to build a histogram showing how many 
 
 **`tweets`**
 
-| Column | Type |
-|---|---|
-| `tweet_id` | `integer` |
-| `user_id` | `integer` |
-| `msg` | `string` |
+| Column       | Type       |
+| ------------ | ---------- |
+| `tweet_id`   | `integer`  |
+| `user_id`    | `integer`  |
+| `msg`        | `string`   |
 | `tweet_date` | `datetime` |
 
 **Answer**
@@ -1196,24 +1195,24 @@ Given a `purchases` table, find the number of unique users who bought the **same
 
 **`purchases`**
 
-| Column | Type |
-|---|---|
-| `purchase_id` | `integer` |
-| `user_id` | `integer` |
-| `product_id` | `integer` |
-| `quantity` | `integer` |
-| `price` | `float` |
+| Column          | Type       |
+| --------------- | ---------- |
+| `purchase_id`   | `integer`  |
+| `user_id`       | `integer`  |
+| `product_id`    | `integer`  |
+| `quantity`      | `integer`  |
+| `price`         | `float`    |
 | `purchase_time` | `datetime` |
 
 **Answer**
 
-The sneaky trap here is buying the same product *twice on the same afternoon*—that shouldn't count! We specifically need at least 2 distinct *dates* for the same `(user_id, product_id)` pair.
+The sneaky trap here is buying the same product _twice on the same afternoon_—that shouldn't count! We specifically need at least 2 distinct _dates_ for the same `(user_id, product_id)` pair.
 
 1. **Group by `(user_id, product_id)`:** Strip the clock time off `purchase_time` using `CAST(purchase_time AS DATE)`.
 2. **Keep pairs spanning multiple days (`HAVING COUNT(DISTINCT CAST(purchase_time AS DATE)) >= 2`):** Any user-product pair appearing on 2+ separate dates survives.
-3. **Count distinct users:** A super-fan who bought *both* blue jeans and white sneakers on multiple days should only count as `1` user, so wrap the outer count in `COUNT(DISTINCT user_id)`.
+3. **Count distinct users:** A super-fan who bought _both_ blue jeans and white sneakers on multiple days should only count as `1` user, so wrap the outer count in `COUNT(DISTINCT user_id)`.
 
-*(Watch out: A common buggy shortcut uses `RANK()` ordered by date and filters `rank = 2`—if a user buys the same product twice on Day 1 and once on Day 2, `RANK()` assigns `1, 1, 3` and skips `2` completely! `COUNT(DISTINCT date) >= 2` or `DENSE_RANK() = 2` avoids that trap cleanly.)*
+_(Watch out: A common buggy shortcut uses `RANK()` ordered by date and filters `rank = 2`—if a user buys the same product twice on Day 1 and once on Day 2, `RANK()` assigns `1, 1, 3` and skips `2` completely! `COUNT(DISTINCT date) >= 2` or `DENSE_RANK() = 2` avoids that trap cleanly.)_
 
 **Toy example:** User `u1` buys product `p10` twice on `2024-03-01` (1 distinct day $$\to$$ excluded). User `u2` buys `p20` on `2024-03-01` and again on `2024-03-05` (2 distinct days $$\to$$ included). Result: `1` repeat user.
 
@@ -1240,20 +1239,20 @@ Given a `job_listings` table, count how many companies have posted duplicate job
 
 **`job_listings`**
 
-| Column | Type |
-|---|---|
-| `job_id` | `integer` |
-| `company_id` | `integer` |
-| `title` | `string` |
-| `description` | `string` |
-| `post_date` | `datetime` |
+| Column        | Type       |
+| ------------- | ---------- |
+| `job_id`      | `integer`  |
+| `company_id`  | `integer`  |
+| `title`       | `string`   |
+| `description` | `string`   |
+| `post_date`   | `datetime` |
 
 **Answer**
 
 Instead of overcomplicating this with self-joins, let `GROUP BY` and `HAVING` do the heavy lifting:
 
 1. **Find duplicate listing groups (`duplicate_jobs` CTE):** Group by `(company_id, title, description)` and keep only groups where `COUNT(*) > 1` (meaning at least two rows share the exact same company, title, and description).
-2. **Count unique companies:** What if one enthusiastic company posted *three* duplicate Data Scientist listings and *two* duplicate Analyst listings? `COUNT(DISTINCT company_id)` ensures that company is counted once, not twice.
+2. **Count unique companies:** What if one enthusiastic company posted _three_ duplicate Data Scientist listings and _two_ duplicate Analyst listings? `COUNT(DISTINCT company_id)` ensures that company is counted once, not twice.
 
 **Toy example:** Company `1` posts `"Data Scientist"` twice with the same description, and Company `2` posts `"Data Scientist"` and `"ML Engineer"`. Only `(1, "Data Scientist", ...)` has `COUNT(*) = 2 > 1`, so the output is `1`.
 
@@ -1276,24 +1275,24 @@ FROM duplicate_jobs;
 
 <summary>[ETSY] Customers Whose First Transaction Was $50 or More</summary>
 
-Given a `user_transactions` table, return all customers (`user_id`) whose very first chronological purchase had a `spend` of \$50 or more.
+Given a `user_transactions` table, return all customers (`user_id`) whose very first chronological purchase had a `spend` of $50 or more.
 
 **`user_transactions`**
 
-| Column | Type |
-|---|---|
-| `transaction_id` | `integer` |
-| `product_id` | `integer` |
-| `user_id` | `integer` |
-| `spend` | `float` |
+| Column             | Type       |
+| ------------------ | ---------- |
+| `transaction_id`   | `integer`  |
+| `product_id`       | `integer`  |
+| `user_id`          | `integer`  |
+| `spend`            | `float`    |
 | `transaction_date` | `datetime` |
 
 **Answer**
 
-Whenever a question asks for a user's *first* (or *latest*, or *Nth*) event, `ROW_NUMBER()` is your best friend:
+Whenever a question asks for a user's _first_ (or _latest_, or _Nth_) event, `ROW_NUMBER()` is your best friend:
 
 1. **Number each user's transactions (`ranked_transactions` CTE):** Partition by `user_id` and sort by `transaction_date ASC, transaction_id ASC` (adding `transaction_id` breaks ties deterministically if two purchases share an identical timestamp).
-2. **Filter to the first purchase and check spend:** Keep only `tx_rank = 1` AND `spend >= 50.0`. *(Crucial detail: Do **not** filter `spend >= 50` inside the CTE! Otherwise a user whose first purchase was \$10 and second purchase was \$80 would see their \$80 purchase promoted to rank `1`!)*
+2. **Filter to the first purchase and check spend:** Keep only `tx_rank = 1` AND `spend >= 50.0`. _(Crucial detail: Do **not** filter `spend >= 50` inside the CTE! Otherwise a user whose first purchase was $10 and second purchase was $80 would see their $80 purchase promoted to rank `1`!)_
 
 **Toy example:** User `u1` spends `\$20` on Jan 1 and `\$100` on Jan 5 (`tx_rank = 1` has `\$20 < 50` $$\to$$ excluded). User `u2` spends `\$65` on Jan 2 (`tx_rank = 1` has `\$65 >= 50` $$\to$$ included).
 
@@ -1326,11 +1325,11 @@ Given a `tweets` table logging every tweet posted over time, calculate each user
 
 **`tweets`**
 
-| Column | Type |
-|---|---|
-| `tweet_id` | `integer` |
-| `msg` | `string` |
-| `user_id` | `integer` |
+| Column       | Type       |
+| ------------ | ---------- |
+| `tweet_id`   | `integer`  |
+| `msg`        | `string`   |
+| `user_id`    | `integer`  |
 | `tweet_date` | `datetime` |
 
 **Answer**
@@ -1340,7 +1339,7 @@ First aggregate raw tweets down to **one row per `(user_id, tweet_day)`**, and t
 1. **Daily counts per user (`daily_tweets` CTE):** Truncate `tweet_date` to `DATE` and count `tweet_id` per `(user_id, tweet_day)`.
 2. **Compute the 7-day rolling average:**
    * **Option A (PostgreSQL `RANGE` over 7 calendar days):** `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW` averages only over days that actually fall within `[tweet_day - 6, tweet_day]`—even if the user skipped a few days!
-   * **Option B (`ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`):** Averages the current active row plus the 6 previous *active rows* (assuming no missing days, or after joining to a calendar date spine filled with `0`s).
+   * **Option B (`ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`):** Averages the current active row plus the 6 previous _active rows_ (assuming no missing days, or after joining to a calendar date spine filled with `0`s).
 
 **Toy example:** User `u1` posts `3` tweets on Jan 1, `5` on Jan 2, and `4` on Jan 3. On Jan 1 the rolling average is `3.00`, on Jan 2 it's `(3 + 5) / 2 = 4.00`, and on Jan 3 it's `(3 + 5 + 4) / 3 = 4.00`.
 
@@ -1368,7 +1367,7 @@ FROM daily_tweets
 ORDER BY user_id, tweet_day;
 ```
 
-*(Tip: Mention to your interviewer that if days with zero tweets should drag the denominator to `7`—i.e., `SUM / 7` over every calendar date—you'd generate a daily date series per user with `GENERATE_SERIES` and `COALESCE(..., 0)` first.)*
+_(Tip: Mention to your interviewer that if days with zero tweets should drag the denominator to `7`—i.e., `SUM / 7` over every calendar date—you'd generate a daily date series per user with `GENERATE_SERIES` and `COALESCE(..., 0)` first.)_
 
 </details>
 
@@ -1380,10 +1379,10 @@ Given a `transactions` table of user rides/orders, write a SQL query to retrieve
 
 **`transactions`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
-| `spend` | `float` |
+| Column             | Type       |
+| ------------------ | ---------- |
+| `user_id`          | `integer`  |
+| `spend`            | `float`    |
 | `transaction_date` | `datetime` |
 
 **Answer**
@@ -1426,13 +1425,13 @@ Given a `product_spend` table, identify the top 3 highest-grossing products with
 
 **`product_spend`**
 
-| Column | Type |
-|---|---|
-| `transaction_id` | `integer` |
-| `category_id` | `integer` |
-| `product_id` | `integer` |
-| `user_id` | `integer` |
-| `spend` | `float` |
+| Column             | Type       |
+| ------------------ | ---------- |
+| `transaction_id`   | `integer`  |
+| `category_id`      | `integer`  |
+| `product_id`       | `integer`  |
+| `user_id`          | `integer`  |
+| `spend`            | `float`    |
 | `transaction_date` | `datetime` |
 
 **Answer**
@@ -1487,17 +1486,17 @@ Given a `user_transactions` table, bucket users by their **most recent** transac
 
 **`user_transactions`**
 
-| Column | Type |
-|---|---|
-| `transaction_id` | `integer` |
-| `product_id` | `integer` |
-| `user_id` | `integer` |
-| `spend` | `float` |
+| Column             | Type       |
+| ------------------ | ---------- |
+| `transaction_id`   | `integer`  |
+| `product_id`       | `integer`  |
+| `user_id`          | `integer`  |
+| `spend`            | `float`    |
 | `transaction_date` | `datetime` |
 
 **Answer**
 
-Notice the nuance: a user might buy **three** items on their latest shopping day! If you used `ROW_NUMBER()`, you'd accidentally keep only 1 of those 3 items and undercount `total_products`. Using `RANK()` (or `DENSE_RANK()`) on the *date* keeps **all** rows from that user's latest date!
+Notice the nuance: a user might buy **three** items on their latest shopping day! If you used `ROW_NUMBER()`, you'd accidentally keep only 1 of those 3 items and undercount `total_products`. Using `RANK()` (or `DENSE_RANK()`) on the _date_ keeps **all** rows from that user's latest date!
 
 1. **Rank each user's shopping days (`latest_user_tx` CTE):** Cast `transaction_date` to `DATE` and apply `RANK() OVER (PARTITION BY user_id ORDER BY CAST(transaction_date AS DATE) DESC)`. Every item bought on a user's newest date gets `date_rank = 1`.
 2. **Aggregate by date:** Filter `WHERE date_rank = 1`, group by `tx_date`, and return `COUNT(DISTINCT user_id)` and `COUNT(product_id)`.
@@ -1536,18 +1535,18 @@ Given `user_topics` (which records when users followed topics) and `topic_rankin
 
 **`user_topics`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
-| `topic_id` | `integer` |
+| Column        | Type       |
+| ------------- | ---------- |
+| `user_id`     | `integer`  |
+| `topic_id`    | `integer`  |
 | `follow_date` | `datetime` |
 
 **`topic_rankings`**
 
-| Column | Type |
-|---|---|
-| `topic_id` | `integer` |
-| `ranking` | `integer` |
+| Column         | Type       |
+| -------------- | ---------- |
+| `topic_id`     | `integer`  |
+| `ranking`      | `integer`  |
 | `ranking_date` | `datetime` |
 
 **Answer**
@@ -1585,7 +1584,7 @@ WHERE u.follow_date < '2021-01-02'
 ORDER BY user_id;
 ```
 
-*(Note: A `WHERE NOT EXISTS` anti-join works identically and is often just as fast or faster depending on indexes!)*
+_(Note: A `WHERE NOT EXISTS` anti-join works identically and is often just as fast or faster depending on indexes!)_
 
 </details>
 
@@ -1597,13 +1596,13 @@ Given a `sessions` table, rank users within each `session_type` by their total s
 
 **`sessions`**
 
-| Column | Type |
-|---|---|
-| `session_id` | `integer` |
-| `user_id` | `integer` |
-| `session_type` | `string` |
-| `duration` | `integer` |
-| `start_time` | `datetime` |
+| Column         | Type       |
+| -------------- | ---------- |
+| `session_id`   | `integer`  |
+| `user_id`      | `integer`  |
+| `session_type` | `string`   |
+| `duration`     | `integer`  |
+| `start_time`   | `datetime` |
 
 **Answer**
 
@@ -1647,19 +1646,19 @@ Given `activities` and `age_breakdown` tables, compute the percentage of time us
 
 **`activities`**
 
-| Column | Type |
-|---|---|
-| `activity_id` | `integer` |
-| `user_id` | `integer` |
+| Column          | Type                                    |
+| --------------- | --------------------------------------- |
+| `activity_id`   | `integer`                               |
+| `user_id`       | `integer`                               |
 | `activity_type` | `string` (`"send"`, `"open"`, `"chat"`) |
-| `time_spent` | `float` |
-| `activity_date` | `datetime` |
+| `time_spent`    | `float`                                 |
+| `activity_date` | `datetime`                              |
 
 **`age_breakdown`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
+| Column       | Type                                  |
+| ------------ | ------------------------------------- |
+| `user_id`    | `integer`                             |
 | `age_bucket` | `string` (e.g., `"21-25"`, `"26-30"`) |
 
 **Answer**
@@ -1697,19 +1696,19 @@ ORDER BY age_bucket;
 
 <summary>[PINTEREST] Most Concurrent User Session</summary>
 
-Given a `sessions` table with each session's `start_time` and `end_time`, find the `session_id` that overlapped with the largest number of *other* user sessions.
+Given a `sessions` table with each session's `start_time` and `end_time`, find the `session_id` that overlapped with the largest number of _other_ user sessions.
 
 **`sessions`**
 
-| Column | Type |
-|---|---|
-| `session_id` | `integer` |
+| Column       | Type       |
+| ------------ | ---------- |
+| `session_id` | `integer`  |
 | `start_time` | `datetime` |
-| `end_time` | `datetime` |
+| `end_time`   | `datetime` |
 
 **Answer**
 
-Here is a classic interview trap! Many people check `s2.start_time BETWEEN s1.start_time AND s1.end_time`—but that misses a session `s2` that started *before* `s1` and was still running when `s1` began!
+Here is a classic interview trap! Many people check `s2.start_time BETWEEN s1.start_time AND s1.end_time`—but that misses a session `s2` that started _before_ `s1` and was still running when `s1` began!
 
 Two time intervals $$[a_1, b_1]$$ and $$[a_2, b_2]$$ overlap if and only if **each starts before (or when) the other ends**:
 
@@ -1740,23 +1739,23 @@ LIMIT 1;
 
 <summary>[YELP] Top-Rated Businesses Count and Percentage</summary>
 
-Given a `reviews` table, define a **top-rated business** as one whose reviews consist *exclusively* of 4-star or 5-star ratings. Write a SQL query to return both the total number and the percentage of businesses that are top-rated.
+Given a `reviews` table, define a **top-rated business** as one whose reviews consist _exclusively_ of 4-star or 5-star ratings. Write a SQL query to return both the total number and the percentage of businesses that are top-rated.
 
 **`reviews`**
 
-| Column | Type |
-|---|---|
-| `business_id` | `integer` |
-| `user_id` | `integer` |
-| `review_text` | `string` |
-| `review_stars` | `integer` |
-| `review_date` | `datetime` |
+| Column         | Type       |
+| -------------- | ---------- |
+| `business_id`  | `integer`  |
+| `user_id`      | `integer`  |
+| `review_text`  | `string`   |
+| `review_stars` | `integer`  |
+| `review_date`  | `datetime` |
 
 **Answer**
 
 Instead of checking every single review row in a messy subquery, boil each business down to a single yes/no verdict first:
 
-1. **Check every business (`business_ratings` CTE):** Group by `business_id`. In PostgreSQL, `BOOL_AND(review_stars IN (4, 5))` cleanly verifies that *all* reviews for that business are 4 or 5 stars (equivalently, `MIN(review_stars) >= 4` if ratings are valid `1..5` integers).
+1. **Check every business (`business_ratings` CTE):** Group by `business_id`. In PostgreSQL, `BOOL_AND(review_stars IN (4, 5))` cleanly verifies that _all_ reviews for that business are 4 or 5 stars (equivalently, `MIN(review_stars) >= 4` if ratings are valid `1..5` integers).
 2. **Count and compute percentage:** Count how many businesses pass (`SUM(CASE WHEN is_top_rated THEN 1 ELSE 0 END)`), divide by `COUNT(*)` total businesses, multiply by `100.0`, and round.
 
 **Toy example:** Business `1` has `[5, 4]`, Business `2` has `[5, 3]`, Business `3` has `[4]`. Businesses `1` and `3` qualify (`2` out of `3`), so `top_rated_count = 2` and `top_rated_pct = 66.67`.
@@ -1788,11 +1787,11 @@ Given a `measurements` table logging multiple sensor readings per day, write a S
 
 **`measurements`**
 
-| Column | Type |
-|---|---|
-| `measurement_id` | `integer` |
-| `measurement_value` | `float` |
-| `measurement_time` | `datetime` |
+| Column              | Type       |
+| ------------------- | ---------- |
+| `measurement_id`    | `integer`  |
+| `measurement_value` | `float`    |
+| `measurement_time`  | `datetime` |
 
 **Answer**
 
@@ -1831,23 +1830,23 @@ Given `signups` and `user_purchases` tables, calculate the percentage of users w
 
 **`signups`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
+| Column        | Type       |
+| ------------- | ---------- |
+| `user_id`     | `integer`  |
 | `signup_date` | `datetime` |
 
 **`user_purchases`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
-| `product_id` | `integer` |
-| `purchase_amount` | `float` |
-| `purchase_date` | `datetime` |
+| Column            | Type       |
+| ----------------- | ---------- |
+| `user_id`         | `integer`  |
+| `product_id`      | `integer`  |
+| `purchase_amount` | `float`    |
+| `purchase_date`   | `datetime` |
 
 **Answer**
 
-1. **Keep all recent signups (`LEFT JOIN`):** Start from `signups s` filtered to `s.signup_date >= NOW() - INTERVAL '7 days'`. Using `LEFT JOIN` ensures users who signed up and bought *nothing* still stay in the denominator!
+1. **Keep all recent signups (`LEFT JOIN`):** Start from `signups s` filtered to `s.signup_date >= NOW() - INTERVAL '7 days'`. Using `LEFT JOIN` ensures users who signed up and bought _nothing_ still stay in the denominator!
 2. **Guard the join condition:** Joining on `s.user_id = p.user_id AND p.purchase_date >= s.signup_date` prevents any weird pre-signup test records from counting as post-signup conversions.
 3. **Deduplicate repeat buyers:** A user who bought 4 mugs still counts as `1` converted user, so take `COUNT(DISTINCT p.user_id) / NULLIF(COUNT(DISTINCT s.user_id), 0)`.
 
@@ -1876,21 +1875,21 @@ Given `transactions` and `products` tables, find the top 10 pairs of products th
 
 **`transactions`**
 
-| Column | Type |
-|---|---|
-| `transaction_id` | `integer` |
-| `product_id` | `integer` |
-| `user_id` | `integer` |
-| `quantity` | `integer` |
+| Column             | Type       |
+| ------------------ | ---------- |
+| `transaction_id`   | `integer`  |
+| `product_id`       | `integer`  |
+| `user_id`          | `integer`  |
+| `quantity`         | `integer`  |
 | `transaction_time` | `datetime` |
 
 **`products`**
 
-| Column | Type |
-|---|---|
-| `product_id` | `integer` |
-| `product_name` | `string` |
-| `price` | `float` |
+| Column         | Type      |
+| -------------- | --------- |
+| `product_id`   | `integer` |
+| `product_name` | `string`  |
+| `price`        | `float`   |
 
 **Answer**
 
@@ -1935,21 +1934,21 @@ Given a `user_logins` table, calculate the number of **reactivated users** each 
 
 **`user_logins`**
 
-| Column | Type |
-|---|---|
-| `user_id` | `integer` |
+| Column       | Type       |
+| ------------ | ---------- |
+| `user_id`    | `integer`  |
 | `login_date` | `datetime` |
 
 **Answer**
 
-Careful with two classic SQL traps here: (1) a user logging in 15 times in March should count as **1** reactivated user, not 15, and (2) clarify with your interviewer whether a user's *very first month ever* counts as "reactivated" or if they must have had an *earlier* login at least 2+ months ago!
+Careful with two classic SQL traps here: (1) a user logging in 15 times in March should count as **1** reactivated user, not 15, and (2) clarify with your interviewer whether a user's _very first month ever_ counts as "reactivated" or if they must have had an _earlier_ login at least 2+ months ago!
 
 1. **Deduplicate to `(user_id, login_month)` (`monthly_logins` CTE):** Truncate `login_date` with `DATE_TRUNC('month', login_date)` and apply `SELECT DISTINCT`.
 2. **Find gaps from the prior month:**
    * If any user absent in month $$m - 1$$ counts (matching the literal problem phrasing): use `NOT EXISTS` checking `prev.login_month = CAST(curr.login_month - INTERVAL '1 month' AS DATE)`.
-   * If "reactivated" strictly means *returning* users (they logged in during some earlier month $$< m - 1$$, skipped $$m - 1$$, and came back in $$m$$): use `LAG(login_month) OVER (PARTITION BY user_id ORDER BY login_month)` and require `prev_login_month IS NOT NULL AND prev_login_month < CAST(login_month - INTERVAL '1 month' AS DATE)`!
+   * If "reactivated" strictly means _returning_ users (they logged in during some earlier month $$< m - 1$$, skipped $$m - 1$$, and came back in $$m$$): use `LAG(login_month) OVER (PARTITION BY user_id ORDER BY login_month)` and require `prev_login_month IS NOT NULL AND prev_login_month < CAST(login_month - INTERVAL '1 month' AS DATE)`!
 
-**Toy example:** User `u1` logs in during Jan and Mar (skipped Feb $$\to$$ reactivated in Mar!). User `u2` logs in during Feb and Mar (active in Feb $$\to$$ retained, *not* reactivated).
+**Toy example:** User `u1` logs in during Jan and Mar (skipped Feb $$\to$$ reactivated in Mar!). User `u2` logs in during Feb and Mar (active in Feb $$\to$$ retained, _not_ reactivated).
 
 ```sql
 WITH monthly_logins AS (
@@ -1972,7 +1971,7 @@ GROUP BY curr.login_month
 ORDER BY curr.login_month ASC;
 ```
 
-*(Note: To exclude brand-new users in their very first month, add an `EXISTS` check requiring at least one row with `earlier.login_month < CAST(curr.login_month - INTERVAL '1 month' AS DATE)`, or use the `LAG(login_month)` approach noted above.)*
+_(Note: To exclude brand-new users in their very first month, add an `EXISTS` check requiring at least one row with `earlier.login_month < CAST(curr.login_month - INTERVAL '1 month' AS DATE)`, or use the `LAG(login_month)` approach noted above.)_
 
 </details>
 
@@ -1984,12 +1983,12 @@ Given a `user_transactions` table (assuming data exists for every week), calcula
 
 **`user_transactions`**
 
-| Column | Type |
-|---|---|
-| `transaction_id` | `integer` |
-| `product_id` | `integer` |
-| `user_id` | `integer` |
-| `spend` | `float` |
+| Column             | Type       |
+| ------------------ | ---------- |
+| `transaction_id`   | `integer`  |
+| `product_id`       | `integer`  |
+| `user_id`          | `integer`  |
+| `spend`            | `float`    |
 | `transaction_date` | `datetime` |
 
 **Answer**
@@ -1999,7 +1998,7 @@ By definition, year-over-year percentage growth is:
 $$\text{YoY Growth (\%)} = 100 \times \frac{\text{Spend}_{\text{current}} - \text{Spend}_{\text{prior year}}}{\text{Spend}_{\text{prior year}}}$$
 
 1. **Aggregate weekly spend (`weekly_spend` CTE):** Bucket dates into weeks using `CAST(DATE_TRUNC('week', transaction_date) AS DATE)` and sum `spend` per `(week_start, product_id)`.
-2. **Pull 52 weeks back (`yoy_spend` CTE):** Because every week has data, `LAG(curr_year_spend, 52) OVER (PARTITION BY product_id ORDER BY week_start ASC)` grabs the exact matching week from 1 year ago. *(If weeks could ever be missing, self-join on `curr.week_start = prev.week_start + INTERVAL '52 weeks'` instead of `LAG(..., 52)`!)*
+2. **Pull 52 weeks back (`yoy_spend` CTE):** Because every week has data, `LAG(curr_year_spend, 52) OVER (PARTITION BY product_id ORDER BY week_start ASC)` grabs the exact matching week from 1 year ago. _(If weeks could ever be missing, self-join on `curr.week_start = prev.week_start + INTERVAL '52 weeks'` instead of `LAG(..., 52)`!)_
 3. **Compute the growth percentage:** Subtract prior spend from current spend, divide by `NULLIF(prev_year_spend, 0)`, multiply by `100.0`, and round.
 
 **Toy example:** For `product_id = 7`, spend was `\$1,000` in week `2023-01-02` and `\$1,250` 52 weeks later $$\implies$$ YoY growth rate is `25.00%`.
@@ -2047,11 +2046,11 @@ Given a `user_transactions` table recording payments for a business account on S
 
 **`user_transactions`**
 
-| Column | Type |
-|---|---|
-| `transaction_id` | `integer` |
-| `user_id` | `integer` |
-| `amount` | `float` |
+| Column             | Type       |
+| ------------------ | ---------- |
+| `transaction_id`   | `integer`  |
+| `user_id`          | `integer`  |
+| `amount`           | `float`    |
 | `transaction_date` | `datetime` |
 
 **Answer**
@@ -2059,8 +2058,7 @@ Given a `user_transactions` table recording payments for a business account on S
 Because multiple transactions happen on the same day—and some days might have zero transactions—aggregating to **daily totals first** and then applying a **7-calendar-day `RANGE` window** is much cleaner (and safer!) than a `ROWS BETWEEN` frame:
 
 1. **Roll up daily earnings (`daily_earnings` CTE):** Cast `transaction_date` to `DATE` and sum `amount` per day.
-2. **Sum over a 7-calendar-day window:** `SUM(daily_amount) OVER (ORDER BY tx_date RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW)` totals today plus the previous 6 calendar days (7 days inclusive).
-   *(Note: If `user_id` represented multiple separate Stripe merchant accounts rather than customers paying one business, simply add `user_id` to `GROUP BY` and `PARTITION BY user_id` inside `OVER(...)`!)*
+2. **Sum over a 7-calendar-day window:** `SUM(daily_amount) OVER (ORDER BY tx_date RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW)` totals today plus the previous 6 calendar days (7 days inclusive). _(Note: If `user_id` represented multiple separate Stripe merchant accounts rather than customers paying one business, simply add `user_id` to `GROUP BY` and `PARTITION BY user_id` inside `OVER(...)`!)_
 
 **Toy example:** Daily earnings are `\$100` on Mar 1, `\$200` on Mar 3, and `\$50` on Mar 9. On Mar 3, the 7-day rolling window covers `[Feb 25, Mar 3]` (`\$100 + \$200 = \$300`). On Mar 9, `[Mar 3, Mar 9]` includes Mar 3 and Mar 9 (`\$200 + \$50 = \$250`), automatically dropping Mar 1!
 
