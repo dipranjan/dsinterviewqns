@@ -1,6 +1,6 @@
 # Tree based approaches
 
-<figure><img src="../.gitbook/assets/image13 (2).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image13 (1).png" alt=""><figcaption></figcaption></figure>
 
 ## Decision Tree
 
@@ -14,7 +14,7 @@ The decision of making strategic splits heavily affects a tree’s accuracy. The
 
 Decision trees use multiple algorithms to decide to split a node into two or more sub-nodes. The creation of sub-nodes increases the homogeneity of resultant sub-nodes. In other words, we can say that the purity of the node increases with respect to the target variable. The decision tree splits the nodes on all available variables and then selects the split which results in most homogeneous sub-nodes.
 
-<figure><img src="../.gitbook/assets/image11 (2).png" alt=""><figcaption><p>Decision Tree</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image11 (1).png" alt=""><figcaption><p>Decision Tree</p></figcaption></figure>
 
 The algorithm selection is also based on the type of target variables. Let us look at some algorithms used in Decision Trees:
 
@@ -126,35 +126,30 @@ An ensemble is a collection of models which ideally should predict better than i
   * the weight that the weak learner itself will have on the final output, in each of the $$t$$ iterations we will have a learner $$h_1$$, $$h_2$$, $$h_3$$ .. $$h_t$$ each of which will be combined to make the final model, the weight of each of these individual learners in the final output is given by $$\alpha_t$$. The models with low error rate will have higher values of $$\alpha_t$$ and hence higher weight in the final output.
 * Before you apply the AdaBoost algorithm, you should specifically remove the Outliers. Since AdaBoost tends to boost up the probabilities of misclassified points and there is a high chance that outliers will be misclassified, it will keep increasing the probability associated with the outliers and make the progress difficult.
 
-<figure><img src="../.gitbook/assets/image10 (2).png" alt=""><figcaption><p>Adaboost Pseudocode</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image10 (1).png" alt=""><figcaption><p>Adaboost Pseudocode</p></figcaption></figure>
 
 ***
 
 ## Gradient Boosting & XGBoost
 
-While **AdaBoost** flags hard examples by bumping up sample weights, **Gradient Boosting** generalizes the same sequential idea to *any* differentiable loss function $$L(y, F(x))$$—turning boosting into gradient descent in **function space**!
+While **AdaBoost** flags hard examples by bumping up sample weights, **Gradient Boosting** generalizes the same sequential idea to _any_ differentiable loss function $$L(y, F(x))$$—turning boosting into gradient descent in **function space**!
 
 ### How Gradient Boosting Works
 
 1. **Start with a constant baseline prediction:** For example, $$F_0(x) = \bar{y}$$ under squared error, or log-odds under log-loss.
-2. **Compute pseudo-residuals at iteration $$m$$:** For each training point $$i$$, compute the negative gradient of the loss with respect to the current ensemble prediction:
-   $$r_{im} = -\left[\frac{\partial L\big(y_i, F(x_i)\big)}{\partial F(x_i)}\right]_{F(x) = F_{m-1}(x)}$$
-   *(Fun sanity check: when $$L(y, F) = \frac{1}{2}(y - F)^2$$, that negative gradient simplifies cleanly to $$r_{im} = y_i - F_{m-1}(x_i)$$—literally the ordinary residual!)*
-3. **Fit a shallow regression tree $$h_m(x)$$ to those pseudo-residuals:** Each tree acts like a small repair crew targeting wherever the current model is still making mistakes.
-4. **Update additively with shrinkage (learning rate $$\nu \in (0, 1]$$):**
-   $$F_m(x) = F_{m-1}(x) + \nu \, h_m(x)$$
-   Taking smaller steps $$\nu$$ (e.g., $$0.01$$–$$0.1$$) paired with more trees dramatically reduces overfitting!
+2. **Compute pseudo-residuals at iteration** $$m$$**:** For each training point $$i$$, compute the negative gradient of the loss with respect to the current ensemble prediction: $$r_{im} = -\left[\frac{\partial L\big(y_i, F(x_i)\big)}{\partial F(x_i)}\right]_{F(x) = F_{m-1}(x)}$$ _(Fun sanity check: when_ $$L(y, F) = \frac{1}{2}(y - F)^2$$_, that negative gradient simplifies cleanly to_ $$r_{im} = y_i - F_{m-1}(x_i)$$_—literally the ordinary residual!)_
+3. **Fit a shallow regression tree** $$h_m(x)$$ **to those pseudo-residuals:** Each tree acts like a small repair crew targeting wherever the current model is still making mistakes.
+4. **Update additively with shrinkage (learning rate** $$\nu \in (0, 1]$$**):** $$F_m(x) = F_{m-1}(x) + \nu \, h_m(x)$$ Taking smaller steps $$\nu$$ (e.g., $$0.01$$–$$0.1$$) paired with more trees dramatically reduces overfitting!
 
 ### Why XGBoost (and LightGBM / CatBoost) Dominates Tabular ML
 
 **XGBoost (Extreme Gradient Boosting)** takes vanilla Gradient Boosting and supercharges both its math and systems engineering:
 
-* **Regularized Objective Function:** At step $$t$$, XGBoost explicitly penalizes tree complexity (number of leaves $$T$$ and leaf weights $$w_j$$) right inside the split criterion:
-  $$\mathcal{L}^{(t)} = \sum_{i=1}^{n} l\big(y_i, \hat{y}_i^{(t-1)} + f_t(x_i)\big) + \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2$$
+* **Regularized Objective Function:** At step $$t$$, XGBoost explicitly penalizes tree complexity (number of leaves $$T$$ and leaf weights $$w_j$$) right inside the split criterion: $$\mathcal{L}^{(t)} = \sum_{i=1}^{n} l\big(y_i, \hat{y}_i^{(t-1)} + f_t(x_i)\big) + \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2$$
 * **Second-Order Taylor Approximation (Newton Boosting):** Instead of using only first-order gradients $$g_i$$, XGBoost also uses second-order curvature (Hessians $$h_i$$) to solve for optimal leaf weights $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$ and exact split gain in closed form—converging faster and more accurately than first-order GBM.
 * **Column (Feature) Subsampling:** Borrowed from Random Forests (`colsample_bytree`), further decorrelating trees and speeding up training.
 * **Sparsity-Aware Split Finding:** Learns an optimal default branch direction for missing values at every split automatically—no manual imputation required!
-* **Systems Speed:** Parallelized block-sorted feature scans, cache-aware memory layout, and built-in cross-validation / early stopping. *(Modern cousins like **LightGBM** speed this up further via histogram binning and leaf-wise growth, while **CatBoost** excels on categorical features with ordered target statistics and oblivious trees.)*
+* **Systems Speed:** Parallelized block-sorted feature scans, cache-aware memory layout, and built-in cross-validation / early stopping. _(Modern cousins like **LightGBM** speed this up further via histogram binning and leaf-wise growth, while **CatBoost** excels on categorical features with ordered target statistics and oblivious trees.)_
 
 ## Questions
 
@@ -434,22 +429,22 @@ Discuss the advantages and disadvantages of Decision tree
 
 <details>
 
-<summary>[POINT72] Random Forest Motivation & Variance Reduction</summary>
+<summary>[POINT72] Random Forest Motivation &#x26; Variance Reduction</summary>
 
 What is the core motivation behind **Random Forests**, and what are the **two primary mechanisms** by which they improve upon an individual decision tree?
 
 **Answer**
 
-A single deep decision tree is like an over-caffeinated intern: it has **low bias** (it can carve up intricate non-linear boundaries), *but* **terribly high variance**—nudge a few training rows and the entire tree topology can flip upside down!
+A single deep decision tree is like an over-caffeinated intern: it has **low bias** (it can carve up intricate non-linear boundaries), _but_ **terribly high variance**—nudge a few training rows and the entire tree topology can flip upside down!
 
 Random Forests fix that instability by averaging a crowd of $$B$$ deep, diverse trees. Mathematically, if $$B$$ identically distributed trees each have variance $$\sigma^2$$ and average pairwise correlation $$\rho$$, the variance of their average is:
 
 $$\text{Var}\!\left(\frac{1}{B}\sum_{b=1}^{B} T_b(x)\right) = \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2$$
 
-Notice the two terms! As $$B$$ grows large, the second term $$\frac{1-\rho}{B}\sigma^2$$ vanishes—leaving $$\rho \sigma^2$$. Random Forests attack *both* parts of that formula using two clever tricks:
+Notice the two terms! As $$B$$ grows large, the second term $$\frac{1-\rho}{B}\sigma^2$$ vanishes—leaving $$\rho \sigma^2$$. Random Forests attack _both_ parts of that formula using two clever tricks:
 
-1. **Bootstrap Aggregation (Bagging):** Each tree is trained on a different bootstrap resample (sampling $$n$$ rows *with replacement*, leaving out ~36.8% out-of-bag rows per tree). Averaging predictions across trees trained on different slices of the data slashes variance without noticeably increasing bias.
-2. **Random Feature Subsampling at Every Split ($$m < p$$):** Suppose one superstar feature dominates the dataset. With pure bagging, every tree would put that same superstar at its root, making all trees look like identical twins ($$\rho \approx 1$$) so averaging barely helps! By forcing each split to pick the best cut from only a random subset of $$m$$ features (typically $$m \approx \sqrt{p}$$ for classification, $$m \approx p/3$$ for regression), weaker/complementary features get their turn to shine—**decorrelating the trees** (shrinking $$\rho$$) and dramatically lowering ensemble variance!
+1. **Bootstrap Aggregation (Bagging):** Each tree is trained on a different bootstrap resample (sampling $$n$$ rows _with replacement_, leaving out \~36.8% out-of-bag rows per tree). Averaging predictions across trees trained on different slices of the data slashes variance without noticeably increasing bias.
+2. **Random Feature Subsampling at Every Split (**$$m < p$$**):** Suppose one superstar feature dominates the dataset. With pure bagging, every tree would put that same superstar at its root, making all trees look like identical twins ($$\rho \approx 1$$) so averaging barely helps! By forcing each split to pick the best cut from only a random subset of $$m$$ features (typically $$m \approx \sqrt{p}$$ for classification, $$m \approx p/3$$ for regression), weaker/complementary features get their turn to shine—**decorrelating the trees** (shrinking $$\rho$$) and dramatically lowering ensemble variance!
 
 </details>
 
@@ -463,16 +458,16 @@ Compare and contrast **Gradient Boosting (e.g., XGBoost / LightGBM)** and **Rand
 
 Both are beloved decision-tree ensembles that handle mixed tabular features, non-linear interactions, and missingness/scaling quirks far more gracefully than linear models—yet they take completely opposite architectural philosophies:
 
-| Dimension | Random Forest (Bagging) | Gradient Boosting (Boosting) |
-| :--- | :--- | :--- |
-| **How trees are built** | **In parallel & independently**, each on a bootstrap sample + random feature subset | **Sequentially**, each shallow tree fitting the negative gradient (errors) of the previous ensemble |
-| **Tree depth** | Typically **deep, unpruned** trees (low bias, high variance individually) | Typically **shallow** weak learners (high bias, low variance individually) |
-| **Primary statistical goal** | **Reduces variance** (averages out noisy deep trees) | **Reduces bias** (iteratively corrects underfitting mistakes) |
-| **How predictions combine** | Simple average / majority vote at the very end | Weighted additive sum $$F_M(x) = F_0(x) + \sum_{m=1}^M \nu h_m(x)$$ |
-| **Overfitting risk** | Very resistant; adding more trees rarely overfits | Higher risk if `n_estimators` is too large or `learning_rate`/`max_depth` aren't tuned (use early stopping!) |
-| **Hyperparameter sensitivity** | Easy out-of-the-box defaults (`n_estimators`, `max_features`) | More sensitive (`learning_rate`, `max_depth`, `subsample`, regularization `reg_lambda`) |
-| **Sensitivity to label noise / outliers** | More forgiving because trees average independently | Can over-focus on noisy outliers/mislabeled points unless regularized or using robust loss |
-| **Training speed** | Embarrassingly parallel across trees | Sequential across trees (though modern libs parallelize feature histogram scans within each tree) |
+| Dimension                                 | Random Forest (Bagging)                                                             | Gradient Boosting (Boosting)                                                                                 |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **How trees are built**                   | **In parallel & independently**, each on a bootstrap sample + random feature subset | **Sequentially**, each shallow tree fitting the negative gradient (errors) of the previous ensemble          |
+| **Tree depth**                            | Typically **deep, unpruned** trees (low bias, high variance individually)           | Typically **shallow** weak learners (high bias, low variance individually)                                   |
+| **Primary statistical goal**              | **Reduces variance** (averages out noisy deep trees)                                | **Reduces bias** (iteratively corrects underfitting mistakes)                                                |
+| **How predictions combine**               | Simple average / majority vote at the very end                                      | Weighted additive sum $$F_M(x) = F_0(x) + \sum_{m=1}^M \nu h_m(x)$$                                          |
+| **Overfitting risk**                      | Very resistant; adding more trees rarely overfits                                   | Higher risk if `n_estimators` is too large or `learning_rate`/`max_depth` aren't tuned (use early stopping!) |
+| **Hyperparameter sensitivity**            | Easy out-of-the-box defaults (`n_estimators`, `max_features`)                       | More sensitive (`learning_rate`, `max_depth`, `subsample`, regularization `reg_lambda`)                      |
+| **Sensitivity to label noise / outliers** | More forgiving because trees average independently                                  | Can over-focus on noisy outliers/mislabeled points unless regularized or using robust loss                   |
+| **Training speed**                        | Embarrassingly parallel across trees                                                | Sequential across trees (though modern libs parallelize feature histogram scans within each tree)            |
 
 **When to Pick Which?**
 
@@ -483,13 +478,13 @@ Both are beloved decision-tree ensembles that handle mixed tabular features, non
 
 <details>
 
-<summary>[MICROSOFT] Entropy & Information Gain Numerical Walkthrough</summary>
+<summary>[MICROSOFT] Entropy &#x26; Information Gain Numerical Walkthrough</summary>
 
 Explain **Entropy** and **Information Gain** in the context of decision trees, and walk through a complete numerical example of evaluating a split.
 
 **Answer**
 
-When a decision tree decides which feature to split on next, it acts like a game of *20 Questions*: it wants the question that slashes uncertainty about the target label $$Y$$ the fastest.
+When a decision tree decides which feature to split on next, it acts like a game of _20 Questions_: it wants the question that slashes uncertainty about the target label $$Y$$ the fastest.
 
 **1. Entropy (Measuring Impurity / Uncertainty)**
 
@@ -497,7 +492,7 @@ For a discrete target $$Y$$ taking $$K$$ classes with proportions $$p_1, p_2, \d
 
 $$H(S) = -\sum_{k=1}^{K} p_k \log_2(p_k)$$
 
-*(with the convention $$0 \log_2 0 = 0$$).*
+_(with the convention_ $$0 \log_2 0 = 0$$_)._
 
 * **Pure node** (100% class $$A$$, 0% class $$B$$): $$H = -1\log_2(1) - 0 = 0$$ bits (zero surprise!).
 * **Maximum disorder** (50% class $$A$$, 50% class $$B$$): $$H = -0.5\log_2(0.5) - 0.5\log_2(0.5) = 1.0$$ bit (pure coin flip!).
@@ -512,27 +507,18 @@ The tree tests candidate features/thresholds and picks whichever split yields th
 
 **3. Numerical Walkthrough**
 
-Suppose a parent node $$S$$ has **10 training samples**: **5 of class $$A$$** and **5 of class $$B$$**.
+Suppose a parent node $$S$$ has **10 training samples**: **5 of class** $$A$$ and **5 of class** $$B$$.
 
-* **Step 1 — Parent Entropy:**
-  $$H(S) = -\frac{5}{10}\log_2\!\left(\frac{5}{10}\right) - \frac{5}{10}\log_2\!\left(\frac{5}{10}\right) = -0.5(-1) - 0.5(-1) = 1.0 \text{ bit}$$
-
-* **Step 2 — Split on Binary Feature $$X \in \{0, 1\}$$:**
-  * **Left child ($$X = 0$$):** 4 samples total (0 class $$A$$, 4 class $$B$$)
-  * **Right child ($$X = 1$$):** 6 samples total (5 class $$A$$, 1 class $$B$$)
-
+* **Step 1 — Parent Entropy:** $$H(S) = -\frac{5}{10}\log_2\!\left(\frac{5}{10}\right) - \frac{5}{10}\log_2\!\left(\frac{5}{10}\right) = -0.5(-1) - 0.5(-1) = 1.0 \text{ bit}$$
+* **Step 2 — Split on Binary Feature** $$X \in \{0, 1\}$$**:**
+  * **Left child (**$$X = 0$$**):** 4 samples total (0 class $$A$$, 4 class $$B$$)
+  * **Right child (**$$X = 1$$**):** 6 samples total (5 class $$A$$, 1 class $$B$$)
 * **Step 3 — Child Entropies:**
-  * Left child is completely pure:
-    $$H(X = 0) = -0 - \frac{4}{4}\log_2\!\left(\frac{4}{4}\right) = 0 \text{ bits}$$
-  * Right child is mostly $$A$$ with one stray $$B$$:
-    $$H(X = 1) = -\frac{5}{6}\log_2\!\left(\frac{5}{6}\right) - \frac{1}{6}\log_2\!\left(\frac{1}{6}\right) \approx 0.2192 + 0.4308 = 0.6500 \text{ bits}$$
+  * Left child is completely pure: $$H(X = 0) = -0 - \frac{4}{4}\log_2\!\left(\frac{4}{4}\right) = 0 \text{ bits}$$
+  * Right child is mostly $$A$$ with one stray $$B$$: $$H(X = 1) = -\frac{5}{6}\log_2\!\left(\frac{5}{6}\right) - \frac{1}{6}\log_2\!\left(\frac{1}{6}\right) \approx 0.2192 + 0.4308 = 0.6500 \text{ bits}$$
+* **Step 4 — Weighted Entropy After Split:** $$H(Y \mid X) = \frac{4}{10} \cdot H(X=0) + \frac{6}{10} \cdot H(X=1) = 0.4(0) + 0.6(0.6500) = 0.3900 \text{ bits}$$
+* **Step 5 — Information Gain:** $$IG(S, X) = H(S) - H(Y \mid X) = 1.0000 - 0.3900 = 0.6100 \text{ bits}$$
 
-* **Step 4 — Weighted Entropy After Split:**
-  $$H(Y \mid X) = \frac{4}{10} \cdot H(X=0) + \frac{6}{10} \cdot H(X=1) = 0.4(0) + 0.6(0.6500) = 0.3900 \text{ bits}$$
-
-* **Step 5 — Information Gain:**
-  $$IG(S, X) = H(S) - H(Y \mid X) = 1.0000 - 0.3900 = 0.6100 \text{ bits}$$
-
-Splitting on $$X$$ wiped out **61% of the uncertainty** in a single cut—a great candidate split! *(Caveat: raw Information Gain favors high-cardinality features like `user_id` that shatter data into tiny pure leaves, which is why C4.5 normalizes by split entropy via **Gain Ratio**.)*
+Splitting on $$X$$ wiped out **61% of the uncertainty** in a single cut—a great candidate split! _(Caveat: raw Information Gain favors high-cardinality features like `user_id` that shatter data into tiny pure leaves, which is why C4.5 normalizes by split entropy via **Gain Ratio**.)_
 
 </details>

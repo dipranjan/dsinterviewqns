@@ -165,7 +165,7 @@ plot_output(10000)
 
 ```
 
-&#x20;![](<../.gitbook/assets/image (5).png>)
+![](<../.gitbook/assets/image (4).png>)
 
 </details>
 
@@ -186,11 +186,11 @@ Write a Python function to approximate $$\pi$$ using a Monte Carlo simulation ba
 
 $$P(\text{inside circle}) = \frac{\text{Area}_{\text{circle}}}{\text{Area}_{\text{square}}} = \frac{\pi}{4}$$
 
-3. **Estimate $$\pi$$ from simulation:** Out of $$N$$ independent dart throws, if $$C$$ land inside the circle, then $$\frac{C}{N} \approx \frac{\pi}{4}$$. Multiplying by $$4$$ gives our Monte Carlo estimator:
+3. **Estimate** $$\pi$$ **from simulation:** Out of $$N$$ independent dart throws, if $$C$$ land inside the circle, then $$\frac{C}{N} \approx \frac{\pi}{4}$$. Multiplying by $$4$$ gives our Monte Carlo estimator:
 
 $$\hat{\pi} = 4 \cdot \frac{C}{N}$$
 
-*(Because $$\hat{p} = C/N$$ is a sample proportion, its standard error shrinks at rate $$\text{SE}(\hat{\pi}) = 4\sqrt{\frac{p(1-p)}{N}} \propto \frac{1}{\sqrt{N}}$$—meaning 100x more samples are needed for 10x better accuracy.)*
+_(Because_ $$\hat{p} = C/N$$ _is a sample proportion, its standard error shrinks at rate_ $$\text{SE}(\hat{\pi}) = 4\sqrt{\frac{p(1-p)}{N}} \propto \frac{1}{\sqrt{N}}$$_—meaning 100x more samples are needed for 10x better accuracy.)_
 
 ```python
 import random
@@ -289,7 +289,7 @@ Instead, use **cumulative weights (prefix sums) + binary search** to partition t
 
 **Step-by-Step Walkthrough**
 
-1. **Build the cumulative weight array (length $$k$$):** Ignore zero-weight categories and compute running sums $$c_j = \sum_{i=1}^{j} w_i$$, where $$W = c_k$$ is the total weight.
+1. **Build the cumulative weight array (length** $$k$$**):** Ignore zero-weight categories and compute running sums $$c_j = \sum_{i=1}^{j} w_i$$, where $$W = c_k$$ is the total weight.
    * For `["A", "B", "C", "D"]` with weights `[0.20, 0.15, 0.35, 0.30]`:
      * `cum_weights = [0.20, 0.35, 0.70, 1.00]` (`W = 1.00`)
      * Each category owns an interval whose length equals its weight:
@@ -300,7 +300,7 @@ Instead, use **cumulative weights (prefix sums) + binary search** to partition t
 2. **Sample uniformly & binary search:** Draw $$u \sim \text{Uniform}(0, W)$$ and call `bisect.bisect_right(cum_weights, u)` to find the first bucket boundary strictly greater than $$u$$ in $$O(\log k)$$ time.
    * Example: if $$u = 0.52$$, `bisect_right([0.20, 0.35, 0.70, 1.00], 0.52)` returns index `2` (since $$0.35 \le 0.52 < 0.70$$), which maps to `"C"`.
 
-*(Note: For repeated sampling over fixed weights, Python's built-in `random.choices(categories, weights=weights, k=m)` uses this same cumulative-weights + binary-search strategy, and the **Alias Method** can reduce per-sample time further to $$O(1)$$ with $$O(k)$$ preprocessing.)*
+_(Note: For repeated sampling over fixed weights, Python's built-in `random.choices(categories, weights=weights, k=m)` uses this same cumulative-weights + binary-search strategy, and the **Alias Method** can reduce per-sample time further to_ $$O(1)$$ _with_ $$O(k)$$ _preprocessing.)_
 
 ```python
 import bisect

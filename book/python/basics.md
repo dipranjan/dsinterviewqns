@@ -628,7 +628,7 @@ This was asked in INTUIT Sr. Data Scientist initial round using Glider
 
 Given an array of integers `nums` and an integer `k`, return _the number of contiguous subarrays where the product of all the elements in the subarray is strictly less than_ `k`.
 
-&#x20;**Example 1:**
+**Example 1:**
 
 <pre><code><strong>Input: nums = [10,5,2,6], k = 100
 </strong><strong>Output: 8
@@ -643,7 +643,7 @@ Note that [10, 5, 2] is not included as the product of 100 is not strictly less 
 </strong><strong>Output: 0
 </strong></code></pre>
 
-&#x20;**Constraints:**
+**Constraints:**
 
 * `1 <= nums.length <= 3 * 104`
 * `1 <= nums[i] <= 1000`
@@ -689,8 +689,6 @@ class Solution:
         
         return result
 ```
-
-
 
 </details>
 
@@ -773,8 +771,8 @@ class Solution:
 ```
 
 **Algorithm complexity:**\
-_Time complexity: O(n)_. Our fast pointer does not visit the same spot twice.\
-_Space complexity: O(1)_. All operations are made in-place
+_&#x54;ime complexity: O(n)_. Our fast pointer does not visit the same spot twice.\
+_&#x53;pace complexity: O(1)_. All operations are made in-place
 
 </details>
 
@@ -782,7 +780,7 @@ _Space complexity: O(1)_. All operations are made in-place
 
 <summary>[SALESFORCE] Interpolation</summary>
 
-![](<../.gitbook/assets/image (1).png>)
+![](../.gitbook/assets/image.png)
 
 **Answer**
 
@@ -822,7 +820,7 @@ print(interporlate(75))
 
 <summary>[SALESFORCE] Prison Problem</summary>
 
-<img src="../.gitbook/assets/image (2).png" alt="" data-size="original">
+<img src="../.gitbook/assets/image (1).png" alt="" data-size="original">
 
 **Answer**
 
@@ -879,8 +877,7 @@ We can compare the left and right subtrees recursively using a helper `is_mirror
 * If only one node is `None`, the structure differs (`False`).
 * Otherwise, verify that `left.val == right.val`, `left.left` mirrors `right.right`, and `left.right` mirrors `right.left`.
 
-**Step-by-step trace:**
-Consider the symmetric tree `[1, 2, 2, 3, 4, 4, 3]`:
+**Step-by-step trace:** Consider the symmetric tree `[1, 2, 2, 3, 4, 4, 3]`:
 
 1. Start at root `1` and call `is_mirror(root.left=2, root.right=2)`. Both values equal `2`.
 2. Check outer pair `is_mirror(left.left=3, right.right=3)`: values match, and their `None` children return `True`.
@@ -1112,8 +1109,7 @@ For `n = 4`, the function should produce: `[1, 1, 1, 1]`, `[1, 1, 2]`, `[1, 3]`,
 
 To avoid generating duplicate permutations of the same partition (like `[1, 3]` and `[3, 1]`), we use **backtracking** and constrain each chosen summand `v` to satisfy `v >= min_val` (where `min_val` is the previous summand). That enforces non-decreasing order so each unique partition is visited once.
 
-**Step-by-step trace for `n = 4`:**
-Start with `backtrack(remaining=4, min_val=1, path=[])`:
+**Step-by-step trace for `n = 4`:** Start with `backtrack(remaining=4, min_val=1, path=[])`:
 
 1. Try `v = 1` -> `remaining = 3, path = [1]`:
    * Try `v = 1` -> `remaining = 2, path = [1, 1]` -> try `v = 1` -> `[1, 1, 1]` -> try `v = 1` -> `[1, 1, 1, 1]` (hit `0`!).
@@ -1163,20 +1159,19 @@ For example, for `n = 9`, return `3`, corresponding to `[2, 3, 4]`, `[4, 5]`, an
 
 **Answer**
 
-To solve this in **sub-linear $$O(\sqrt{n})$$ time**, express a sequence of $$k \ge 1$$ consecutive positive integers starting at $$a \ge 1$$ using the arithmetic series sum formula:
+To solve this in **sub-linear** $$O(\sqrt{n})$$ **time**, express a sequence of $$k \ge 1$$ consecutive positive integers starting at $$a \ge 1$$ using the arithmetic series sum formula:
 
-1. **Sum of $$k$$ consecutive integers starting at $$a$$:**
+1. **Sum of** $$k$$ **consecutive integers starting at** $$a$$**:**
 
 $$n = a + (a + 1) + \dots + (a + k - 1) = k\left(a + \frac{k - 1}{2}\right) = ka + \frac{k(k - 1)}{2}$$
 
-2. **Solve for $$ka$$:**
+2. **Solve for** $$ka$$**:**
 
 $$ka = n - \frac{k(k - 1)}{2}$$
 
-3. **Check when a valid integer $$a \ge 1$$ exists for length $$k$$:**
+3. **Check when a valid integer** $$a \ge 1$$ **exists for length** $$k$$**:**
    * Since $$a \ge 1$$ and $$k \ge 1$$, we need $$n - \frac{k(k - 1)}{2} > 0$$ (which bounds $$k$$ to $$O(\sqrt{n})$$).
    * For $$a$$ to be a whole integer, $$\left(n - \frac{k(k - 1)}{2}\right) \bmod k == 0$$.
-
 4. **Worked trace for `n = 9`:**
    * `k = 1`: $$9 - 0 = 9$$, divisible by `1` → `a = 9` → `[9]`
    * `k = 2`: $$9 - 1 = 8$$, divisible by `2` → `a = 4` → `[4, 5]`
@@ -1184,7 +1179,7 @@ $$ka = n - \frac{k(k - 1)}{2}$$
    * `k = 4`: $$9 - 6 = 3$$, NOT divisible by `4` (skip)
    * `k = 5`: $$\frac{5 \times 4}{2} = 10 \ge 9$$ → stop. Total = `3`.
 
-*(Alternatively, a sliding-window / two-pointer scan over `1..n` solves it in $$O(n)$$ time and $$O(1)$$ space.)*
+_(Alternatively, a sliding-window / two-pointer scan over `1..n` solves it in_ $$O(n)$$ _time and_ $$O(1)$$ _space.)_
 
 ```python
 def count_consecutive_sums(n: int) -> int:
@@ -1219,7 +1214,7 @@ For example, if `a = [1, 2, 3, 4, 5]` and `b = [0, 1, 3, 7]`, return `[1, 3]` (i
 
 **Answer**
 
-The brute-force nested loop checks every pair for $$O(NM)$$ misery. Python sets turn membership checks into $$O(1)$$ hash lookups—like checking a VIP guest list instead of asking everyone in the room for their ID one by one. Converting both lists to sets and scanning the *smaller* set against the larger one keeps work minimal.
+The brute-force nested loop checks every pair for $$O(NM)$$ misery. Python sets turn membership checks into $$O(1)$$ hash lookups—like checking a VIP guest list instead of asking everyone in the room for their ID one by one. Converting both lists to sets and scanning the _smaller_ set against the larger one keeps work minimal.
 
 **Dry-run trace:** `a = [1, 2, 3, 4, 5]`, `b = [0, 1, 3, 7]`
 
@@ -1436,15 +1431,15 @@ assert max_contiguous_subarray_sum([-5, -2, -9]) == 0
 
 <summary>[GOOGLE] Find Peak Element</summary>
 
-Given an array of integers where adjacent elements are distinct, a **peak element** is strictly greater than its immediate neighbors (elements at index `0` and `len(nums) - 1` only need to beat their single neighbor). Return the index of *any* peak element.
+Given an array of integers where adjacent elements are distinct, a **peak element** is strictly greater than its immediate neighbors (elements at index `0` and `len(nums) - 1` only need to beat their single neighbor). Return the index of _any_ peak element.
 
 For example, for `[3, 5, 2, 4, 1]`, valid outputs are `1` (value `5`) or `3` (value `4`).
 
 **Answer**
 
-A linear scan works in $$O(N)$$, but we can find a peak in **$$O(\log N)$$** using binary search—even though the array is *not* sorted! Why? Look at the slope at `mid`:
+A linear scan works in $$O(N)$$, but we can find a peak in $$O(\log N)$$ using binary search—even though the array is _not_ sorted! Why? Look at the slope at `mid`:
 
-* If `nums[mid] < nums[mid + 1]`, the array is climbing uphill to the right, so a peak *must* exist somewhere in `[mid + 1, hi]` (either it turns downward later, or hits the right boundary).
+* If `nums[mid] < nums[mid + 1]`, the array is climbing uphill to the right, so a peak _must_ exist somewhere in `[mid + 1, hi]` (either it turns downward later, or hits the right boundary).
 * Otherwise (`nums[mid] > nums[mid + 1]`), it slopes downward to the right, guaranteeing a peak in `[lo, mid]`.
 
 **Dry-run trace:** `nums = [3, 5, 2, 4, 1]`
@@ -1482,7 +1477,7 @@ Given the root of a binary tree, return its **diameter**—the length (number of
 
 **Answer**
 
-The longest path passing *through* any given node `u` is simply the height of `u`'s left subtree plus the height of `u`'s right subtree (`left_h + right_h`). By computing subtree heights bottom-up via post-order DFS and updating a global `best` diameter at every node, we measure every possible turning point in a single traversal.
+The longest path passing _through_ any given node `u` is simply the height of `u`'s left subtree plus the height of `u`'s right subtree (`left_h + right_h`). By computing subtree heights bottom-up via post-order DFS and updating a global `best` diameter at every node, we measure every possible turning point in a single traversal.
 
 **Dry-run trace:** Consider `1` with `left = 2` (children `4`, `5`) and `right = 3`:
 
@@ -1533,7 +1528,7 @@ Given a `target` sum, sample size `n`, and spread parameter `sigma`, generate a 
 
 **Answer**
 
-First, clarify the mathematical twist an interviewer loves to test: before generating the sample, the *sample standard deviation* $$s$$ does not exist yet—in fact, by definition of variance ($$s^2 = \frac{1}{n}\sum (x_i - \bar{x})^2$$), it is mathematically impossible for all non-equal numbers to lie strictly within $$< 1$$ sample standard deviation of their mean! So we interpret `sigma` as defining an allowable integer band around $$\mu = \text{target} / n$$:
+First, clarify the mathematical twist an interviewer loves to test: before generating the sample, the _sample standard deviation_ $$s$$ does not exist yet—in fact, by definition of variance ($$s^2 = \frac{1}{n}\sum (x_i - \bar{x})^2$$), it is mathematically impossible for all non-equal numbers to lie strictly within $$< 1$$ sample standard deviation of their mean! So we interpret `sigma` as defining an allowable integer band around $$\mu = \text{target} / n$$:
 
 $$\text{low} = \lceil \mu - |\mu|\sigma \rceil, \qquad \text{high} = \lfloor \mu + |\mu|\sigma \rfloor$$
 
@@ -1707,7 +1702,7 @@ For example, given `["abc", "abd", "cab", "bad", "bca", "acd"]`, return `[["abc"
 
 Two words are anagrams if and only if sorting their characters produces the exact same canonical signature (`"cab"` -> `('a', 'b', 'c')`, `"bca"` -> `('a', 'b', 'c')`). Drop each word into a `defaultdict(list)` keyed by that tuple signature and return the dictionary values.
 
-*(Tip: For long strings over a fixed alphabet like lowercase `a–z`, you can avoid sorting and use a 26-element character count tuple as the key to reach $$O(N K)$$ time.)*
+_(Tip: For long strings over a fixed alphabet like lowercase `a–z`, you can avoid sorting and use a 26-element character count tuple as the key to reach_ $$O(N K)$$ _time.)_
 
 **Dry-run trace:** `["abc", "abd", "cab", "bad", "bca", "acd"]`
 
@@ -1800,7 +1795,7 @@ For example, for `3 -> 2 -> 5 -> 1 -> 4` and `k = 3`, removing `5` yields `3 -> 
 Avoid caching nodes in an $$O(N)$$ dictionary or doing two passes! Combine two classic linked list tools:
 
 1. **Dummy head:** Attach `dummy = ListNode(0, head)` so even removing the very first node (`head`) works identically to removing any middle node.
-2. **Fixed-gap two pointers:** Advance `fast` by `k` steps ahead of `slow`. Then move both together until `fast.next is None` (the tail). At that exact moment, `slow` sits right *before* the node to delete, so `slow.next = slow.next.next` snips it cleanly in $$O(1)$$ space.
+2. **Fixed-gap two pointers:** Advance `fast` by `k` steps ahead of `slow`. Then move both together until `fast.next is None` (the tail). At that exact moment, `slow` sits right _before_ the node to delete, so `slow.next = slow.next.next` snips it cleanly in $$O(1)$$ space.
 
 **Dry-run trace:** `dummy(0) -> 3 -> 2 -> 5 -> 1 -> 4`, `k = 3`
 
@@ -1851,7 +1846,7 @@ For example, `")a(b((cd)e(f)g)"` should return `"ab((cd)e(f)g)"` (or an equivale
 
 **Answer**
 
-Which parentheses *must* go? Only the unmatched ones! Scan left to right with a stack storing indices of open `'('`:
+Which parentheses _must_ go? Only the unmatched ones! Scan left to right with a stack storing indices of open `'('`:
 
 * On `'('`: push its index onto `open_stack`.
 * On `')'`: if `open_stack` is non-empty, pop the matching `'('`. Otherwise, this `')'` has no partner—add its index to `drop_indices`.
@@ -1947,7 +1942,7 @@ For example, `a = [1, 3, 5, 6, 7]` and `b = [2, 4, 3, 5, 6]` should return `3` (
 
 **Answer**
 
-Watch the wording carefully: *subarray* means contiguous (unlike *subsequence*). Let $$\text{dp}[i][j]$$ denote the length of the longest common subarray ending right at `a[i - 1]` and `b[j - 1]`. Whenever `a[i - 1] == b[j - 1]`, it extends the match ending at `(i - 1, j - 1)` by `1`; otherwise, the streak resets immediately to `0`.
+Watch the wording carefully: _subarray_ means contiguous (unlike _subsequence_). Let $$\text{dp}[i][j]$$ denote the length of the longest common subarray ending right at `a[i - 1]` and `b[j - 1]`. Whenever `a[i - 1] == b[j - 1]`, it extends the match ending at `(i - 1, j - 1)` by `1`; otherwise, the streak resets immediately to `0`.
 
 Because each row only reads from the previous row, iterating inner index `j` **backward** collapses the 2D table down to a 1D array of size $$\min(|a|, |b|) + 1$$!
 
@@ -2043,7 +2038,7 @@ For example, `")(())("` should return `4` (from `"(())"`).
 
 **Answer**
 
-Push **indices** onto a stack, seeded with a sneaky sentinel `-1` at the bottom! Whenever you pop a matching `'('` at a `')'`, the new top of the stack `stack[-1]` is the index of the *last unmatched boundary* just before the current valid streak—so `i - stack[-1]` instantly gives the valid substring length! If popping empties the stack (meaning `')'` had no partner), push `i` to act as the fresh boundary sentinel.
+Push **indices** onto a stack, seeded with a sneaky sentinel `-1` at the bottom! Whenever you pop a matching `'('` at a `')'`, the new top of the stack `stack[-1]` is the index of the _last unmatched boundary_ just before the current valid streak—so `i - stack[-1]` instantly gives the valid substring length! If popping empties the stack (meaning `')'` had no partner), push `i` to act as the fresh boundary sentinel.
 
 **Dry-run trace:** `s = ")(())("`
 
@@ -2249,7 +2244,7 @@ A town has $$n$$ houses at 2D coordinates $$(x_i, y_i)$$. Find the coordinates $
 
 **Answer**
 
-Here is the classic math trap: if we were minimizing *squared* distances, the answer would simply be the mean/centroid $$(\bar{x}, \bar{y})$$. Because we are minimizing **unsquared Euclidean distances**:
+Here is the classic math trap: if we were minimizing _squared_ distances, the answer would simply be the mean/centroid $$(\bar{x}, \bar{y})$$. Because we are minimizing **unsquared Euclidean distances**:
 
 $$L(x, y) = \sum_{i=1}^{n} \sqrt{(x - x_i)^2 + (y - y_i)^2}$$
 
@@ -2263,7 +2258,7 @@ converges smoothly without learning-rate tuning headaches!
 
 1. Centroid starts at `(2.75, 2.75)` (total distance `19.29`).
 2. Closer houses (`1 / d_i` is larger!) pull the station strongly toward the cluster near the origin rather than letting the lone outlier at `(10, 10)` drag it away like the centroid did.
-3. After ~15 Weiszfeld updates, the point converges near `(0.488, 0.488)` with total distance `15.44`—beating the centroid by almost `4` units!
+3. After \~15 Weiszfeld updates, the point converges near `(0.488, 0.488)` with total distance `15.44`—beating the centroid by almost `4` units!
 
 ```python
 import math

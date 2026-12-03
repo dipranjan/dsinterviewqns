@@ -1,6 +1,6 @@
 # Excel Basics
 
-<figure><img src="../.gitbook/assets/image1 (5).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image1 (4).png" alt=""><figcaption></figcaption></figure>
 
 ***
 
@@ -10,11 +10,9 @@
 
 <summary>Find Revenue</summary>
 
-From the source below can you find the Revenue the specified account?&#x20;
+From the source below can you find the Revenue the specified account?
 
 <img src="../.gitbook/assets/image2 (6).png" alt="" data-size="original">
-
-
 
 **Answer**
 
@@ -32,7 +30,7 @@ This can be solved with a simple VLOOKUP
 
 From the source below can you find the Customer Number corresponding to the Account Name?
 
-&#x20;![](<../.gitbook/assets/image3 (1).png>)
+![](<../.gitbook/assets/image3 (1).png>)
 
 **Answer**
 

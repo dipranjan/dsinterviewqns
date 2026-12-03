@@ -6,7 +6,7 @@ The cost function, $$MSE = J(w,b) = 1/N \sum_{i=1}^{n}(y_i-(wx_i+b))^2$$
 
 The derivatives for Gradient Descent:
 
-&#x20;$$df/dw = 1/N \sum_{i=1}^{n}-2x_i(y_i-(wx_i+b))$$
+$$df/dw = 1/N \sum_{i=1}^{n}-2x_i(y_i-(wx_i+b))$$
 
 $$df/db = 1/N \sum_{i=1}^{n}-2(y_i-(wx_i+b))$$
 
@@ -88,4 +88,4 @@ if __name__ == "__main__":
     plt.show()
 ```
 
-<figure><img src="../../.gitbook/assets/image (39).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/image (37).png" alt=""><figcaption></figcaption></figure>

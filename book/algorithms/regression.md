@@ -12,27 +12,18 @@ The idea is to find the line or plane which best fits the data. Collectively, $$
 
 1. **Loss Function:** The loss function in linear regression quantifies how well the model's predictions match the actual target values. In linear regression, the most common loss function is the Mean Squared Error (MSE). The MSE calculates the average squared difference between the predicted values and the actual target values for all data points.
 2. **Optimization Criterion:** The optimization criterion is the goal of finding the best-fitting line (or hyperplane in higher dimensions) that minimizes the chosen loss function. In the case of linear regression, the goal is to find the coefficients (slope and intercept) of the linear equation that minimize the MSE. This involves adjusting the coefficients to minimize the overall squared difference between the predicted and actual values.
-3. **Optimization Routine:** To find the optimal coefficients that minimize the MSE, an optimization routine is used. Gradient Descent is a widely used optimization algorithm for linear regression.&#x20;
+3. **Optimization Routine:** To find the optimal coefficients that minimize the MSE, an optimization routine is used. Gradient Descent is a widely used optimization algorithm for linear regression.
 
 ### Metrics
 
 Now once you have the model fit, next come the metrics to measure how good the fit is. Every linear regression evaluation boils down to decomposing how much variation in $$Y$$ your line actually captures versus how much is left behind as residuals:
 
-* **Total Sum of Squares ($$TSS$$):** Total variation of the target around its sample mean $$\bar{y}$$, i.e. the error of a baseline "predict the average for everyone" model:
-  $$TSS = \sum_{i=1}^{n} (y_i - \bar{y})^2$$
-* **Explained Sum of Squares ($$ESS$$):** Variation captured by the regression line relative to the mean:
-  $$ESS = \sum_{i=1}^{n} (\hat{y}_i - \bar{y})^2$$
-* **Residual Sum of Squares ($$RSS$$):** Unexplained variation left over in the prediction errors (residuals):
-  $$RSS = \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
-* **The Variance Decomposition Identity:** For OLS regression with an intercept, total variation splits cleanly into explained plus unexplained pieces:
-  $$TSS = ESS + RSS$$
-* **Coefficient of Determination ($$R^2$$):** Fraction of total target variance explained by the model ($$0 \le R^2 \le 1$$ on training data with an intercept):
-  $$R^2 = \frac{ESS}{TSS} = 1 - \frac{RSS}{TSS}$$
-  *Watch out!* Adding *any* extra feature—even pure random noise—never increases training $$RSS$$, so $$R^2$$ monotonically creeps upward. That is why interviewers love **Adjusted $$R^2$$**, which penalizes extra predictors $$p$$:
-  $$R^2_{\text{adj}} = 1 - \frac{(1 - R^2)(n - 1)}{n - p - 1}$$
-* **Residual Standard Error ($$RSE$$):** Estimates the standard deviation of the irreducible noise $$\epsilon$$ in the original units of $$Y$$:
-  $$RSE = \sqrt{\frac{RSS}{n - p - 1}}$$
-  (for simple linear regression with $$p = 1$$ feature, degrees of freedom $$= n - 2$$).
+* **Total Sum of Squares (**$$TSS$$**):** Total variation of the target around its sample mean $$\bar{y}$$, i.e. the error of a baseline "predict the average for everyone" model: $$TSS = \sum_{i=1}^{n} (y_i - \bar{y})^2$$
+* **Explained Sum of Squares (**$$ESS$$**):** Variation captured by the regression line relative to the mean: $$ESS = \sum_{i=1}^{n} (\hat{y}_i - \bar{y})^2$$
+* **Residual Sum of Squares (**$$RSS$$**):** Unexplained variation left over in the prediction errors (residuals): $$RSS = \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+* **The Variance Decomposition Identity:** For OLS regression with an intercept, total variation splits cleanly into explained plus unexplained pieces: $$TSS = ESS + RSS$$
+* **Coefficient of Determination (**$$R^2$$**):** Fraction of total target variance explained by the model ($$0 \le R^2 \le 1$$ on training data with an intercept): $$R^2 = \frac{ESS}{TSS} = 1 - \frac{RSS}{TSS}$$ _Watch out!_ Adding _any_ extra feature—even pure random noise—never increases training $$RSS$$, so $$R^2$$ monotonically creeps upward. That is why interviewers love **Adjusted** $$R^2$$, which penalizes extra predictors $$p$$: $$R^2_{\text{adj}} = 1 - \frac{(1 - R^2)(n - 1)}{n - p - 1}$$
+* **Residual Standard Error (**$$RSE$$**):** Estimates the standard deviation of the irreducible noise $$\epsilon$$ in the original units of $$Y$$: $$RSE = \sqrt{\frac{RSS}{n - p - 1}}$$ (for simple linear regression with $$p = 1$$ feature, degrees of freedom $$= n - 2$$).
 
 ### Feature selection
 
@@ -77,7 +68,7 @@ One very important point to remember is that Generalized Linear Regression is ca
 
 OLS is a stats model, which will help us in identifying the more significant features that can has an influence on the output. OLS model in python is executed as: lm = smf.ols(formula = 'Sales \~ am+constant', data = data).fit() lm.conf\_int() lm.summary() And we get the output as below
 
-<figure><img src="../.gitbook/assets/image (29).png" alt=""><figcaption><p>The higher the t-value for the feature, the more significant the feature is to the output variable. And also, the p-value plays a rule in rejecting the Null hypothesis(Null hypothesis stating the features has zero significance on the target variable.). If the p-value is less than 0.05(95% confidence interval) for a feature, then we can consider the feature to be significant.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (27).png" alt=""><figcaption><p>The higher the t-value for the feature, the more significant the feature is to the output variable. And also, the p-value plays a rule in rejecting the Null hypothesis(Null hypothesis stating the features has zero significance on the target variable.). If the p-value is less than 0.05(95% confidence interval) for a feature, then we can consider the feature to be significant.</p></figcaption></figure>
 
 ### Diagnostics: Heteroscedasticity & Q-Q Plots
 
@@ -86,11 +77,11 @@ Before trusting any p-value or prediction interval from OLS, inspect your residu
 1. **Heteroscedasticity (Non-Constant Error Variance):**
    * OLS assumes every observation's noise has the same variance $$\text{Var}(\epsilon_i \mid X) = \sigma^2$$. When variance grows or shrinks across predictions (say, luxury mansions vary wildly in price compared to studio apartments), you have **heteroscedasticity**.
    * **How to spot it:** Plot **Residuals vs. Fitted Values** (look for a megaphone/fan/cone shape widening to the right) or a **Scale-Location plot** ($$\sqrt{|\text{standardized residual}|}$$ vs. fitted values—anything other than a roughly flat band signals trouble). Formal tests include **Breusch-Pagan** and **White's test**.
-   * **Why it matters & fixes:** OLS coefficients $$\hat{\beta}$$ remain unbiased, *but* standard errors, $$t$$-stats, and confidence intervals become unreliable! Fix it by transforming $$Y$$ (e.g., $$\log(Y)$$ or $$\sqrt{Y}$$), using **Weighted Least Squares (WLS)**, or computing **Huber-White heteroscedasticity-consistent (HC) robust standard errors**.
+   * **Why it matters & fixes:** OLS coefficients $$\hat{\beta}$$ remain unbiased, _but_ standard errors, $$t$$-stats, and confidence intervals become unreliable! Fix it by transforming $$Y$$ (e.g., $$\log(Y)$$ or $$\sqrt{Y}$$), using **Weighted Least Squares (WLS)**, or computing **Huber-White heteroscedasticity-consistent (HC) robust standard errors**.
 2. **Normality & Q-Q Plots:**
    * Finite-sample $$t$$-tests, $$F$$-tests, and prediction intervals assume residuals follow a Normal distribution.
    * **How to read a Q-Q (Quantile-Quantile) Plot:** It plots your standardized residual quantiles (y-axis) against theoretical standard Normal quantiles (x-axis):
-     * **Points hug the $$45^\circ$$ straight line:** Residuals look wonderfully Normal!
+     * **Points hug the** $$45^\circ$$ **straight line:** Residuals look wonderfully Normal!
      * **S-shape bending above at the right and below at the left:** **Heavy tails** (more extreme outliers than a Normal curve expects).
      * **Inverted S-shape:** **Light tails** (fewer extremes than Normal).
      * **U-shape (both ends curve upward) / Inverted U-shape (both ends curve downward):** **Right skew** / **Left skew**—often cured by applying a $$\log$$ or Box-Cox transform to $$Y$$.
@@ -99,7 +90,7 @@ Before trusting any p-value or prediction interval from OLS, inspect your residu
 
 Correlation is cheeky—it loves tricking linear models into telling tall tales when a hidden third factor pulls the strings behind the scenes.
 
-* A **confounding variable** $$Z$$ influences *both* a predictor $$X$$ and the target $$Y$$, creating a spurious link between $$X$$ and $$Y$$. Classic example: summer ice-cream sales strongly correlate with sunburns—not because waffle cones weaken your epidermis, but because **ambient temperature** drives both ice-cream cravings and beach time!
+* A **confounding variable** $$Z$$ influences _both_ a predictor $$X$$ and the target $$Y$$, creating a spurious link between $$X$$ and $$Y$$. Classic example: summer ice-cream sales strongly correlate with sunburns—not because waffle cones weaken your epidermis, but because **ambient temperature** drives both ice-cream cravings and beach time!
 * **Omitted Variable Bias (OVB):** If you leave a true confounder $$Z$$ out of your regression when $$Z$$ affects $$Y$$ and correlates with $$X$$, OLS silently dumps $$Z$$'s effect onto $$\hat{\beta}_X$$. That makes $$\hat{\beta}_X$$ both **biased and inconsistent** (even infinite rows won't rescue it!).
 * **How to handle confounders:** Include measured confounders as control variables in the model, use **stratification** (comparing $$X \to Y$$ within subgroups where $$Z$$ is roughly constant), match comparable subjects (propensity score matching), or run a **randomized controlled experiment** so treatment $$X$$ is independent of $$Z$$.
 
@@ -109,15 +100,14 @@ Standard OLS works great when $$Y \in (-\infty, \infty)$$ has symmetric Normal e
 
 1. **Random Component:** The probability distribution assumed for the target $$Y \mid X$$ (e.g., Normal, Bernoulli, Poisson, Gamma).
 2. **Systematic Component:** The good old linear predictor $$\eta = X\beta = \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p$$.
-3. **Link Function $$g(\cdot)$$:** A smooth, invertible function mapping the conditional mean $$\mu = \mathbb{E}[Y \mid X]$$ to the unrestricted linear predictor:
-   $$g(\mu) = X\beta \quad \Longleftrightarrow \quad \mu = g^{-1}(X\beta)$$
+3. **Link Function** $$g(\cdot)$$**:** A smooth, invertible function mapping the conditional mean $$\mu = \mathbb{E}[Y \mid X]$$ to the unrestricted linear predictor: $$g(\mu) = X\beta \quad \Longleftrightarrow \quad \mu = g^{-1}(X\beta)$$
 
-| GLM Variant | Target Type | Distribution | Canonical Link $$g(\mu)$$ | Mean Function $$\mu = g^{-1}(\eta)$$ |
-| :--- | :--- | :--- | :--- | :--- |
-| **Linear Regression (OLS)** | Continuous $$(-\infty, \infty)$$ | Gaussian | Identity: $$\mu$$ | $$\eta$$ |
-| **Logistic Regression** | Binary $$\{0, 1\}$$ | Bernoulli | Logit: $$\ln\!\left(\frac{\mu}{1-\mu}\right)$$ | $$\frac{1}{1 + e^{-\eta}}$$ (Sigmoid) |
-| **Poisson Regression** | Counts $$\{0, 1, 2, \dots\}$$ | Poisson | Log: $$\ln(\mu)$$ | $$e^{\eta}$$ |
-| **Gamma Regression** | Positive skewed $$(0, \infty)$$ | Gamma | Inverse / Log | $$1/\eta$$ or $$e^{\eta}$$ |
+| GLM Variant                 | Target Type                      | Distribution | Canonical Link $$g(\mu)$$                      | Mean Function $$\mu = g^{-1}(\eta)$$  |
+| --------------------------- | -------------------------------- | ------------ | ---------------------------------------------- | ------------------------------------- |
+| **Linear Regression (OLS)** | Continuous $$(-\infty, \infty)$$ | Gaussian     | Identity: $$\mu$$                              | $$\eta$$                              |
+| **Logistic Regression**     | Binary $$\{0, 1\}$$              | Bernoulli    | Logit: $$\ln\!\left(\frac{\mu}{1-\mu}\right)$$ | $$\frac{1}{1 + e^{-\eta}}$$ (Sigmoid) |
+| **Poisson Regression**      | Counts $$\{0, 1, 2, \dots\}$$    | Poisson      | Log: $$\ln(\mu)$$                              | $$e^{\eta}$$                          |
+| **Gamma Regression**        | Positive skewed $$(0, \infty)$$  | Gamma        | Inverse / Log                                  | $$1/\eta$$ or $$e^{\eta}$$            |
 
 ## SVR (Support Vector Regression)
 
@@ -125,7 +115,7 @@ In simple linear regression, try to minimize the error rate. But in SVR, we try 
 
 Our best fit line is the one where the hyperplane has the maximum number of points. We are trying to do here is trying to decide a decision boundary at ‘e’ distance from the original hyperplane such that data points closest to the hyperplane or the support vectors are within that boundary line.
 
-<figure><img src="../.gitbook/assets/image (30).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (28).png" alt=""><figcaption></figcaption></figure>
 
 ## Non-Linear Regression
 
@@ -221,7 +211,7 @@ The first point becomes clearly important in this case as we would need booking 
 
 Say we are running a probabilistic linear regression which does a good job modeling the underlying relationship between some $$y$$ and $$x$$. Now assume all inputs have some noise $$\epsilon$$ added, which is independent of the training data.
 
-What is the new objective function? How do you compute it?&#x20;
+What is the new objective function? How do you compute it?
 
 **Answer** ([Source)](https://www.nicksingh.com/posts/30-machine-learning-interview-questions-ml-interview-study-guide)
 
@@ -392,7 +382,7 @@ Suppose you fit a multiple linear regression and suspect that several predictors
 
 **Effects on Regression Results**
 
-* **Unbiasedness & Predictions Largely Intact:** Assuming the predictors are not *perfectly* collinear (so $$X^T X$$ remains invertible), OLS estimates $$\hat{\beta}$$ are still unbiased, and overall model fit ($$R^2$$) and predictions $$\hat{y}$$ on data with the same correlation structure remain largely unaffected. (If predictors are *perfectly* collinear, $$X^T X$$ is singular and no unique OLS solution exists.)
+* **Unbiasedness & Predictions Largely Intact:** Assuming the predictors are not _perfectly_ collinear (so $$X^T X$$ remains invertible), OLS estimates $$\hat{\beta}$$ are still unbiased, and overall model fit ($$R^2$$) and predictions $$\hat{y}$$ on data with the same correlation structure remain largely unaffected. (If predictors are _perfectly_ collinear, $$X^T X$$ is singular and no unique OLS solution exists.)
 * **Inflated Coefficient Variance:** Because $$(X^T X)^{-1}$$ becomes ill-conditioned, the standard errors of the correlated coefficients grow by a factor of $$\sqrt{\text{VIF}_j}$$.
 * **Unstable Estimates & Sign Flips:** Small changes in the training sample or adding/removing a feature can cause correlated coefficients to swing wildly or even flip signs, hurting interpretability.
 * **Misleading Hypothesis Tests:** Inflated standard errors shrink $$t$$-statistics and raise $$p$$-values. Truly important predictors may look statistically insignificant individually, even when the overall $$F$$-test shows the model is highly significant.
@@ -407,7 +397,7 @@ Suppose you fit a multiple linear regression and suspect that several predictors
 1. **Remove Redundant Predictors:** Drop one or more highly correlated features guided by domain knowledge, VIF, or stepwise/subset selection.
 2. **Combine Features:** Merge correlated variables into a single meaningful composite (e.g., averaging standardized scores or forming a ratio/difference).
 3. **Dimensionality Reduction:** Transform predictors into orthogonal components using **Principal Component Analysis (PCA)** or **Partial Least Squares (PLS)** before fitting the regression (trading off raw feature interpretability).
-4. **Regularization:** Use **Ridge Regression ($$L_2$$)**, which adds $$\lambda I$$ to $$X^T X$$ so $$(X^T X + \lambda I)^{-1}$$ is well-conditioned and shrinks correlated coefficients together smoothly, or **Elastic Net ($$L_1 + L_2$$)** to combine variance reduction with feature selection.
+4. **Regularization:** Use **Ridge Regression (**$$L_2$$**)**, which adds $$\lambda I$$ to $$X^T X$$ so $$(X^T X + \lambda I)^{-1}$$ is well-conditioned and shrinks correlated coefficients together smoothly, or **Elastic Net (**$$L_1 + L_2$$**)** to combine variance reduction with feature selection.
 
 </details>
 
@@ -451,12 +441,12 @@ Before reaching for a hammer, **investigate first!** Are the outliers measuremen
 1. **Choose Outlier-Resistant Loss Functions:**
    * Swap squared error (MSE) for **MAE (L1)** or **Huber Loss** (which behaves like MSE for small residuals and linear MAE beyond a threshold $$\delta$$), preventing single extreme residuals from dominating gradients.
 2. **Pick Naturally Robust Model Families:**
-   * **Tree-based models** (Random Forests, Gradient Boosted Trees) split on feature rank order/thresholds rather than raw Euclidean distances or dot products, making them largely insensitive to extreme feature outliers (though boosted trees can still chase extreme *target* residuals unless using Huber/L1 loss!).
+   * **Tree-based models** (Random Forests, Gradient Boosted Trees) split on feature rank order/thresholds rather than raw Euclidean distances or dot products, making them largely insensitive to extreme feature outliers (though boosted trees can still chase extreme _target_ residuals unless using Huber/L1 loss!).
    * Consider **Quantile Regression** or **RANSAC** / **Theil-Sen** estimators for linear trends.
 3. **Transform Features or Targets:**
    * Apply monotonic variance-stabilizing transforms like $$\log(1 + x)$$, square root, or **Box-Cox / Yeo-Johnson** to tame heavy right-skewed variables (income, revenue, dwell time).
 4. **Winsorize (Clip) Extreme Values:**
-   * Cap extreme values at chosen quantiles—for instance, 90% winsorization clips everything below the 5th percentile and above the 95th percentile to those boundary values (compute thresholds strictly on the *training* split!).
+   * Cap extreme values at chosen quantiles—for instance, 90% winsorization clips everything below the 5th percentile and above the 95th percentile to those boundary values (compute thresholds strictly on the _training_ split!).
 5. **Regularize Parameters:**
    * Add **L1 / L2 regularization** so weights don't swing wildly chasing a handful of high-leverage points.
 6. **Inspect & Selectively Remove True Errors (Last Resort):**
@@ -472,7 +462,7 @@ Suppose you fit an Ordinary Least Squares (OLS) linear regression on a dataset $
 
 **Answer**
 
-**1. What Happens to $$\hat{\beta}$$? Absolutely Nothing!**
+**1. What Happens to** $$\hat{\beta}$$**? Absolutely Nothing!**
 
 Let the original design matrix be $$X \in \mathbb{R}^{n \times p}$$ and target vector be $$y \in \mathbb{R}^n$$. Recall the closed-form OLS estimator:
 
@@ -494,12 +484,12 @@ $$\hat{\beta}_{\text{dup}} = (\tilde{X}^T \tilde{X})^{-1} \tilde{X}^T \tilde{y} 
 
 The factor of $$2$$ cancels cleanly! Intuitively, minimizing $$\sum_{i=1}^{n} 2(y_i - x_i^T \beta)^2$$ has the exact same minimizer as minimizing $$\sum_{i=1}^{n} (y_i - x_i^T \beta)^2$$.
 
-**2. Bonus Follow-Up Interviewers Love: What *Does* Change?**
+**2. Bonus Follow-Up Interviewers Love: What&#x20;**_**Does**_**&#x20;Change?**
 
 Even though $$\hat{\beta}$$ (and $$R^2$$) stays identical, your **statistical inference gets fooled**:
 
 * **Standard errors shrink artificially:** OLS assumes all $$2n$$ rows are independent. Since $$(\tilde{X}^T \tilde{X})^{-1} = \frac{1}{2}(X^T X)^{-1}$$ while $$\hat{\sigma}^2 = \frac{2 \cdot RSS}{2n - p} \approx \frac{RSS}{n - p}$$, the estimated coefficient standard errors shrink by roughly $$\frac{1}{\sqrt{2}}$$!
-* **$$t$$-statistics inflate and $$p$$-values drop:** Features start looking statistically significant just because you copy-pasted the spreadsheet! (And if you had regularized with a fixed penalty $$\lambda \|\beta\|_2^2$$ *without* dividing the loss by $$n$$, duplicating rows doubles the data-fit term relative to $$\lambda$$, effectively halving regularization strength!)
+* $$t$$**-statistics inflate and** $$p$$**-values drop:** Features start looking statistically significant just because you copy-pasted the spreadsheet! (And if you had regularized with a fixed penalty $$\lambda \|\beta\|_2^2$$ _without_ dividing the loss by $$n$$, duplicating rows doubles the data-fit term relative to $$\lambda$$, effectively halving regularization strength!)
 
 </details>
 
@@ -525,7 +515,7 @@ Plug $$Y = X\beta + \varepsilon$$ into $$\hat{\beta}$$:
 
 $$\hat{\beta} = (X^T X)^{-1} X^T (X\beta + \varepsilon) = (X^T X)^{-1}(X^T X)\beta + (X^T X)^{-1} X^T \varepsilon = \beta + (X^T X)^{-1} X^T \varepsilon$$
 
-Notice how clean that is: the true parameter $$\beta$$ is a fixed constant, so **all randomness in $$\hat{\beta}$$ comes purely from $$A\varepsilon$$**, where $$A = (X^T X)^{-1} X^T$$! (Bonus: since $$\mathbb{E}[\varepsilon \mid X] = 0$$, this also immediately proves $$\mathbb{E}[\hat{\beta} \mid X] = \beta$$—OLS is unbiased!)
+Notice how clean that is: the true parameter $$\beta$$ is a fixed constant, so **all randomness in** $$\hat{\beta}$$ **comes purely from** $$A\varepsilon$$, where $$A = (X^T X)^{-1} X^T$$! (Bonus: since $$\mathbb{E}[\varepsilon \mid X] = 0$$, this also immediately proves $$\mathbb{E}[\hat{\beta} \mid X] = \beta$$—OLS is unbiased!)
 
 **Step 3: Apply the Matrix Covariance Rule**
 
@@ -533,13 +523,14 @@ For any deterministic matrix $$A$$ (conditioning on $$X$$) and random vector $$\
 
 $$\operatorname{Var}(\hat{\beta} \mid X) = \operatorname{Var}\big((X^T X)^{-1} X^T \varepsilon \mid X\big) = \big((X^T X)^{-1} X^T\big) \,\operatorname{Var}(\varepsilon \mid X)\, \big((X^T X)^{-1} X^T\big)^T$$
 
-**Step 4: Simplify Using $$\operatorname{Var}(\varepsilon \mid X) = \sigma^2 I$$**
+**Step 4: Simplify Using** $$\operatorname{Var}(\varepsilon \mid X) = \sigma^2 I$$
 
 Since $$(X^T X)^{-1}$$ is symmetric (so $$\big((X^T X)^{-1}\big)^T = (X^T X)^{-1}$$) and $$(AB)^T = B^T A^T$$:
 
 $$\operatorname{Var}(\hat{\beta} \mid X) = (X^T X)^{-1} X^T (\sigma^2 I) X (X^T X)^{-1} = \sigma^2 (X^T X)^{-1} (X^T X) (X^T X)^{-1} = \sigma^2 (X^T X)^{-1}$$
 
 **Why this formula matters in real interviews:**
+
 * **Multicollinearity alert:** When predictors are strongly correlated, $$X^T X$$ is nearly singular, so $$(X^T X)^{-1}$$ blows up—directly inflating the diagonal variances (your coefficient estimates wobble wildly!).
 * **Sample size intuition:** Doubling sample size roughly doubles $$X^T X$$, shrinking coefficient variance by half and standard errors by $$\frac{1}{\sqrt{2}}$$.
 

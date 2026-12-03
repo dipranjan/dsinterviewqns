@@ -14,14 +14,14 @@ Sometimes in order to ease things out you need to create a temporary version of 
 
 While it is very important to know what a `VIEW` is, however in most cases the ask will be to solve some question which for which you need to create a temporary dataset and run queries on that. You can use Common Table Expression or CTE for that. It uses the `WITH` keyword.
 
-### **CTE**&#x20;
+### **CTE**
 
 CTE can be of 2 types:
 
 * A **recursive CTE** is one that references itself within that CTE. The recursive CTE is useful when working with hierarchical data because the CTE continues to execute until the query returns the entire hierarchy
 * A **non-recursive CTE** is one that does not reference itself within the CTE. Nonrecursive CTEs tend to be simpler than recursive CTEs
 
-<figure><img src="../.gitbook/assets/image4 (6).png" alt=""><figcaption><p>The above image shows a case where we need to use CTE to answer a question</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image4 (5).png" alt=""><figcaption><p>The above image shows a case where we need to use CTE to answer a question</p></figcaption></figure>
 
 ### Table Variable
 

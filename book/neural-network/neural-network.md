@@ -17,7 +17,7 @@ Like a perceptron, the input is the weighted sum of inputs. The output is the ac
 
 Some of the common activation functions are as follows:
 
-<figure><img src="../.gitbook/assets/image1 (6).png" alt=""><figcaption><p><a href="https://www.v7labs.com/blog/neural-networks-activation-functions">Source</a></p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image1 (5).png" alt=""><figcaption><p><a href="https://www.v7labs.com/blog/neural-networks-activation-functions">Source</a></p></figcaption></figure>
 
 **An artificial neural network is a network of such neurons.** Neurons in a neural network are arranged in layers. The _first_ and the _last_ layer are called the _input_ and _output_ layers. Input layers have as many neurons as the number of attributes in the data set and the output layer has as many neurons as the number of classes of the target variable (for a classification problem). For a regression problem, the number of neurons in the output layer would be 1 (a numeric variable). There are six main things that need to be specified for specifying a neural network completely:
 
@@ -77,7 +77,7 @@ In most libraries such as TensorFlow, the SGD training procedure is as follows:
 * The average gradient of each batch is then used to make a weight update
 * The training is complete at the end of all the epochs
 
-Apart from being computationally faster, the SGD training process has another big advantage - it actually helps you reach the global minima (instead of being stuck at a local minima). Also, to avoid the problem of getting stuck at a local optimum, you need to strike a balance between exploration and exploitation. Exploration means that you try to minimize the loss function with different starting points of $$W$$ and $$b$$, i.e., you initialize $$W$$ and $$b$$ with different values. On the other hand, exploitation means that you try to reach the global minima starting from a particular  $$W$$ and $$b$$ and do not explore the terrain at all. That might lead you to the lowest point locally, but not the necessarily the global minimum.
+Apart from being computationally faster, the SGD training process has another big advantage - it actually helps you reach the global minima (instead of being stuck at a local minima). Also, to avoid the problem of getting stuck at a local optimum, you need to strike a balance between exploration and exploitation. Exploration means that you try to minimize the loss function with different starting points of $$W$$ and $$b$$, i.e., you initialize $$W$$ and $$b$$ with different values. On the other hand, exploitation means that you try to reach the global minima starting from a particular $$W$$ and $$b$$ and do not explore the terrain at all. That might lead you to the lowest point locally, but not the necessarily the global minimum.
 
 ## Modifications in Neural Networks
 
@@ -151,7 +151,7 @@ What is a perceptron?
 
 A **Perceptron** is shown in the figure below:
 
-<img src="../.gitbook/assets/image (4).png" alt="" data-size="original">
+<img src="../.gitbook/assets/image (3).png" alt="" data-size="original">
 
 </details>
 
