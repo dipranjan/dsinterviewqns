@@ -33,6 +33,8 @@
 * [Classification](algorithms/classification.md)
 * [⚠️ Clustering](algorithms/clustering.md)
 * [Tree based approaches](algorithms/tree-based-approaches.md)
+* [Dimensionality Reduction & PCA](algorithms/dimensionality-reduction.md)
+* [Recommender Systems](algorithms/recommender-systems.md)
 * [Time Series Analysis](algorithms/time-series-analysis.md)
 * [Anomaly Detection](algorithms/anomaly-detection.md)
 * [Big O](algorithms/big-o.md)
@@ -59,6 +61,7 @@
 
 * [Theoretical](python/theoretical.md)
 * [Basics](python/basics.md)
+* [Data Structures & Algorithms](python/data-structures-and-algorithms.md)
 * [Data Manipulation](python/data-manipulation.md)
 * [Statistics](python/statistics.md)
 * [NLP](python/nlp.md)
@@ -83,6 +86,7 @@
 * [Functions & Stored Proc](sql/functions.md)
 * [Index](sql/index.md)
 * [Performance Tuning](sql/performance-tuning.md)
+* [Database & Distributed Design](sql/database-design.md)
 * [Problems](sql/problems.md)
 
 ## ⚠️ EXCEL
@@ -100,6 +104,7 @@
 ## ANALYTICAL THINKING
 
 * [Business Scenarios](analytical-thinking/business-scenarios.md)
+* [Case Studies](analytical-thinking/case-studies.md)
 * [⚠️ Industry Application](analytical-thinking/industry-application.md)
 * [Behavioral/Management](analytical-thinking/behavioral-management.md)
 

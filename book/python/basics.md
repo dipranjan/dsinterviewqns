@@ -1208,3 +1208,1101 @@ print(count_consecutive_sums(15))  # 4 -> [15], [7, 8], [4, 5, 6], [1, 2, 3, 4, 
 * **Space Complexity:** $$O(1)$$.
 
 </details>
+
+<details>
+
+<summary>[AMAZON] Array Intersection</summary>
+
+Given two integer lists `a` and `b`, return a list containing the unique values that appear in both arrays.
+
+For example, if `a = [1, 2, 3, 4, 5]` and `b = [0, 1, 3, 7]`, return `[1, 3]` (in any order).
+
+**Answer**
+
+The brute-force nested loop checks every pair for $$O(NM)$$ misery. Python sets turn membership checks into $$O(1)$$ hash lookups—like checking a VIP guest list instead of asking everyone in the room for their ID one by one. Converting both lists to sets and scanning the *smaller* set against the larger one keeps work minimal.
+
+**Dry-run trace:** `a = [1, 2, 3, 4, 5]`, `b = [0, 1, 3, 7]`
+
+1. `set_a = {1, 2, 3, 4, 5}` (size 5), `set_b = {0, 1, 3, 7}` (size 4).
+2. Swap references so `set_a` is the smaller set `{0, 1, 3, 7}`.
+3. Check each item of `{0, 1, 3, 7}` against `{1, 2, 3, 4, 5}`: `0` (no), `1` (yes), `3` (yes), `7` (no).
+4. Result: `[1, 3]`.
+
+```python
+def array_intersection(a: list[int], b: list[int]) -> list[int]:
+    """Return unique elements present in both lists."""
+    set_a, set_b = set(a), set(b)
+    if len(set_a) > len(set_b):
+        set_a, set_b = set_b, set_a
+    return [x for x in set_a if x in set_b]
+
+
+assert set(array_intersection([1, 2, 3, 4, 5], [0, 1, 3, 7])) == {1, 3}
+```
+
+* **Time Complexity:** $$O(N + M)$$, where $$N = |a|$$ and $$M = |b|$$, to build the sets and probe the smaller one.
+* **Space Complexity:** $$O(N + M)$$ to store the deduplicated sets.
+
+</details>
+
+<details>
+
+<summary>[D.E. SHAW] Maximum Product of Three Numbers</summary>
+
+Given an integer array containing at least three elements, find the largest product achievable by multiplying any three numbers from the array.
+
+For example:
+
+* Input: `[1, 3, 4, 5]` -> Output: `60`
+* Input: `[-2, -4, 5, 3]` -> Output: `40`
+
+**Answer**
+
+If every number were positive, you could grab the three largest numbers and call it a day. Negative numbers are the classic plot twist here: two huge negative numbers multiplied together flip positive (`(-2) * (-4) * 5 = 40`), beating `5 * 3 * (-2)`. So the winner is always the maximum of two candidates:
+
+$$\max(\text{max}_1 \cdot \text{max}_2 \cdot \text{max}_3,\; \text{min}_1 \cdot \text{min}_2 \cdot \text{max}_1)$$
+
+Using `heapq.nlargest(3, ...)` and `heapq.nsmallest(2, ...)` grabs those five boundary numbers in a single linear pass without paying $$O(N \log N)$$ to sort the entire array.
+
+**Dry-run trace:** `nums = [-2, -4, 5, 3]`
+
+1. `top3 = [5, 3, -2]` (product $$5 \times 3 \times (-2) = -30$$).
+2. `bot2 = [-4, -2]`.
+3. Two-negatives-plus-max candidate: $$(-4) \times (-2) \times 5 = 40$$.
+4. `max(-30, 40) = 40`.
+
+```python
+import heapq
+
+
+def max_product_of_three(nums: list[int]) -> int:
+    """Return the largest product of any three numbers in nums."""
+    if len(nums) < 3:
+        raise ValueError("Need at least 3 numbers.")
+    top3 = heapq.nlargest(3, nums)
+    bot2 = heapq.nsmallest(2, nums)
+    return max(top3[0] * top3[1] * top3[2], bot2[0] * bot2[1] * top3[0])
+
+
+assert max_product_of_three([1, 3, 4, 5]) == 60
+assert max_product_of_three([-2, -4, 5, 3]) == 40
+```
+
+* **Time Complexity:** $$O(N)$$, since finding a fixed top-3 and bottom-2 takes linear time.
+* **Space Complexity:** $$O(1)$$ auxiliary memory.
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] K Closest Points to the Origin</summary>
+
+Given a list of 2D coordinates `points` and an integer `k`, return the `k` points closest to the origin $$(0, 0)$$ by Euclidean distance.
+
+For example, given `points = [[2, -1], [3, 2], [4, 1], [-1, -1], [-2, 2]]` and `k = 3`, the 3 closest points are `[[-1, -1], [2, -1], [-2, 2]]`.
+
+**Answer**
+
+Two neat tricks make this fast and clean:
+
+1. **Skip the square root:** Since $$d = \sqrt{x^2 + y^2}$$ is strictly increasing for non-negative values, comparing squared distances $$x^2 + y^2$$ gives the exact same ranking without floating-point rounding.
+2. **Use a size-`k` max-heap:** Instead of sorting all $$N$$ points in $$O(N \log N)$$ time, keep a bounded heap of the `k` closest points seen so far (negating `dist_sq` because Python's `heapq` is a min-heap). Whenever a closer point arrives, kick out the farthest point sitting at the root.
+
+**Dry-run trace:** `points = [[2, -1], [3, 2], [4, 1], [-1, -1], [-2, 2]]`, `k = 3`
+
+1. Push `[2, -1]` ($$d^2=5$$), `[3, 2]` ($$d^2=13$$), `[4, 1]` ($$d^2=17$$). Heap root holds `4, 1` with $$d^2=17$$.
+2. See `[-1, -1]` ($$d^2=2 < 17$$): replace `[4, 1]`. New root is `[3, 2]` ($$d^2=13$$).
+3. See `[-2, 2]` ($$d^2=8 < 13$$): replace `[3, 2]`. Final heap holds `[-1, -1]` (2), `[2, -1]` (5), `[-2, 2]` (8).
+
+```python
+import heapq
+
+
+def k_closest_points(points: list[list[int]], k: int) -> list[list[int]]:
+    """Return the k points closest to (0, 0) using a bounded max-heap."""
+    if k <= 0:
+        return []
+    max_heap: list[tuple[int, list[int]]] = []
+    for x, y in points:
+        dist_sq = x * x + y * y
+        if len(max_heap) < k:
+            heapq.heappush(max_heap, (-dist_sq, [x, y]))
+        elif dist_sq < -max_heap[0][0]:
+            heapq.heapreplace(max_heap, (-dist_sq, [x, y]))
+    return [pt for _, pt in sorted(max_heap, key=lambda item: -item[0])]
+
+
+assert k_closest_points([[2, -1], [3, 2], [4, 1], [-1, -1], [-2, 2]], 3) == [
+    [-1, -1],
+    [2, -1],
+    [-2, 2],
+]
+```
+
+* **Time Complexity:** $$O(N \log k)$$ for scanning $$N$$ points against a size-`k` heap (plus $$O(k \log k)$$ if returning sorted).
+* **Space Complexity:** $$O(k)$$ for the heap.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] K-th Smallest Element in a Sorted Matrix</summary>
+
+Given an $$n \times n$$ matrix where every row and every column is sorted in ascending order, return the $$k$$-th smallest element in the matrix.
+
+For example, for `matrix = [[1, 3, 9], [2, 5, 10], [6, 8, 11]]` and `k = 4`, return `5` (the sorted sequence begins `1, 2, 3, 5, ...`).
+
+**Answer**
+
+Think of the matrix as $$n$$ sorted lists stacked vertically. You never need to dump all $$n^2$$ numbers into a heap or sort them! Any candidate beyond row $$k - 1$$ already has at least $$k$$ smaller-or-equal elements above it, so we only seed a min-heap with the first element of the top $$\min(n, k)$$ rows. Each time we pop the smallest value at `(r, c)`, we push its right neighbor `(r, c + 1)`. The $$k$$-th value popped is our answer.
+
+**Dry-run trace:** `matrix = [[1, 3, 9], [2, 5, 10], [6, 8, 11]]`, `k = 4`
+
+1. Initial heap (column 0): `[(1, r=0, c=0), (2, r=1, c=0), (6, r=2, c=0)]`.
+2. Pop #1: `1` -> push `(3, r=0, c=1)`.
+3. Pop #2: `2` -> push `(5, r=1, c=1)`.
+4. Pop #3: `3` -> push `(9, r=0, c=2)`.
+5. Pop #4: `5` -> `k = 4` reached, return `5`!
+
+```python
+import heapq
+
+
+def kth_smallest_in_matrix(matrix: list[list[int]], k: int) -> int:
+    """Return the k-th smallest value in a row- and column-sorted matrix."""
+    n = len(matrix)
+    min_heap = [(matrix[r][0], r, 0) for r in range(min(n, k))]
+    heapq.heapify(min_heap)
+
+    val = 0
+    for _ in range(k):
+        val, r, c = heapq.heappop(min_heap)
+        if c + 1 < len(matrix[r]):
+            heapq.heappush(min_heap, (matrix[r][c + 1], r, c + 1))
+    return val
+
+
+assert kth_smallest_in_matrix([[1, 3, 9], [2, 5, 10], [6, 8, 11]], 4) == 5
+```
+
+* **Time Complexity:** $$O(m + k \log m)$$ where $$m = \min(n, k)$$.
+* **Space Complexity:** $$O(\min(n, k))$$ for the row-frontier heap.
+
+</details>
+
+<details>
+
+<summary>[AKUNA CAPITAL] Maximum Contiguous Subarray Sum</summary>
+
+Given an integer array `nums`, find the largest sum of any contiguous subarray. If all numbers are negative, return `0` (representing an empty subarray).
+
+For example, `nums = [-1, -3, 5, -4, 3, -6, 9, 2]` should return `11` (from `[9, 2]`).
+
+**Answer**
+
+This is **Kadane's Algorithm**, one of the cleanest one-pass tricks in computer science. Walk left to right maintaining a running subarray sum `curr`. The moment `curr` drops below `0`, keeping that prefix only drags down any future elements—so cut your losses and reset `curr = 0`, while tracking the highest `best` seen along the way.
+
+**Dry-run trace:** `nums = [-1, -3, 5, -4, 3, -6, 9, 2]`
+
+1. `-1`, `-3`: `curr` resets to `0` both times; `best = 0`.
+2. `5`: `curr = 5`, `best = 5`.
+3. `-4`: `curr = 1`, `best = 5`.
+4. `3`: `curr = 4`, `best = 5`.
+5. `-6`: `4 + (-6) = -2 < 0` -> reset `curr = 0` (`best` stays `5`).
+6. `9`: `curr = 9`, `best = 9`.
+7. `2`: `curr = 11`, `best = 11`. Return `11`.
+
+```python
+def max_contiguous_subarray_sum(nums: list[int]) -> int:
+    """Return maximum contiguous subarray sum (0 if all elements are negative)."""
+    best = 0
+    curr = 0
+    for x in nums:
+        curr = max(0, curr + x)
+        best = max(best, curr)
+    return best
+
+
+assert max_contiguous_subarray_sum([-1, -3, 5, -4, 3, -6, 9, 2]) == 11
+assert max_contiguous_subarray_sum([-5, -2, -9]) == 0
+```
+
+* **Time Complexity:** $$O(N)$$, single pass through `nums`.
+* **Space Complexity:** $$O(1)$$.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Find Peak Element</summary>
+
+Given an array of integers where adjacent elements are distinct, a **peak element** is strictly greater than its immediate neighbors (elements at index `0` and `len(nums) - 1` only need to beat their single neighbor). Return the index of *any* peak element.
+
+For example, for `[3, 5, 2, 4, 1]`, valid outputs are `1` (value `5`) or `3` (value `4`).
+
+**Answer**
+
+A linear scan works in $$O(N)$$, but we can find a peak in **$$O(\log N)$$** using binary search—even though the array is *not* sorted! Why? Look at the slope at `mid`:
+
+* If `nums[mid] < nums[mid + 1]`, the array is climbing uphill to the right, so a peak *must* exist somewhere in `[mid + 1, hi]` (either it turns downward later, or hits the right boundary).
+* Otherwise (`nums[mid] > nums[mid + 1]`), it slopes downward to the right, guaranteeing a peak in `[lo, mid]`.
+
+**Dry-run trace:** `nums = [3, 5, 2, 4, 1]`
+
+1. `lo = 0, hi = 4` -> `mid = 2` (`nums[2] = 2 < nums[3] = 4`): climb right -> `lo = 3`.
+2. `lo = 3, hi = 4` -> `mid = 3` (`nums[3] = 4 > nums[4] = 1`): go left/keep `mid` -> `hi = 3`.
+3. Loop ends with `lo == hi == 3` -> return `3` (value `4`, which beats `2` and `1`).
+
+```python
+def find_peak_index(nums: list[int]) -> int:
+    """Return the index of any local peak in O(log N) time."""
+    lo, hi = 0, len(nums) - 1
+    while lo < hi:
+        mid = lo + (hi - lo) // 2
+        if nums[mid] < nums[mid + 1]:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+assert find_peak_index([3, 5, 2, 4, 1]) in (1, 3)
+```
+
+* **Time Complexity:** $$O(\log N)$$.
+* **Space Complexity:** $$O(1)$$.
+
+</details>
+
+<details>
+
+<summary>[AMAZON] Diameter of a Binary Tree</summary>
+
+Given the root of a binary tree, return its **diameter**—the length (number of edges) of the longest path between any two nodes in the tree. Note that this path does not have to pass through the overall root.
+
+**Answer**
+
+The longest path passing *through* any given node `u` is simply the height of `u`'s left subtree plus the height of `u`'s right subtree (`left_h + right_h`). By computing subtree heights bottom-up via post-order DFS and updating a global `best` diameter at every node, we measure every possible turning point in a single traversal.
+
+**Dry-run trace:** Consider `1` with `left = 2` (children `4`, `5`) and `right = 3`:
+
+1. Leaves `4`, `5`, `3` each have `left_h = 0, right_h = 0`, returning height `1`.
+2. At node `2`: `left_h = 1, right_h = 1` -> `best = max(0, 1 + 1) = 2`, returns height `2`.
+3. At root `1`: `left_h = 2, right_h = 1` -> `best = max(2, 2 + 1) = 3`, returns height `3`.
+4. Diameter is `3` (e.g., `4 -> 2 -> 1 -> 3`).
+
+```python
+class TreeNode:
+    def __init__(self, val: int = 0, left: "TreeNode | None" = None, right: "TreeNode | None" = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+def tree_diameter(root: TreeNode | None) -> int:
+    """Return the longest path length (in edges) between any two tree nodes."""
+    best = 0
+
+    def height(node: TreeNode | None) -> int:
+        nonlocal best
+        if node is None:
+            return 0
+        left_h = height(node.left)
+        right_h = height(node.right)
+        best = max(best, left_h + right_h)
+        return 1 + max(left_h, right_h)
+
+    height(root)
+    return best
+
+
+sample_tree = TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)), TreeNode(3))
+assert tree_diameter(sample_tree) == 3
+```
+
+* **Time Complexity:** $$O(N)$$, visiting each node once.
+* **Space Complexity:** $$O(H)$$ for the recursion stack, where $$H$$ is tree height ($$O(\log N)$$ balanced, $$O(N)$$ skewed).
+
+</details>
+
+<details>
+
+<summary>[D.E. SHAW] Constrained Random Integer Sample Summing to Target</summary>
+
+Given a `target` sum, sample size `n`, and spread parameter `sigma`, generate a random list of `n` integers that sum to `target` while remaining within a $$\sigma$$-scaled spread around the mean $$\mu = \text{target} / n$$.
+
+**Answer**
+
+First, clarify the mathematical twist an interviewer loves to test: before generating the sample, the *sample standard deviation* $$s$$ does not exist yet—in fact, by definition of variance ($$s^2 = \frac{1}{n}\sum (x_i - \bar{x})^2$$), it is mathematically impossible for all non-equal numbers to lie strictly within $$< 1$$ sample standard deviation of their mean! So we interpret `sigma` as defining an allowable integer band around $$\mu = \text{target} / n$$:
+
+$$\text{low} = \lceil \mu - |\mu|\sigma \rceil, \qquad \text{high} = \lfloor \mu + |\mu|\sigma \rfloor$$
+
+To guarantee **exact integer values** and an **exact sum equal to `target`** (even when `target` is not divisible by `n`), initialize the list as evenly as possible using `divmod(target, n)` and then perform random zero-sum pairwise transfers (`+1` to one index, `-1` to another) that respect `[low, high]`.
+
+**Dry-run trace:** `target = 100, n = 10, sigma = 0.5`
+
+1. $$\mu = 10.0$$, spread $$= 5.0$$ -> `low = 5`, `high = 15`.
+2. Start balanced: `[10, 10, ..., 10]` (sum = `100`).
+3. Randomly pick pairs `(i, j)`; if `res[i] < 15` and `res[j] > 5`, add `1` to `res[i]` and subtract `1` from `res[j]`.
+4. Every element remains an integer in `[5, 15]` and the sum stays locked at `100`.
+
+```python
+import math
+import random
+
+
+def constrained_random_sample(
+    target: int, n: int, sigma: float, seed: int | None = None
+) -> list[int]:
+    """Generate n random integers summing to target within [mean - |mean|*sigma, mean + |mean|*sigma]."""
+    if n <= 0 or sigma < 0:
+        raise ValueError("n must be positive and sigma must be non-negative.")
+
+    rng = random.Random(seed)
+    mean = target / n
+    spread = abs(mean) * sigma if mean != 0 else sigma
+    low = math.ceil(mean - spread)
+    high = math.floor(mean + spread)
+
+    base, rem = divmod(target, n)
+    res = [base + (1 if i < rem else 0) for i in range(n)]
+    if low > min(res) or high < max(res):
+        raise ValueError("Bounds are too tight to reach the integer target.")
+
+    if n > 1 and low < high:
+        for _ in range(n * 10):
+            i, j = rng.sample(range(n), 2)
+            if res[i] < high and res[j] > low:
+                res[i] += 1
+                res[j] -= 1
+
+    rng.shuffle(res)
+    return res
+
+
+sample = constrained_random_sample(100, 10, 0.5, seed=42)
+assert len(sample) == 10 and sum(sample) == 100
+assert all(isinstance(x, int) and 5 <= x <= 15 for x in sample)
+```
+
+* **Time Complexity:** $$O(n)$$, as both initialization and the $$10n$$ random transfers scale linearly with $$n$$.
+* **Space Complexity:** $$O(n)$$ to hold the output list.
+
+</details>
+
+<details>
+
+<summary>[LINKEDIN] Find All Anagram Start Indices</summary>
+
+Given two strings `text` and `pattern`, return all starting indices in `text` whose length-`len(pattern)` substring is an anagram of `pattern`.
+
+For example, given `text = "abcdcbac"` and `pattern = "abc"`, return `[0, 4, 5]` (matching `"abc"`, `"cba"`, and `"bac"`).
+
+**Answer**
+
+Re-sorting every length-$$k$$ window would burn $$O(N \cdot k \log k)$$ time. Instead, slide a fixed-size window of length $$k$$ across `text` while maintaining a live character-frequency `Counter`. On each step right, add the incoming character and decrement (or delete when zero) the outgoing character on the left. Two strings are anagrams if and only if their character frequency maps match!
+
+**Dry-run trace:** `text = "abcdcbac"`, `pattern = "abc"` ($$k = 3$$)
+
+* Index `0`: window `"abc"` -> matches `{a:1, b:1, c:1}` -> record `0`.
+* Index `1`..`3`: `"bcd"`, `"cdc"`, `"dcb"` -> no match.
+* Index `4`: window `"cba"` -> matches `{a:1, b:1, c:1}` -> record `4`.
+* Index `5`: window `"bac"` -> matches `{a:1, b:1, c:1}` -> record `5`.
+* Output: `[0, 4, 5]`.
+
+```python
+from collections import Counter
+
+
+def find_anagram_indices(text: str, pattern: str) -> list[int]:
+    """Return all start indices in text where a substring is an anagram of pattern."""
+    n, k = len(text), len(pattern)
+    if k > n or k == 0:
+        return []
+
+    target_counts = Counter(pattern)
+    window_counts = Counter(text[:k])
+    indices: list[int] = []
+
+    if window_counts == target_counts:
+        indices.append(0)
+
+    for i in range(k, n):
+        window_counts[text[i]] += 1
+        left_ch = text[i - k]
+        window_counts[left_ch] -= 1
+        if window_counts[left_ch] == 0:
+            del window_counts[left_ch]
+
+        if window_counts == target_counts:
+            indices.append(i - k + 1)
+
+    return indices
+
+
+assert find_anagram_indices("abcdcbac", "abc") == [0, 4, 5]
+```
+
+* **Time Complexity:** $$O(N \cdot |\Sigma|)$$, where $$|\Sigma|$$ is the alphabet size (e.g., at most 26 lowercase letters, so effectively $$O(N)$$).
+* **Space Complexity:** $$O(|\Sigma|)$$ for the frequency counters (excluding the output list).
+
+</details>
+
+<details>
+
+<summary>[YELP] Minimum Intervals to Remove to Avoid Overlaps</summary>
+
+Given a list of intervals `[start, end]`, return the minimum number of intervals you must remove so none of the remaining intervals overlap. Touching at endpoints (like `[1, 3]` and `[3, 5]`) is allowed.
+
+For example, given `[[1, 3], [3, 5], [2, 4], [6, 8]]`, return `1` (removing `[2, 4]`).
+
+**Answer**
+
+This is classic greedy interval scheduling: **sort by end time**, not start time! Whenever two intervals collide, which one should you keep? Always keep the one that **finishes earlier** because it frees up the timeline sooner and leaves maximum room for later intervals.
+
+**Dry-run trace:** `intervals = [[1, 3], [3, 5], [2, 4], [6, 8]]`
+
+1. Sort by end time: `[[1, 3], [2, 4], [3, 5], [6, 8]]`.
+2. Keep `[1, 3]`, set `prev_end = 3`.
+3. Next `[2, 4]`: `start = 2 < prev_end = 3` -> overlap! Remove it (`removals = 1`).
+4. Next `[3, 5]`: `start = 3 >= 3` -> no overlap! Keep it, `prev_end = 5`.
+5. Next `[6, 8]`: `start = 6 >= 5` -> keep it, `prev_end = 8`. Return `1`.
+
+```python
+def min_intervals_to_remove(intervals: list[list[int]]) -> int:
+    """Return minimum intervals to drop so remaining intervals do not overlap."""
+    if not intervals:
+        return 0
+
+    sorted_intervals = sorted(intervals, key=lambda iv: iv[1])
+    removals = 0
+    prev_end = sorted_intervals[0][1]
+
+    for start, end in sorted_intervals[1:]:
+        if start < prev_end:
+            removals += 1
+        else:
+            prev_end = end
+
+    return removals
+
+
+assert min_intervals_to_remove([[1, 3], [3, 5], [2, 4], [6, 8]]) == 1
+```
+
+* **Time Complexity:** $$O(N \log N)$$ due to sorting.
+* **Space Complexity:** $$O(N)$$ for the sorted list (or $$O(1)$$ extra if sorted in-place).
+
+</details>
+
+<details>
+
+<summary>[GOLDMAN SACHS] Group Anagrams</summary>
+
+Given an array of strings, group together all strings that are anagrams of one another.
+
+For example, given `["abc", "abd", "cab", "bad", "bca", "acd"]`, return `[["abc", "cab", "bca"], ["abd", "bad"], ["acd"]]` (group ordering may vary).
+
+**Answer**
+
+Two words are anagrams if and only if sorting their characters produces the exact same canonical signature (`"cab"` -> `('a', 'b', 'c')`, `"bca"` -> `('a', 'b', 'c')`). Drop each word into a `defaultdict(list)` keyed by that tuple signature and return the dictionary values.
+
+*(Tip: For long strings over a fixed alphabet like lowercase `a–z`, you can avoid sorting and use a 26-element character count tuple as the key to reach $$O(N K)$$ time.)*
+
+**Dry-run trace:** `["abc", "abd", "cab", "bad", "bca", "acd"]`
+
+* `"abc"`, `"cab"`, `"bca"` all hash to key `('a', 'b', 'c')`.
+* `"abd"`, `"bad"` hash to key `('a', 'b', 'd')`.
+* `"acd"` hashes to key `('a', 'c', 'd')`.
+
+```python
+from collections import defaultdict
+
+
+def group_anagrams(words: list[str]) -> list[list[str]]:
+    """Group strings that share identical sorted character signatures."""
+    groups: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    for word in words:
+        groups[tuple(sorted(word))].append(word)
+    return list(groups.values())
+
+
+grouped = group_anagrams(["abc", "abd", "cab", "bad", "bca", "acd"])
+assert sorted(sorted(g) for g in grouped) == [["abc", "bca", "cab"], ["abd", "bad"], ["acd"]]
+```
+
+* **Time Complexity:** $$O(N K \log K)$$, where $$N$$ is the number of strings and $$K$$ is the max string length.
+* **Space Complexity:** $$O(N K)$$ to store all grouped strings.
+
+</details>
+
+<details>
+
+<summary>[TWO SIGMA] Count Friend Groups</summary>
+
+Friendship is transitive: if `A` is friends with `B` and `B` is friends with `C`, then `A`, `B`, and `C` belong to the same friend group. Given an $$n \times n$$ symmetric adjacency matrix `matrix` where `matrix[i][j] == 1` indicates a direct friendship between person `i` and person `j`, count how many distinct friend groups exist.
+
+**Answer**
+
+Strip away the social-network story and this is **counting connected components in an undirected graph**. Loop over every person `0..n-1`; whenever you encounter someone not yet in `visited`, run DFS (or BFS) to mark their entire connected component and increment `groups` by `1`.
+
+**Dry-run trace:** 4 people with friendships `(0, 1)` and `(1, 2)`, and person `3` alone:
+
+1. `i = 0` (unvisited): DFS marks `0 -> 1 -> 2`. `groups = 1`.
+2. `i = 1`, `i = 2`: already visited, skip.
+3. `i = 3` (unvisited): DFS marks `3`. `groups = 2`. Return `2`.
+
+```python
+def count_friend_groups(matrix: list[list[int]]) -> int:
+    """Count connected components in an n x n friendship adjacency matrix."""
+    n = len(matrix)
+    visited = [False] * n
+    groups = 0
+
+    def dfs(person: int) -> None:
+        visited[person] = True
+        for other in range(n):
+            if matrix[person][other] == 1 and not visited[other]:
+                dfs(other)
+
+    for i in range(n):
+        if not visited[i]:
+            dfs(i)
+            groups += 1
+
+    return groups
+
+
+friends = [
+    [1, 1, 0, 0],
+    [1, 1, 1, 0],
+    [0, 1, 1, 0],
+    [0, 0, 0, 1],
+]
+assert count_friend_groups(friends) == 2
+```
+
+* **Time Complexity:** $$O(N^2)$$, since each entry in the $$N \times N$$ matrix may be inspected during traversal.
+* **Space Complexity:** $$O(N)$$ for the `visited` array and recursion stack.
+
+</details>
+
+<details>
+
+<summary>[WORKDAY] Remove K-th Node from the End of a Linked List</summary>
+
+Given the `head` of a singly linked list and an integer `k`, remove the `k`-th node from the end of the list in one pass and return the updated head.
+
+For example, for `3 -> 2 -> 5 -> 1 -> 4` and `k = 3`, removing `5` yields `3 -> 2 -> 1 -> 4`.
+
+**Answer**
+
+Avoid caching nodes in an $$O(N)$$ dictionary or doing two passes! Combine two classic linked list tools:
+
+1. **Dummy head:** Attach `dummy = ListNode(0, head)` so even removing the very first node (`head`) works identically to removing any middle node.
+2. **Fixed-gap two pointers:** Advance `fast` by `k` steps ahead of `slow`. Then move both together until `fast.next is None` (the tail). At that exact moment, `slow` sits right *before* the node to delete, so `slow.next = slow.next.next` snips it cleanly in $$O(1)$$ space.
+
+**Dry-run trace:** `dummy(0) -> 3 -> 2 -> 5 -> 1 -> 4`, `k = 3`
+
+1. Move `fast` 3 steps: `fast` lands on `5`, `slow` is still at `dummy(0)`.
+2. Advance both until `fast.next is None`:
+   * Step 1: `slow` at `3`, `fast` at `1`.
+   * Step 2: `slow` at `2`, `fast` at `4` (`fast.next is None`, stop!).
+3. Rewire `slow.next = slow.next.next`: node `2` now points past `5` directly to `1`. Return `dummy.next` (`3 -> 2 -> 1 -> 4`).
+
+```python
+class ListNode:
+    def __init__(self, val: int = 0, next: "ListNode | None" = None):
+        self.val = val
+        self.next = next
+
+
+def remove_kth_from_end(head: ListNode | None, k: int) -> ListNode | None:
+    """Remove the k-th node from the end in one pass using O(1) extra space."""
+    dummy = ListNode(0, head)
+    fast = slow = dummy
+
+    for _ in range(k):
+        if fast.next is None:
+            return head
+        fast = fast.next
+
+    while fast.next is not None:
+        fast = fast.next
+        slow = slow.next
+
+    if slow.next is not None:
+        slow.next = slow.next.next
+    return dummy.next
+```
+
+* **Time Complexity:** $$O(N)$$, single pass over the list.
+* **Space Complexity:** $$O(1)$$.
+
+</details>
+
+<details>
+
+<summary>[PALANTIR] Minimum Remove to Make Valid Parentheses</summary>
+
+Given a string `s` consisting of lowercase letters and `'('` / `')'` characters, delete the minimum number of parentheses so that the resulting string is valid.
+
+For example, `")a(b((cd)e(f)g)"` should return `"ab((cd)e(f)g)"` (or an equivalent valid string removing the single stray `')'` and stray `'('`).
+
+**Answer**
+
+Which parentheses *must* go? Only the unmatched ones! Scan left to right with a stack storing indices of open `'('`:
+
+* On `'('`: push its index onto `open_stack`.
+* On `')'`: if `open_stack` is non-empty, pop the matching `'('`. Otherwise, this `')'` has no partner—add its index to `drop_indices`.
+* After the loop, any indices still stranded in `open_stack` are unmatched `'('`—add them to `drop_indices` too, then rebuild the string skipping `drop_indices`.
+
+**Dry-run trace:** `")a(b((cd)e(f)g)"`
+
+* Index `0` `')'`: stack empty -> `drop = {0}`.
+* Index `2` `'('`, `4` `'('`, `5` `'('`: `stack = [2, 4, 5]`.
+* Index `8` `')'`: pops `5`. Index `10` `'('`: `stack = [2, 4, 10]`. Index `12` `')'`: pops `10`. Index `14` `')'`: pops `4`.
+* End of string: `open_stack` still holds `[2]`, so `drop = {0, 2}`. Skipping indices `0` and `2` leaves `"ab((cd)e(f)g)"`.
+
+```python
+def min_remove_valid_parens(s: str) -> str:
+    """Remove the fewest parentheses needed to make s valid."""
+    open_stack: list[int] = []
+    drop_indices: set[int] = set()
+
+    for i, ch in enumerate(s):
+        if ch == "(":
+            open_stack.append(i)
+        elif ch == ")":
+            if open_stack:
+                open_stack.pop()
+            else:
+                drop_indices.add(i)
+
+    drop_indices.update(open_stack)
+    return "".join(ch for i, ch in enumerate(s) if i not in drop_indices)
+
+
+assert min_remove_valid_parens(")a(b((cd)e(f)g)") == "ab((cd)e(f)g)"
+```
+
+* **Time Complexity:** $$O(N)$$, two linear passes over `s`.
+* **Space Complexity:** $$O(N)$$ for the stack, drop set, and output string.
+
+</details>
+
+<details>
+
+<summary>[CITADEL] All Permutations of Distinct Integers</summary>
+
+Given a list of distinct integers `nums`, return all possible permutations.
+
+For example, `nums = [2, 3, 4]` produces `[[2, 3, 4], [2, 4, 3], [3, 2, 4], [3, 4, 2], [4, 2, 3], [4, 3, 2]]`.
+
+**Answer**
+
+Use **in-place backtracking**: at recursion depth `start`, every index `i` from `start` to `len(arr) - 1` gets a turn sitting in slot `start`. Swap `arr[start]` with `arr[i]`, recurse on `start + 1`, and swap them back afterward to restore the state cleanly without allocating sliced sub-lists at every call.
+
+**Dry-run trace:** `nums = [2, 3, 4]`
+
+* Fix `start = 0`:
+  * Keep `2` at index 0 -> recurse `[3, 4]`: yields `[2, 3, 4]` and (after swapping `3` & `4`) `[2, 4, 3]`.
+  * Swap `2` with `3` -> `[3, 2, 4]`, recurse `[2, 4]`: yields `[3, 2, 4]`, `[3, 4, 2]`. Swap back.
+  * Swap `2` with `4` -> `[4, 3, 2]`, recurse `[3, 2]`: yields `[4, 3, 2]`, `[4, 2, 3]`. Swap back.
+
+```python
+def permute(nums: list[int]) -> list[list[int]]:
+    """Generate all permutations of distinct integers via in-place backtracking."""
+    res: list[list[int]] = []
+    arr = nums[:]
+
+    def backtrack(start: int) -> None:
+        if start == len(arr):
+            res.append(arr[:])
+            return
+        for i in range(start, len(arr)):
+            arr[start], arr[i] = arr[i], arr[start]
+            backtrack(start + 1)
+            arr[start], arr[i] = arr[i], arr[start]
+
+    backtrack(0)
+    return res
+
+
+assert len(permute([2, 3, 4])) == 6
+```
+
+* **Time Complexity:** $$O(N \cdot N!)$$, since there are $$N!$$ permutations and each copy takes $$O(N)$$.
+* **Space Complexity:** $$O(N)$$ auxiliary call-stack space (excluding the $$O(N \cdot N!)$$ output).
+
+</details>
+
+<details>
+
+<summary>[AMAZON] Longest Common Subarray Length</summary>
+
+Given two integer arrays `a` and `b`, find the length of the longest **contiguous** subarray that appears in both.
+
+For example, `a = [1, 3, 5, 6, 7]` and `b = [2, 4, 3, 5, 6]` should return `3` (matching `[3, 5, 6]`).
+
+**Answer**
+
+Watch the wording carefully: *subarray* means contiguous (unlike *subsequence*). Let $$\text{dp}[i][j]$$ denote the length of the longest common subarray ending right at `a[i - 1]` and `b[j - 1]`. Whenever `a[i - 1] == b[j - 1]`, it extends the match ending at `(i - 1, j - 1)` by `1`; otherwise, the streak resets immediately to `0`.
+
+Because each row only reads from the previous row, iterating inner index `j` **backward** collapses the 2D table down to a 1D array of size $$\min(|a|, |b|) + 1$$!
+
+**Dry-run trace:** `a = [1, 3, 5, 6, 7]`, `b = [2, 4, 3, 5, 6]`
+
+* `x = 1`: no match -> `dp = [0, 0, 0, 0, 0, 0]`.
+* `x = 3`: matches `b[2]` -> `dp[3] = 1` (`best = 1`).
+* `x = 5`: matches `b[3]` -> `dp[4] = dp[3] + 1 = 2` (`best = 2`).
+* `x = 6`: matches `b[4]` -> `dp[5] = dp[4] + 1 = 3` (`best = 3`).
+* `x = 7`: no match -> resets to `0`. Final `best = 3`.
+
+```python
+def longest_common_subarray(a: list[int], b: list[int]) -> int:
+    """Return length of the longest contiguous subarray shared by a and b."""
+    if len(a) < len(b):
+        a, b = b, a
+
+    dp = [0] * (len(b) + 1)
+    best = 0
+    for x in a:
+        for j in range(len(b), 0, -1):
+            if x == b[j - 1]:
+                dp[j] = dp[j - 1] + 1
+                if dp[j] > best:
+                    best = dp[j]
+            else:
+                dp[j] = 0
+    return best
+
+
+assert longest_common_subarray([1, 3, 5, 6, 7], [2, 4, 3, 5, 6]) == 3
+```
+
+* **Time Complexity:** $$O(M \cdot N)$$, where $$M = |a|$$ and $$N = |b|$$.
+* **Space Complexity:** $$O(\min(M, N))$$ using the rolling 1D array.
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] All Combinations of K Numbers from 1 to N</summary>
+
+Given two integers `n` and `k`, return all possible combinations of `k` distinct numbers chosen from `1..n`.
+
+For example, `n = 3, k = 2` returns `[[1, 2], [1, 3], [2, 3]]`.
+
+**Answer**
+
+Use **backtracking with an upper-bound prune**: to avoid duplicate orderings like `[2, 1]`, only pick numbers strictly greater than the previous choice (`start`). Even better, if we still need `needed = k - len(path)` numbers, there is no point starting at any `num` where fewer than `needed` numbers remain in `num..n`—so stop the loop at `n - needed + 1`!
+
+**Dry-run trace:** `n = 3, k = 2`
+
+1. `path = []`, `needed = 2`: loop `num` in `1..2` (pruning `3` since `3..3` has only 1 number!).
+2. Pick `1` -> `path = [1]`, `needed = 1`: loop `num` in `2..3` -> yields `[1, 2]`, `[1, 3]`.
+3. Pick `2` -> `path = [2]`, `needed = 1`: loop `num` in `3..3` -> yields `[2, 3]`.
+4. Result: `[[1, 2], [1, 3], [2, 3]]`.
+
+```python
+def combine(n: int, k: int) -> list[list[int]]:
+    """Return all k-element combinations from 1..n using pruned backtracking."""
+    res: list[list[int]] = []
+    path: list[int] = []
+
+    def backtrack(start: int) -> None:
+        if len(path) == k:
+            res.append(path[:])
+            return
+        needed = k - len(path)
+        for num in range(start, n - needed + 2):
+            path.append(num)
+            backtrack(num + 1)
+            path.pop()
+
+    backtrack(1)
+    return res
+
+
+assert combine(3, 2) == [[1, 2], [1, 3], [2, 3]]
+```
+
+* **Time Complexity:** $$O\!\left(k \binom{n}{k}\right)$$, since there are $$\binom{n}{k}$$ combinations and copying each takes $$O(k)$$.
+* **Space Complexity:** $$O(k)$$ auxiliary recursion stack space (excluding output).
+
+</details>
+
+<details>
+
+<summary>[CITADEL] Longest Valid Parentheses Substring</summary>
+
+Given a string containing only `'('` and `')'`, return the length of the longest contiguous well-formed parentheses substring.
+
+For example, `")(())("` should return `4` (from `"(())"`).
+
+**Answer**
+
+Push **indices** onto a stack, seeded with a sneaky sentinel `-1` at the bottom! Whenever you pop a matching `'('` at a `')'`, the new top of the stack `stack[-1]` is the index of the *last unmatched boundary* just before the current valid streak—so `i - stack[-1]` instantly gives the valid substring length! If popping empties the stack (meaning `')'` had no partner), push `i` to act as the fresh boundary sentinel.
+
+**Dry-run trace:** `s = ")(())("`
+
+* Start: `stack = [-1]`, `best = 0`.
+* `i = 0` (`')'`): pop `-1`, stack empty -> push boundary `0`: `stack = [0]`.
+* `i = 1` (`'('`): push `1` -> `stack = [0, 1]`.
+* `i = 2` (`'('`): push `2` -> `stack = [0, 1, 2]`.
+* `i = 3` (`')'`): pop `2` -> `stack = [0, 1]` -> `best = max(0, 3 - 1) = 2`.
+* `i = 4` (`')'`): pop `1` -> `stack = [0]` -> `best = max(2, 4 - 0) = 4`.
+* `i = 5` (`'('`): push `5` -> `stack = [0, 5]`. Return `4`.
+
+```python
+def longest_valid_parentheses(s: str) -> int:
+    """Return length of the longest contiguous valid parentheses substring."""
+    stack = [-1]
+    best = 0
+    for i, ch in enumerate(s):
+        if ch == "(":
+            stack.append(i)
+        else:
+            stack.pop()
+            if not stack:
+                stack.append(i)
+            else:
+                best = max(best, i - stack[-1])
+    return best
+
+
+assert longest_valid_parentheses(")(())(") == 4
+```
+
+* **Time Complexity:** $$O(N)$$.
+* **Space Complexity:** $$O(N)$$ in the worst case (all `'('`).
+
+</details>
+
+<details>
+
+<summary>[BLOOMBERG] Longest Increasing Path in a Matrix</summary>
+
+Given an $$m \times n$$ integer matrix, find the length of the longest strictly increasing path moving along the four cardinal directions (up, down, left, right).
+
+For example, in `[[9, 9, 4], [6, 6, 8], [2, 1, 1]]`, return `4` (along `1 -> 2 -> 6 -> 9`).
+
+**Answer**
+
+Because paths must be **strictly increasing**, you can never revisit a cell—making the grid's transition graph a **Directed Acyclic Graph (DAG)**! That means plain DFS with **memoization** (`@lru_cache`) needs no `visited` set at all: once we compute the longest increasing path starting from cell `(r, c)`, we cache it and reuse it in $$O(1)$$ whenever another path walks into `(r, c)`.
+
+**Dry-run trace:** `[[9, 9, 4], [6, 6, 8], [2, 1, 1]]`
+
+* `dfs(0, 0)` (value `9`): no neighbor `> 9` -> caches `1`.
+* `dfs(1, 0)` (value `6`): can step up to `9` (`1`) -> caches `1 + 1 = 2`.
+* `dfs(2, 0)` (value `2`): can step up to `6` (`2`) -> caches `1 + 2 = 3`.
+* `dfs(2, 1)` (value `1`): can step left to `2` (`3`) -> caches `1 + 3 = 4`. Overall max = `4`.
+
+```python
+from functools import lru_cache
+
+
+def longest_increasing_path(matrix: list[list[int]]) -> int:
+    """Find the longest strictly increasing path in a 2D grid via memoized DFS."""
+    if not matrix or not matrix[0]:
+        return 0
+    rows, cols = len(matrix), len(matrix[0])
+
+    @lru_cache(maxsize=None)
+    def dfs(r: int, c: int) -> int:
+        best_next = 0
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and matrix[nr][nc] > matrix[r][c]:
+                best_next = max(best_next, dfs(nr, nc))
+        return 1 + best_next
+
+    return max(dfs(r, c) for r in range(rows) for c in range(cols))
+
+
+assert longest_increasing_path([[9, 9, 4], [6, 6, 8], [2, 1, 1]]) == 4
+```
+
+* **Time Complexity:** $$O(M \cdot N)$$, because each cell's DFS state is computed once and cached.
+* **Space Complexity:** $$O(M \cdot N)$$ for the memoization cache and recursion depth.
+
+</details>
+
+<details>
+
+<summary>[CITADEL] Median from a Data Stream</summary>
+
+Design a class supporting two operations on a continuous stream of integers:
+
+* `add_num(num)`: insert a new integer from the stream.
+* `find_median()`: return the median of all numbers inserted so far.
+
+**Answer**
+
+Re-sorting on every query wastes $$O(N \log N)$$ time. Instead, split the stream down the middle using **two balanced heaps**:
+
+* `low_max_heap`: stores the smaller half of numbers (negated so Python's min-heap acts as a max-heap, giving $$O(1)$$ access to the largest item in the lower half).
+* `high_min_heap`: stores the larger half of numbers (giving $$O(1)$$ access to the smallest item in the upper half).
+
+Keep their sizes balanced so `len(low_max_heap)` is always equal to `len(high_min_heap)` or `len(high_min_heap) + 1`. Then the median is sitting right on the tips of the two heaps!
+
+**Dry-run trace:** Insert `5, 15, 1, 3`
+
+1. `add(5)`: push `-5` to `low`, move `5` to `high`, rebalance -> `low = [-5]`, `high = []`. Median = `5.0`.
+2. `add(15)`: `low = [-5]`, `high = [15]`. Median = `(5 + 15) / 2 = 10.0`.
+3. `add(1)`: `low = [-5, -1]`, `high = [15]`. Median = `5.0`.
+4. `add(3)`: `low = [-3, -1]`, `high = [5, 15]`. Median = `(3 + 5) / 2 = 4.0`.
+
+```python
+import heapq
+
+
+class StreamMedianFinder:
+    """Maintain running median over an integer stream using two balanced heaps."""
+
+    def __init__(self) -> None:
+        self.low_max_heap: list[int] = []   # Negated values for max-heap behavior
+        self.high_min_heap: list[int] = []
+
+    def add_num(self, num: int) -> None:
+        heapq.heappush(self.low_max_heap, -num)
+        heapq.heappush(self.high_min_heap, -heapq.heappop(self.low_max_heap))
+        if len(self.high_min_heap) > len(self.low_max_heap):
+            heapq.heappush(self.low_max_heap, -heapq.heappop(self.high_min_heap))
+
+    def find_median(self) -> float:
+        if len(self.low_max_heap) > len(self.high_min_heap):
+            return float(-self.low_max_heap[0])
+        return (-self.low_max_heap[0] + self.high_min_heap[0]) / 2.0
+
+
+mf = StreamMedianFinder()
+for val in [5, 15, 1, 3]:
+    mf.add_num(val)
+assert mf.find_median() == 4.0
+```
+
+* **Time Complexity:** $$O(\log N)$$ per `add_num`, $$O(1)$$ per `find_median`.
+* **Space Complexity:** $$O(N)$$ to store all streamed numbers across both heaps.
+
+</details>
+
+<details>
+
+<summary>[TWO SIGMA] Wildcard Pattern Matching</summary>
+
+Given an input string `text` (lowercase `a–z`) and a wildcard `pattern` containing `a–z`, `'?'` (matches any single character), and `'*'` (matches zero or more characters), return `True` if `pattern` matches the entire `text`.
+
+For example, `text = "abcdba"` matches `"a*c?*"`, whereas `"b*c?*"` returns `False`.
+
+**Answer**
+
+Define `dp[i][j]` as whether `text[:i]` matches `pattern[:j]`:
+
+* **Base cases:** `dp[0][0] = True`, and for `i = 0`, `dp[0][j] = dp[0][j - 1]` whenever `pattern[j - 1] == '*'` (since `'*'` can match an empty string).
+* **Exact char or `'?'`:** `dp[i][j] = dp[i - 1][j - 1]`.
+* **Wildcard `'*'`:** Either `'*'` matches **zero** characters (`dp[i][j - 1]`) OR `'*'` consumes `text[i - 1]` and stays active (`dp[i - 1][j]`).
+
+**Dry-run trace:** `text = "ab"`, `pattern = "a*"`
+
+* `dp[0][0] = True`.
+* `i = 1 ('a'), j = 1 ('a')`: `'a' == 'a'` -> `dp[1][1] = dp[0][0] = True`.
+* `i = 1 ('a'), j = 2 ('*')`: `dp[1][1] or dp[0][2]` -> `True`.
+* `i = 2 ('b'), j = 2 ('*')`: `dp[2][1] or dp[1][2]` -> `False or True = True`. Return `True`.
+
+```python
+def wildcard_match(text: str, pattern: str) -> bool:
+    """Return True if wildcard pattern (? and *) matches the entire text."""
+    m, n = len(text), len(pattern)
+    dp = [[False] * (n + 1) for _ in range(m + 1)]
+    dp[0][0] = True
+
+    for j in range(1, n + 1):
+        if pattern[j - 1] == "*":
+            dp[0][j] = dp[0][j - 1]
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if pattern[j - 1] == "?" or pattern[j - 1] == text[i - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            elif pattern[j - 1] == "*":
+                dp[i][j] = dp[i][j - 1] or dp[i - 1][j]
+
+    return dp[m][n]
+
+
+assert wildcard_match("abcdba", "a*c?*") is True
+assert wildcard_match("abcdba", "b*c?*") is False
+```
+
+* **Time Complexity:** $$O(M \cdot N)$$, where $$M = |\text{text}|$$ and $$N = |\text{pattern}|$$.
+* **Space Complexity:** $$O(M \cdot N)$$ for the DP table (can be reduced to $$O(N)$$ with a rolling 1D row).
+
+</details>
+
+<details>
+
+<summary>[CITADEL] Optimal Fire Station Location (Geometric Median)</summary>
+
+A town has $$n$$ houses at 2D coordinates $$(x_i, y_i)$$. Find the coordinates $$(x, y)$$ for a new fire station that minimize the sum of Euclidean distances to every house.
+
+**Answer**
+
+Here is the classic math trap: if we were minimizing *squared* distances, the answer would simply be the mean/centroid $$(\bar{x}, \bar{y})$$. Because we are minimizing **unsquared Euclidean distances**:
+
+$$L(x, y) = \sum_{i=1}^{n} \sqrt{(x - x_i)^2 + (y - y_i)^2}$$
+
+there is no closed-form formula—we are solving for the **Geometric Median** (also called the Fermat–Weber point). Fortunately, $$L(x, y)$$ is strictly convex (unless all houses are collinear), so starting from the centroid and iterating **Weiszfeld's algorithm** (an IRLS fixed-point update derived directly from setting $$\nabla L = 0$$):
+
+$$(x^{(t+1)}, y^{(t+1)}) = \left(\frac{\sum_i x_i / d_i}{\sum_i 1 / d_i},\; \frac{\sum_i y_i / d_i}{\sum_i 1 / d_i}\right), \quad d_i = \sqrt{(x^{(t)} - x_i)^2 + (y^{(t)} - y_i)^2}$$
+
+converges smoothly without learning-rate tuning headaches!
+
+**Dry-run trace:** Houses at `[(0, 0), (0, 1), (1, 0), (10, 10)]`
+
+1. Centroid starts at `(2.75, 2.75)` (total distance `19.29`).
+2. Closer houses (`1 / d_i` is larger!) pull the station strongly toward the cluster near the origin rather than letting the lone outlier at `(10, 10)` drag it away like the centroid did.
+3. After ~15 Weiszfeld updates, the point converges near `(0.488, 0.488)` with total distance `15.44`—beating the centroid by almost `4` units!
+
+```python
+import math
+
+
+def optimal_fire_station(
+    houses: list[tuple[float, float]], tol: float = 1e-6, max_iters: int = 10_000
+) -> tuple[float, float]:
+    """Find the geometric median minimizing sum of Euclidean distances via Weiszfeld's algorithm."""
+    if not houses:
+        raise ValueError("houses list cannot be empty.")
+
+    x = sum(hx for hx, _ in houses) / len(houses)
+    y = sum(hy for _, hy in houses) / len(houses)
+
+    for _ in range(max_iters):
+        num_x = num_y = denom = 0.0
+        for hx, hy in houses:
+            dist = math.hypot(x - hx, y - hy)
+            if dist < 1e-12:
+                return (hx, hy)
+            w = 1.0 / dist
+            num_x += hx * w
+            num_y += hy * w
+            denom += w
+
+        next_x, next_y = num_x / denom, num_y / denom
+        if math.hypot(next_x - x, next_y - y) < tol:
+            return (next_x, next_y)
+        x, y = next_x, next_y
+
+    return (x, y)
+
+
+station = optimal_fire_station([(0, 0), (0, 2), (2, 0), (2, 2)])
+assert abs(station[0] - 1.0) < 1e-5 and abs(station[1] - 1.0) < 1e-5
+```
+
+* **Time Complexity:** $$O(T \cdot N)$$, where $$N$$ is the number of houses and $$T$$ is the number of iterations until tolerance `tol` is met.
+* **Space Complexity:** $$O(1)$$ auxiliary space.
+
+</details>

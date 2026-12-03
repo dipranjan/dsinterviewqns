@@ -56,22 +56,23 @@ The choice of a cost function depends on the nature of your data, the type of pr
 
 In the context of optimization problems, such as those encountered in machine learning and mathematical optimization, the terms "convex" and "non-convex" refer to the shape of the cost or objective function. These terms describe how the function's curvature changes as you move through the parameter space. Let's break down what each of these terms means:
 
+#### Convexity vs. Non-Convexity
+
 1. **Convex Cost Function**:
-   * **Definition**: A cost function is convex if, when you draw a straight line between any two points on the function's graph, the line lies above the graph of the function for all points in between.
+   * **Definition**: Think of a convex function as a smooth cereal bowl. Mathematically, a function $$f$$ is convex if for any two points $$x, y$$ in its domain and any $$\alpha \in [0, 1]$$:
+     $$f\big((1 - \alpha)x + \alpha y\big) \le (1 - \alpha)f(x) + \alpha f(y)$$
+     Geometrically, if you stretch a straight rubber band between any two points on the curve, the rubber band never dips below the curve.
    * **Characteristics**:
-     * Has a single global minimum (and no other local minima).
-     * Gradient descent and similar optimization algorithms can efficiently find the global minimum.
-     * Converges reliably to the optimal solution.
+     * **Any local minimum is automatically the global minimum** (zero frustrating traps!). If $$f$$ is strictly convex, that global minimum is unique.
+     * Gradient descent and convex solvers converge reliably regardless of where you initialize (provided your learning rate isn't wild enough to overshoot the bowl).
+     * Classic examples: **Linear Regression (MSE)**, **Ridge/Lasso Regression**, **Logistic Regression (log-loss)**, and **SVMs**.
 2. **Non-Convex Cost Function**:
-   * **Definition**: A cost function is non-convex if the straight line connecting two points on the graph may lie below the function at some intermediate points.
+   * **Definition**: A function is non-convex if the straight line connecting two points on its graph can dip *below* the curve somewhere in between—picture a bumpy mountain range filled with valleys, plateaus, and saddle points.
    * **Characteristics**:
-     * Can have multiple local minima, making it challenging to find the global minimum.
-     * Gradient-based optimization methods may get stuck in local minima.
-     * Requires careful initialization and possibly more sophisticated optimization techniques, such as random restarts or simulated annealing, to avoid suboptimal solutions.
-
-In machine learning, when training models, you often encounter non-convex cost functions because the relationships between model parameters and the objective function can be complex. Deep learning, for example, involves optimizing highly non-convex functions due to the complexity of neural network architectures.
-
-The convexity or non-convexity of the cost function has significant implications for optimization. Convex problems are generally easier to solve because they have a single global minimum, while non-convex problems can be more challenging and may require more sophisticated optimization techniques to find good solutions.
+     * Can harbor **multiple local minima** and **saddle points** (flat-looking regions that slope down in some directions and up in others—a nightmare in high dimensions).
+     * Different random weight initializations can land gradient descent in different valleys.
+     * Requires smarter optimization toolkits: careful initialization (e.g., Xavier/He), momentum or adaptive optimizers (Adam), learning-rate schedules, and stochastic noise to wiggle out of flat regions.
+     * Classic examples: **Multi-layer Neural Networks**, **Gaussian Mixture Models (EM)**, and **K-Means clustering**.
 
 <figure><img src="../.gitbook/assets/image (7).png" alt=""><figcaption></figcaption></figure>
 
@@ -117,6 +118,26 @@ Here are some common optimizers explained in simple terms with their pros and co
 
 The choice of optimizer depends on the specific problem you are solving, the dataset size, and the architecture of your neural network. It's common to experiment with different optimizers and hyperparameters to find the one that works best for your particular task.
 
+#### Gradient Descent vs. SGD & Mini-Batch Math Intuition
+
+Suppose our full training objective averages the loss over $$n$$ i.i.d. examples:
+
+$$J(\theta) = \frac{1}{n} \sum_{i=1}^{n} L_i(\theta)$$
+
+All gradient-based optimizers take steps in the steepest downhill direction (the negative gradient) scaled by a learning rate $$\eta > 0$$:
+
+* **Batch Gradient Descent (BGD):** Computes the exact gradient across all $$n$$ observations before taking a single step:
+  $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t) = \theta_t - \frac{\eta}{n} \sum_{i=1}^{n} \nabla_\theta L_i(\theta_t)$$
+  *Clean and deterministic*, but scanning 50 million rows just to take one tiny baby step is painfully slow—and if the dataset has lots of near-duplicate points, you're doing massive redundant work.
+* **Stochastic Gradient Descent (SGD):** Picks a single random example $$i \sim \text{Uniform}\{1, \dots, n\}$$ at each step and updates immediately using $$g_i(\theta_t) = \nabla_\theta L_i(\theta_t)$$:
+  $$\theta_{t+1} = \theta_t - \eta \nabla_\theta L_i(\theta_t)$$
+  Why does this noisy shortcut work? Because by linearity of expectation, a random sample's gradient is an **unbiased estimator** of the full-dataset gradient:
+  $$\mathbb{E}_i\big[\nabla_\theta L_i(\theta_t)\big] = \sum_{i=1}^{n} \frac{1}{n} \nabla_\theta L_i(\theta_t) = \nabla_\theta J(\theta_t)$$
+  Better yet, that zig-zagging gradient noise acts like a gentle nudge that helps parameters bounce out of shallow local minima and saddle points!
+* **Mini-Batch Gradient Descent:** The practical sweet spot used almost everywhere in modern ML. Instead of $$1$$ point or all $$n$$ points, it averages the gradient over a small batch $$\mathcal{B}$$ of size $$b$$ (typically $$32$$–$$512$$):
+  $$\theta_{t+1} = \theta_t - \frac{\eta}{b} \sum_{i \in \mathcal{B}} \nabla_\theta L_i(\theta_t)$$
+  Still unbiased, slashes gradient variance by a factor of $$b$$ compared to single-point SGD, and saturates GPU/CPU vectorization hardware nicely.
+
 ### **Parametric and non-parametric models**
 
 Parametric and non-parametric models are two fundamental approaches to modeling in statistics and machine learning. They differ in how they represent the underlying data distribution and make assumptions about the functional form of that distribution.
@@ -147,3 +168,76 @@ Parametric and non-parametric models are two fundamental approaches to modeling 
 2. **Complexity**: Parametric models have fixed complexity, while non-parametric models can adapt their complexity to the data.
 3. **Interpretability**: Parametric models are often more interpretable due to their well-defined structure, whereas non-parametric models can be more challenging to interpret because they are data-driven.
 4. **Data Requirements**: Parametric models can work well with relatively small datasets, while non-parametric models often require larger datasets to capture complex patterns.
+
+## Questions
+
+<details>
+
+<summary>[AMAZON] Convexity and Non-Convex Models</summary>
+
+Define mathematically what it means for a function to be convex. Then give an example of a machine learning model whose optimization objective is **not** convex, and explain why.
+
+**Answer**
+
+**1. Mathematical Definition of Convexity**
+
+A function $$f : \mathbb{R}^d \to \mathbb{R}$$ (defined on a convex domain) is **convex** if for any two points $$x, y$$ in its domain and any interpolation weight $$\alpha \in [0, 1]$$:
+
+$$f\big((1 - \alpha)x + \alpha y\big) \le (1 - \alpha)f(x) + \alpha f(y)$$
+
+Geometrically, draw a straight line segment connecting $$\big(x, f(x)\big)$$ and $$\big(y, f(y)\big)$$: every point along that chord sits **on or above** the graph of $$f$$. (If the function is twice differentiable, convexity is equivalently characterized by a positive semidefinite Hessian matrix, $$\nabla^2 f(x) \succeq 0$$, meaning it curves upward—like a smooth bowl—in every direction.)
+
+**Why interviewers care about convexity:** For any convex objective, **every local minimum is guaranteed to be a global minimum**. You don't have to lose sleep wondering whether a better initialization would have discovered a dramatically deeper valley.
+
+**2. A Classic Non-Convex ML Example: Multi-Layer Neural Networks**
+
+While linear regression, ridge/lasso, logistic regression, and SVMs enjoy convex training objectives, **deep neural networks** (even a tiny MLP with one hidden layer and non-linear activations) have notoriously **non-convex** loss surfaces. Here are two intuitive reasons why:
+
+1. **Neuron Permutation Symmetry (Multiple Equivalent Minima):** Imagine a hidden layer with two neurons, Alice and Bob, trained to a great local minimum. If you swap Alice's incoming and outgoing weights with Bob's, the network computes the **exact same mathematical function** and achieves the **exact same loss**—yet sits at a completely different coordinate vector in weight space! Now connect those two identical-loss points with a straight line: the midpoint averages their weights, scrambling both neurons and producing a *higher* loss bump right between them. That single bump directly violates $$f(\frac{1}{2}x + \frac{1}{2}y) \le \frac{1}{2}f(x) + \frac{1}{2}f(y)$$!
+2. **Compositions of Non-Linear Functions & Universal Approximation:** Stacking linear transforms with non-linear activations (ReLU, tanh, sigmoid) creates products and compositions of weights across layers, giving rise to numerous saddle points, flat plateaus, and distinct local minima rather than a single global bowl.
+
+*(Bonus intuition: In practice, modern deep nets rarely get hopelessly stuck in terrible local minima—high-dimensional saddle points are actually the bigger speed bump, which is why SGD noise, momentum, and Adam work so well!)*
+
+</details>
+
+<details>
+
+<summary>[AMAZON] Gradient Descent vs. Stochastic Gradient Descent</summary>
+
+Describe how gradient descent optimizes a machine learning objective, and explain the practical and mathematical motivations behind using Stochastic Gradient Descent (SGD) instead.
+
+**Answer**
+
+**1. Batch Gradient Descent: Careful, Exact, and Sometimes Painfully Slow**
+
+Most supervised learning objectives average a per-example loss over $$n$$ training points:
+
+$$J(\theta) = \frac{1}{n} \sum_{i=1}^{n} L_i(\theta)$$
+
+**Batch Gradient Descent (BGD)** walks downhill by computing the exact gradient across the *entire* dataset before making each parameter update:
+
+$$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t) = \theta_t - \frac{\eta}{n} \sum_{i=1}^{n} \nabla_\theta L_i(\theta_t)$$
+
+where $$\eta > 0$$ is the learning rate.
+
+This works wonderfully on small, convex problems—every step heads straight down the steepest slope. Unfortunately, on modern datasets with millions of rows, BGD runs into three headaches:
+
+* **Prohibitive per-step cost:** Every single update requires $$\mathcal{O}(n)$$ gradient evaluations—so taking 1,000 steps on 10 million rows means 10 billion gradient calculations.
+* **Wasted work on redundant data:** If your dataset contains many near-duplicate observations (say, similar user clicks), computing the exact average over all 10 million rows gives nearly the same direction as checking a small random sample.
+* **Getting stuck in non-convex landscapes:** Because BGD is purely deterministic, zero-gradient saddle points or flat local minima can bring optimization to a halt.
+
+**2. Stochastic Gradient Descent (SGD): Fast, Noisy, and Unbiased**
+
+**SGD** flips the script: at step $$t$$, it picks **one random training example** $$i_t \in \{1, \dots, n\}$$ uniformly (or a small mini-batch $$\mathcal{B}_t$$ of size $$b \ll n$$) and updates immediately:
+
+$$\theta_{t+1} = \theta_t - \eta \nabla_\theta L_{i_t}(\theta_t)$$
+
+Why doesn't this chaotic single-point shortcut wander off a cliff?
+
+* **Unbiased Gradient Estimator:** Assuming training examples are i.i.d. and sampled uniformly, the expected stochastic gradient equals the true full-batch gradient:
+  $$\mathbb{E}_{i_t}\big[\nabla_\theta L_{i_t}(\theta_t)\big] = \sum_{i=1}^{n} \frac{1}{n} \nabla_\theta L_i(\theta_t) = \nabla_\theta J(\theta_t)$$
+  So even though individual steps zig-zag, *on average* they point in the exact right direction!
+* **Massive Speedup:** Each update costs $$\mathcal{O}(1)$$ (or $$\mathcal{O}(b)$$ for mini-batches) instead of $$\mathcal{O}(n)$$, letting the model make thousands of useful updates before BGD finishes a single epoch.
+* **Escaping Saddle Points & Better Generalization:** The built-in sampling variance nudges parameters off saddle points and shallow sharp minima. (Just remember to decay the learning rate $$\eta_t$$—or use mini-batches—so the parameters settle calmly near the minimum instead of bouncing around forever!)
+
+</details>

@@ -97,6 +97,27 @@ b. Estimating Conditional Probabilities (P(Xᵢ | C)):
 
 Despite its simplifying assumptions, Naive Bayes is a powerful and often surprisingly effective algorithm, especially for text classification tasks and situations where feature independence is a reasonable approximation.
 
+## Support Vector Machines (SVM)
+
+While Logistic Regression tries to maximize the probability of all points on both sides, a **Support Vector Machine (SVM)** takes a crisp geometric stance: it wants the **widest possible street** separating the two classes!
+
+* **Decision Hyperplane & Margin Maximization:** For labels $$y_i \in \{-1, +1\}$$, an SVM fits a hyperplane $$w^T x + b = 0$$ flanked by two parallel margin boundaries $$w^T x + b = +1$$ and $$w^T x + b = -1$$. The perpendicular distance between those two gutters (the **margin**) equals $$\frac{2}{\|w\|_2}$$. Maximizing the margin is therefore equivalent to minimizing $$\frac{1}{2}\|w\|_2^2$$ subject to $$y_i(w^T x_i + b) \ge 1$$.
+* **Support Vectors:** Only the tricky training points sitting directly on (or violating) the margin edges determine $$w$$ and $$b$$—these points are the **support vectors**. You could move points sitting far back on the safe side of the street and the hyperplane wouldn't budge a millimeter!
+* **Soft-Margin SVM & Hyperparameter `C`:** Real-world data is rarely cleanly linearly separable. Soft-margin SVM introduces non-negative **slack variables** $$\xi_i \ge 0$$ allowing margin violations and minimizes:
+  $$\min_{w, b, \xi} \frac{1}{2}\|w\|_2^2 + C \sum_{i=1}^{n} \xi_i \quad \text{s.t. } y_i(w^T x_i + b) \ge 1 - \xi_i$$
+  (Equivalently, this is L2-regularized **Hinge Loss**: $$\frac{1}{2}\|w\|_2^2 + C \sum_i \max(0, 1 - y_i(w^T x_i + b))$$.)
+  * **Large `C`:** Hates misclassifications $$\to$$ narrow margin, lower bias, higher risk of overfitting noisy points.
+  * **Small `C`:** Welcomes a wider street with a few margin violations $$\to$$ stronger regularization, lower variance.
+* **The Kernel Trick (Non-Linear Boundaries):** When classes twist around each other in a circle or spiral, we can conceptually map inputs into a higher-dimensional feature space $$\phi(x)$$ where a flat hyperplane *can* slice them apart. Instead of explicitly computing huge (or infinite-dimensional!) vectors $$\phi(x)$$, the dual optimization only needs pairwise dot products—so a **kernel function** computes that high-dimensional inner product directly in the original input space:
+  $$K(x_i, x_j) = \phi(x_i)^T \phi(x_j)$$
+  * **Linear kernel:** $$K(x_i, x_j) = x_i^T x_j$$ (fast baseline, great for high-dimensional sparse text).
+  * **Polynomial kernel:** $$K(x_i, x_j) = (\gamma x_i^T x_j + r)^d$$ (captures feature interactions up to degree $$d$$).
+  * **RBF / Gaussian kernel:** $$K(x_i, x_j) = \exp\!\big(-\gamma \|x_i - x_j\|_2^2\big)$$ (infinite-dimensional smooth local boundaries; tune both `C` and `\gamma`).
+
+{% hint style="info" %}
+**Interview gotchas for SVMs:** Always **standardize/scale features** before fitting an SVM (margin distances and RBF kernels are scale-sensitive!), note that SVMs do **not** natively output calibrated probabilities (you need Platt scaling / cross-validated calibration), and kernel SVMs scale roughly $$\mathcal{O}(n^2)$$–$$\mathcal{O}(n^3)$$ in sample count, making them shine on small-to-medium, high-dimensional datasets rather than 100-million-row tables.
+{% endhint %}
+
 ## Questions
 
 <details>
@@ -353,5 +374,255 @@ In fraud detection, the positive class (fraud) is typically very rare (often $$<
    * *Interpretation:* Evaluates whether predicted probabilities $$\hat{p}_i$$ are well-calibrated, which is essential if downstream rules combine probability with transaction dollar amount (expected loss $$= \hat{p}_i \times \text{amount}_i$$).
 7. **Dollar-Weighted / Expected Cost Metric:**
    * *Interpretation:* Weighs actual fraud losses prevented against operational review costs and lost lifetime value from wrongly declined good transactions to align model selection directly with business impact.
+
+</details>
+
+<details>
+
+<summary>[ROBINHOOD] Handling Severe Class Imbalance in Binary Classification</summary>
+
+Suppose you are building a binary classifier for a heavily imbalanced dataset—say, 1% positive cases and 99% negative cases. How would you handle this situation from end to end?
+
+**Answer**
+
+With a 99:1 split, a lazy model that yells "Negative!" at every single user instantly scores 99% accuracy—and delivers zero business value (the classic **accuracy paradox**). Here is a practical playbook for taming severe class imbalance:
+
+1. **Check Whether You Can Source More Positive Data:**
+   * Before tweaking algorithms, ask if additional positive examples exist (longer historical lookback window, adjacent product labels, or weak supervision/data augmentation). More genuine minority signal beats synthetic tricks almost every time.
+2. **Switch to Imbalance-Aware Evaluation Metrics:**
+   * Ditch raw accuracy. Track **PR-AUC** (Precision-Recall AUC—far more sensitive to false positives under heavy imbalance than ROC-AUC), **Precision**, **Recall**, **$$F_1$$ / $$F_\beta$$**, **Matthews Correlation Coefficient (MCC)**, and **Log-Loss / Brier Score** if calibrated probabilities matter.
+3. **Tune the Decision Threshold & Cost Matrix (Often Highest ROI!):**
+   * Classifiers don't have to cut off at $$0.50$$! Keep the model trained on the natural class priors so probabilities remain calibrated, then pick the threshold $$t$$ on a validation set that optimizes $$F_\beta$$ or minimizes expected business cost (e.g., missed fraud cost vs. false-alarm friction).
+4. **Use Class Weights / Cost-Sensitive Loss:**
+   * Pass `class_weight='balanced'` (or `scale_pos_weight` in XGBoost) so misclassifying a rare positive sample incurs a proportionally larger loss penalty during training without throwing away negative training rows.
+5. **Resampling Techniques (Strictly Inside Training Folds!):**
+   * **Undersampling the majority class:** Fast and great when you have millions of negative rows; pair with **Balanced Bagging** (train $$K$$ models, each using all 1% positives plus a different random subset of negatives, then average predictions) so no negative information is wasted.
+   * **Oversampling / SMOTE:** Duplicate rare rows or generate synthetic minority neighbors via **SMOTE** (interpolating between nearby minority points in feature space).
+   * *Golden rule:* **Never** oversample or apply SMOTE before splitting train/validation/test—otherwise clones leak across folds and make validation scores look magically over-optimistic! (Also remember to **recalibrate** predicted probabilities afterward if you resample.)
+
+</details>
+
+<details>
+
+<summary>[AIRBNB] Improving an Underperforming Logistic Regression Model</summary>
+
+You train a simple logistic regression classifier on a business problem, and its validation performance is underwhelming. What diagnostic steps and modeling improvements would you try, and what alternative models might you explore?
+
+**Answer**
+
+When a simple logistic regression stumbles, treat it like a detective story—first check whether the bottleneck is **high bias** (model too simple), **noisy/messy inputs**, or **overfitting**:
+
+**1. Fix Input Data & Feature Representation**
+
+* **Scale/normalize numerical features:** Standardization (z-scores) helps gradient-based solvers converge smoothly and keeps L1/L2 regularization fair across features of wildly different units.
+* **Handle outliers & skewed distributions:** Apply log/square-root transforms or winsorization so extreme values don't yank the linear log-odds boundary around.
+* **Drop noisy or redundant predictors:** Remove near-zero variance columns and check VIF/correlations so multicollinearity doesn't destabilize weights.
+* **Engineer richer features:** Because vanilla logistic regression can only draw a straight hyperplane in input space, **feature engineering is its superpower**. Add domain ratios, **interaction terms** ($$x_1 \cdot x_2$$), **polynomial terms** ($$x_1^2$$), **binning/splines** for non-monotonic effects (e.g., age or price tiers), and proper categorical encodings (one-hot or out-of-fold target encoding).
+
+**2. Tune Training & Regularization**
+
+* **Regularization + Cross-Validation:** Sweep regularization strength `C` and compare **L1 (Lasso)** for sparse feature selection, **L2 (Ridge)** for correlated predictors, or **Elastic Net** via $$k$$-fold CV.
+* **Address class imbalance & threshold tuning:** Check if poor precision/recall comes from a naive $$0.5$$ cutoff or imbalanced loss weighting.
+* **Check learning curves & data quality:** Plot train vs. validation curves to see if you're underfitting (both errors high $$\to$$ need better features/more expressive model) vs. overfitting (train good, val bad $$\to$$ more data/regularization). Also audit label leakage or label noise!
+
+**3. Switch to Non-Linear Model Families (When Linear Boundaries Hit a Ceiling)**
+
+If the true decision boundary is curved or relies on deep multi-way feature interactions:
+
+* **Gradient Boosted Trees (XGBoost / LightGBM / CatBoost) or Random Forests:** Capture arbitrary non-linearities and feature interactions out of the box with minimal scaling/preprocessing.
+* **Kernel SVMs (e.g., RBF kernel):** Great for smooth non-linear boundaries on small-to-medium datasets.
+* **Neural Networks:** Ideal when you have massive data volume or unstructured inputs (text, images, sequences).
+
+</details>
+
+<details>
+
+<summary>[AFFIRM] Explaining Loan Rejections Without Inspecting Model Weights</summary>
+
+Suppose you are running a binary classification model for loan underwriting (say, a black-box ensemble), and regulators require giving rejected applicants specific reasons why they were declined. **Without peeking inside the model's feature weights**, how can you generate those rejection explanations?
+
+**Answer**
+
+Even when a model is an opaque black box—meaning you can only feed inputs $$x$$ in and read predicted probabilities $$\hat{p}(x)$$ out—you still have strong **model-agnostic interpretability** tools to pinpoint why an applicant got rejected:
+
+**1. Global & Marginal Sensitivity: Partial Dependence Plots (PDPs) & ICE Curves**
+
+* A **Partial Dependence Plot (PDP)** shows the average marginal effect of a single feature $$x_j$$ on the predicted approval probability while holding all other features fixed across the dataset:
+  $$\hat{f}_j(x_j) = \frac{1}{n} \sum_{i=1}^{n} \hat{f}\big(x_j, x_{i, -j}\big)$$
+* **Individual Conditional Expectation (ICE)** curves take this one step further for a *specific* rejected applicant: hold that applicant's other features fixed and sweep one feature (e.g., FICO score from 550 to 800, or debt-to-income ratio from 60% down to 15%) to see which feature moves their approval odds the fastest!
+
+**2. Concrete "All-Else-Equal" Counterfactual Example**
+
+Imagine four applicants whose income (100k USD), existing debt (10k USD), and credit card count (2) are identical—only their FICO score differs:
+
+* Applicant A: FICO $$720 \implies$$ Approved
+* Applicant B: FICO $$700 \implies$$ Approved
+* Applicant C: FICO $$650 \implies$$ Rejected
+* Applicant D: FICO $$600 \implies$$ Rejected
+
+By probing the model *ceteris paribus* (all else equal) and observing that raising Applicant C's FICO score above ~680 flips the decision to "Approved," we can cleanly report: *"Primary reason for decline: Credit score too low relative to approval threshold."*
+
+**3. Local Post-Hoc Perturbation Methods (LIME & KernelSHAP)**
+
+For automated, per-applicant **adverse action reason codes** in production:
+
+* **Counterfactual Explanations ("What-If" Recourse):** Search for the smallest realistic feature changes $$\Delta x$$ (e.g., "reduce credit utilization by 15% or increase annual income by 8k") that flip the prediction from Reject to Approve.
+* **LIME (Local Interpretable Model-agnostic Explanations):** Perturb the applicant's feature vector slightly to generate synthetic neighbors, query the black-box model on each neighbor, and fit a simple sparse linear surrogate locally around that applicant.
+* **KernelSHAP / TreeSHAP:** Measure each feature's average marginal contribution toward pushing the applicant's score away from the population average (or an approved reference baseline) to rank the top 3–4 negative drivers as adverse action codes.
+
+</details>
+
+<details>
+
+<summary>[IBM] Differential Entropy of a Univariate Gaussian Random Variable</summary>
+
+Let $$X \sim \mathcal{N}(\mu, \sigma^2)$$ be a univariate Gaussian random variable. Derive its differential entropy $$h(X)$$.
+
+**Answer**
+
+For a continuous random variable $$X$$ with probability density function $$p(x)$$, **differential entropy** (in nats, using natural log) is defined as:
+
+$$h(X) = -\int_{-\infty}^{\infty} p(x) \ln p(x)\,dx = \mathbb{E}\big[-\ln p(X)\big]$$
+
+**Step 1: Write Down the Gaussian PDF and Take $$-\ln p(x)$$**
+
+For $$X \sim \mathcal{N}(\mu, \sigma^2)$$, the PDF is:
+
+$$p(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
+
+Taking the negative natural logarithm turns that scary exponent into a tidy sum:
+
+$$-\ln p(x) = \ln\big(\sigma\sqrt{2\pi}\big) + \frac{(x - \mu)^2}{2\sigma^2}$$
+
+**Step 2: Take the Expectation (Integrate Against $$p(x)$$)**
+
+Substitute into the entropy formula and use linearity of integration:
+
+$$h(X) = \int_{-\infty}^{\infty} p(x)\,\ln\big(\sigma\sqrt{2\pi}\big)\,dx + \int_{-\infty}^{\infty} p(x)\,\frac{(x - \mu)^2}{2\sigma^2}\,dx$$
+
+Let's evaluate each piece:
+
+1. **First term:** Since $$\ln(\sigma\sqrt{2\pi})$$ is a constant and any valid PDF integrates to $$1$$ ($$\int_{-\infty}^\infty p(x)\,dx = 1$$):
+   $$\ln\big(\sigma\sqrt{2\pi}\big) \int_{-\infty}^{\infty} p(x)\,dx = \ln\big(\sigma\sqrt{2\pi}\big)$$
+2. **Second term:** Notice $$\int_{-\infty}^\infty p(x)(x - \mu)^2\,dx$$ is literally the definition of $$\text{Var}(X) = \sigma^2$$! So:
+   $$\frac{1}{2\sigma^2} \int_{-\infty}^{\infty} (x - \mu)^2 p(x)\,dx = \frac{\sigma^2}{2\sigma^2} = \frac{1}{2}$$
+
+**Step 3: Combine and Simplify**
+
+$$h(X) = \frac{1}{2} + \ln\big(\sigma\sqrt{2\pi}\big) = \frac{1}{2}\ln(e) + \frac{1}{2}\ln(2\pi\sigma^2) = \frac{1}{2}\ln\big(2\pi e \sigma^2\big) \text{ nats}$$
+
+*(If using base-2 logarithms for bits instead of nats, simply swap $$\ln$$ for $$\log_2$$: $$h(X) = \frac{1}{2}\log_2(2\pi e \sigma^2)$$ bits.)*
+
+**Two Neat Sanity Checks:**
+
+* **Independent of the mean $$\mu$$:** Shifting a bell curve left or right doesn't change how uncertain or spread out it is—only the standard deviation $$\sigma$$ matters!
+* **Can be negative:** Unlike discrete Shannon entropy (always $$\ge 0$$), differential entropy drops below $$0$$ when the distribution is super tightly concentrated ($$\sigma < \frac{1}{\sqrt{2\pi e}}$$). Also, among *all* continuous distributions with fixed variance $$\sigma^2$$, the Gaussian achieves the **maximum possible entropy**!
+
+</details>
+
+<details>
+
+<summary>[CITADEL] Gaussian Naive Bayes vs. Logistic Regression</summary>
+
+Compare and contrast **Gaussian Naive Bayes (GNB)** and **Logistic Regression**. How do they differ mathematically, and when would you pick one over the other?
+
+**Answer**
+
+At first glance, Gaussian Naive Bayes and Logistic Regression look like completely different species—one counts means and variances from Bayes' rule, while the other runs gradient descent on log-loss. Yet under the hood, they are surprisingly close cousins!
+
+**1. Core Differences: Generative vs. Discriminative**
+
+* **Model Family:**
+  * **GNB is Generative:** It models the joint distribution $$P(X, Y) = P(Y)\prod_{j=1}^{d} P(X_j \mid Y)$$, assuming each continuous feature $$X_j \mid Y=y \sim \mathcal{N}(\mu_{jy}, \sigma_{jy}^2)$$ is conditionally independent given the class. Predictions come via Bayes' rule.
+  * **Logistic Regression is Discriminative:** It skips modeling $$P(X \mid Y)$$ entirely and directly learns the conditional posterior $$P(Y=1 \mid X) = \sigma(w^T x + b)$$ by minimizing cross-entropy (log-loss).
+* **Training Mechanics:**
+  * **GNB:** Closed-form parameter estimates (just sample class priors, class means, and class variances—blazingly fast, single pass over the data!).
+  * **Logistic Regression:** No closed-form solution; requires iterative optimization (gradient descent, L-BFGS, Newton-Raphson).
+
+**2. The Surprising Mathematical Link**
+
+If GNB uses **shared class variances** ($$\sigma_{j,0}^2 = \sigma_{j,1}^2 = \sigma_j^2$$ for each feature), plugging the Gaussian densities into the log-odds $$\ln\frac{P(Y=1\mid X)}{P(Y=0\mid X)}$$ cancels all $$x_j^2$$ terms—producing a **linear decision boundary identical in functional form to Logistic Regression**! (If class variances differ, GNB produces a *quadratic* boundary.)
+
+The crucial difference is *how* they fit those weights: GNB forces conditional independence when estimating parameters, whereas Logistic Regression lets correlated features adjust jointly to minimize classification error.
+
+**3. When to Use Which? (The Ng & Jordan Sample-Size Trade-off)**
+
+* **Choose Gaussian Naive Bayes when:**
+  * **Training data is very small:** GNB's strong distributional assumptions give it much lower variance—classic theory (Ng & Jordan, 2001) shows generative models converge to their asymptotic error in $$\mathcal{O}(\log d)$$ samples versus $$\mathcal{O}(d)$$ for discriminative Logistic Regression.
+  * You need ultra-fast training/incremental updates or have strong prior beliefs about feature distributions.
+* **Choose Logistic Regression when:**
+  * **Features are correlated:** GNB's independence assumption breaks down when predictors are correlated (it effectively double-counts redundant evidence, making predicted probabilities overconfident near $$0$$ or $$1$$!). Logistic Regression splits weight cleanly across correlated features.
+  * **You have moderate-to-large data and want calibrated probabilities:** With enough samples, Logistic Regression almost always achieves lower asymptotic error and cleaner probability calibration than GNB.
+
+</details>
+
+<details>
+
+<summary>[TWO SIGMA] The Kernel Trick in Support Vector Machines</summary>
+
+Explain how the kernel trick works in Support Vector Machines (SVMs) with a concrete example, and discuss how you choose an appropriate kernel in practice.
+
+**Answer**
+
+Suppose your data points look like a bullseye—red dots inside a circle of radius $$1$$, blue dots in a ring outside—impossible to slice cleanly with a straight line in 2D! You *could* manually create polynomial features into 3D, 10D, or even infinite dimensions... except computing dot products in million-dimensional spaces would melt your CPU before lunch.
+
+**1. The Core Idea of the Kernel Trick**
+
+In the dual formulation of an SVM, training and prediction only ever depend on **pairwise dot products** $$\langle \phi(x_i), \phi(x_j) \rangle$$ between mapped feature vectors—never on the raw coordinates $$\phi(x)$$ themselves! A **kernel function** $$K(x_i, x_j)$$ computes that exact high-dimensional dot product *directly inside the original low-dimensional space*:
+
+$$K(x_i, x_j) = \phi(x_i)^T \phi(x_j)$$
+
+**2. Concrete Quadratic Example (2D $$\to$$ 3D)**
+
+Take two 2D vectors $$u = (u_1, u_2)^T$$ and $$v = (v_1, v_2)^T$$, and define the simple polynomial kernel $$K(u, v) = (u^T v)^2$$:
+
+$$K(u, v) = (u_1 v_1 + u_2 v_2)^2 = u_1^2 v_1^2 + 2 u_1 u_2 v_1 v_2 + u_2^2 v_2^2 = \phi(u)^T \phi(v)$$
+
+where $$\phi(x) = (x_1^2,\, \sqrt{2}\,x_1 x_2,\, x_2^2)^T$$! Notice what happened: we implicitly evaluated a dot product in 3D space using only 2 multiplications and 1 squaring in 2D! Extend that logic to the **RBF (Gaussian) kernel** $$K(u, v) = \exp(-\gamma \|u - v\|_2^2)$$, and via Taylor expansion it corresponds to an *infinite-dimensional* feature mapping computed in $$\mathcal{O}(d)$$ time!
+
+**3. How to Choose a Kernel**
+
+* **Linear kernel ($$K(u, v) = u^T v$$):** First thing to try when features $$d$$ are already huge (e.g., TF-IDF text, sparse tabular data) or when data is roughly linearly separable—fastest and lowest overfitting risk.
+* **RBF / Gaussian kernel:** Best default when features are modest, boundaries are curved/nonlinear, and you don't have strong domain structure. Tune `(C, gamma)` via cross-validation after scaling features!
+* **Polynomial kernel:** Useful when fixed-degree feature interactions matter (e.g., NLP bigrams/trigrams, vision).
+* Always validate kernel choice + hyperparameters empirically using CV on your task's target metric (`ROC-AUC`, `PR-AUC`, `F1`, etc.).
+
+</details>
+
+<details>
+
+<summary>[CITADEL] Binary Logistic Regression Formulation &amp; MLE Derivation</summary>
+
+Write down the probabilistic formulation of binary logistic regression and derive the log-likelihood function along with its gradient for Maximum Likelihood Estimation (MLE).
+
+**Answer**
+
+Linear regression outputs numbers from $$-\infty$$ to $$+\infty$$, which makes for terrible probabilities (predicting a `-0.4` or `1.7` probability of loan default tends to raise eyebrows!). Logistic regression fixes this by wrapping a linear score inside the logistic sigmoid function.
+
+**1. Model Formulation (Log-Odds &amp; Sigmoid)**
+
+For observation $$x_i \in \mathbb{R}^d$$ (including a constant `1` for intercept $$\beta_0$$) and binary label $$y_i \in \{0, 1\}$$, logistic regression assumes the log-odds (logit) is linear in $$x_i$$:
+
+$$\log \frac{P(y_i = 1 \mid x_i)}{1 - P(y_i = 1 \mid x_i)} = \beta^T x_i$$
+
+Solving for $$p_i = P(y_i = 1 \mid x_i, \beta)$$ gives the sigmoid probability:
+
+$$p_i = \sigma(\beta^T x_i) = \frac{1}{1 + e^{-\beta^T x_i}}, \qquad 1 - p_i = \frac{e^{-\beta^T x_i}}{1 + e^{-\beta^T x_i}} = \frac{1}{1 + e^{\beta^T x_i}}$$
+
+**2. Likelihood &amp; Log-Likelihood**
+
+Assuming $$N$$ independent Bernoulli observations, $$P(y_i \mid x_i, \beta) = p_i^{y_i}(1 - p_i)^{1 - y_i}$$. Multiplying across all $$N$$ points gives the likelihood $$L(\beta) = \prod_{i=1}^{N} p_i^{y_i}(1 - p_i)^{1 - y_i}$$. Taking logs turns the product into a concave sum:
+
+$$\ell(\beta) = \sum_{i=1}^{N} \Big[y_i \log p_i + (1 - y_i)\log(1 - p_i)\Big]$$
+
+(Equivalently, minimizing negative log-likelihood is minimizing **binary cross-entropy**!)
+
+**3. Gradient Derivation (Why It Looks So Clean)**
+
+Using the neat sigmoid derivative identity $$\frac{d\sigma(z)}{dz} = \sigma(z)(1 - \sigma(z))$$ and writing $$z_i = \beta^T x_i$$:
+
+$$\nabla_{\beta} \ell(\beta) = \sum_{i=1}^{N} \left[\frac{y_i}{p_i} - \frac{1 - y_i}{1 - p_i}\right] p_i(1 - p_i) x_i = \sum_{i=1}^{N} \big[y_i(1 - p_i) - (1 - y_i)p_i\big] x_i = \sum_{i=1}^{N} (y_i - p_i) x_i$$
+
+Setting $$\nabla_{\beta} \ell(\beta) = 0$$ has no closed-form solution (because $$p_i$$ is nonlinear in $$\beta$$), **but** $$\ell(\beta)$$ is strictly concave (with non-collinear data), so Gradient Ascent / Newton-Raphson / L-BFGS reliably climbs straight to the unique global maximum!
 
 </details>

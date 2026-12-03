@@ -87,3 +87,41 @@ Hyperopt is a Python library for serial and parallel optimization over awkward s
 ### Scikit-Optimize
 
 Scikit-Optimize is an open-source library for hyperparameter optimization in Python. It was developed by the team behind Scikit-learn. It’s relatively easy to use compared to other hyperparameter optimization libraries. It has sequential model-based optimization libraries known as Bayesian Hyperparameter Optimization (BHO). The advantage of BHO is that they find better model settings than random search in fewer iterations.
+
+## Questions
+
+<details>
+
+<summary>[UBER] Cross-Validation and Why We Use It</summary>
+
+Define the cross-validation process and explain the motivation behind using it when training machine learning models.
+
+**Answer**
+
+Imagine studying for an exam using *only* the practice test you accidentally memorized last night—you'd feel like a genius right up until question 1 of the real exam! That's what happens when a model is evaluated solely on its training data (or a single lucky train/validation split). **Cross-validation (CV)** fixes this by repeatedly testing how well your model generalizes to data it has never seen.
+
+**1. How $$k$$-Fold Cross-Validation Works Step by Step**
+
+1. **Hold out a final test set first** (never peek at it while tuning!).
+2. **Shuffle and partition** the remaining training dataset into $$k$$ roughly equal subsets called **folds** (commonly $$k = 5$$ or $$k = 10$$).
+3. **Iterate $$k$$ times:** In round $$j \in \{1, \dots, k\}$$:
+   * Train the model (including *all* preprocessing steps!) on the other $$k - 1$$ folds.
+   * Evaluate the metric (e.g., RMSE, Log-Loss, ROC-AUC) on the held-out fold $$j$$, producing score $$s_j$$.
+4. **Aggregate the scores:** Compute the mean and spread across all $$k$$ folds:
+
+$$\text{CV Score} = \frac{1}{k}\sum_{j=1}^{k} s_j, \qquad \text{SD} = \sqrt{\frac{1}{k - 1}\sum_{j=1}^{k}(s_j - \text{CV Score})^2}$$
+
+**2. Why Cross-Validation Matters**
+
+* **Catches overfitting early:** A model that memorizes training noise scores high on training data but drops sharply on held-out folds.
+* **Reduces split luck & uses data efficiently:** Instead of sacrificing 20% of a small dataset forever inside one fixed validation split, *every* sample gets to act as validation once and training $$k - 1$$ times—giving both lower variance estimates and stability diagnostics (high fold-to-fold SD warns your model is brittle!).
+* **Safe hyperparameter tuning:** Comparing Grid Search or Bayesian Optimization candidates via CV avoids picking hyperparameters that happened to get lucky on one single validation slice.
+
+**3. Variants & Common Interview Traps**
+
+* **Stratified $$k$$-Fold:** Preserves class proportions in every fold (essential for imbalanced classification!).
+* **Group $$k$$-Fold:** Keeps all rows for the same user/store/patient inside the same fold so you don't leak entity identity across train and validation.
+* **Time-Series Split:** Never randomly shuffle temporal data—always validate chronologically on future windows!
+* **Data-leakage trap:** Scalers, imputers, encoders, and feature selectors must be fit **strictly inside each training fold** (e.g., via `scikit-learn` `Pipeline`), never on the entire dataset beforehand!
+
+</details>

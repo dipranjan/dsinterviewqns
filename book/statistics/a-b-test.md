@@ -125,6 +125,37 @@ Let’s look at a few examples of the definitions that we just discussed.
 
 In A/B testing, it's crucial to be aware of these effects and implement appropriate mitigation strategies to ensure accurate and actionable results. Additionally, robust statistical analysis and a clear understanding of user behavior are essential for drawing meaningful conclusions from A/B tests.
 
+### Launch Decisions & Post-Launch Monitoring
+
+Getting a clean p-value at the end of an experiment feels like reaching the summit—until you realize real-world product decisions happen *after* the dashboard turns green. Here are three practical nuances interviewers love probing once the basic stats check out.
+
+#### 1. Novelty Effect vs. Long-Term Lift (and Primacy Bias)
+
+Short experiments (7–14 days) often mistake **initial curiosity** or **initial confusion** for permanent user value:
+
+* **Novelty Effect (False Positive Risk):** Curious users flock to a shiny new button, reaction icon, or feed module simply because it's new—temporarily inflating engagement before regressing back toward baseline once the novelty wears off.
+* **Primacy / Change-Aversion Effect (False Negative Risk):** Tenured power users build muscle memory around existing layouts. Even a genuinely cleaner redesign can temporarily dip metrics because long-time users feel disoriented before adapting.
+* **How to Diagnose True Long-Term Lift:**
+  * **Plot treatment lift by experiment day or week:** True product value stays flat or compounds over time; pure novelty decays toward zero.
+  * **Compare new users vs. tenured users:** New users have zero prior muscle memory, so if treatment lifts new users consistently while tenured users dip early and recover, primacy is likely at play. *Caution:* before generalizing from new users alone, verify they resemble your core audience (new signups in emerging markets often behave very differently from tenured cohorts in mature markets).
+
+#### 2. Launch Decision Tradeoffs (Beyond $$p < 0.05$$)
+
+Shipping an experiment is a **business and engineering decision**, not a mechanical reflex triggered whenever $$p < 0.05$$:
+
+* **Statistical vs. Practical Significance:** At consumer-internet scale (tens of millions of users), even a tiny $$0.02\%$$ lift can clear $$p < 0.01$$. Always compare the **effect size and confidence interval** against your **Minimum Detectable Effect (MDE)**—does the gain actually move the needle?
+* **Guardrail & Counter-Metric Tradeoffs:** When a primary metric improves while a guardrail degrades (e.g., higher ad revenue alongside lower retention or higher bounce rate), align with PMs and leadership on whether to **(a) ship as-is**, **(b) iterate to soften the downside** (e.g., better targeting or user controls), or **(c) kill the feature**.
+* **Hidden Deployment & Maintenance Costs:** Every shipped variant adds code complexity, potential edge-case bugs, and extra customer-support tickets from confused users. A marginal gain rarely justifies permanent engineering debt.
+* **Knowing When *Not* to A/B Test:** Skip formal A/B tests when you lack traffic (underpowered for months), lack isolation (e.g., a company-wide rebrand or logo change), lack engineering instrumentation, or lack plausible impact—and lean on user research, log analysis, or careful before-and-after evaluation instead.
+
+#### 3. Post-Launch A/B Holdout Groups
+
+Once stakeholders greenlight a launch, you don't always ship to 100% of users immediately. Instead, teams often keep a **small post-launch holdout group** (typically **1%–5%** of users) on the old experience for weeks or an entire quarter:
+
+* **Quantifying Long-Term Lift:** Holdouts reveal whether a winning 2-week test actually holds its gain over 60–90 days—or quietly fades once novelty evaporates.
+* **Measuring Cumulative Team Impact:** Growth and ranking teams often share a **quarterly team-wide holdout** so leadership can measure the combined causal impact of dozens of shipped experiments (especially when individual features interact).
+* **When *Not* to Keep a Holdout:** Never leave users in a holdout for **critical bug fixes, security patches, or Trust & Safety / harmful-content models**. Once an offline evaluation or short test confirms a safety classifier stops severe abuse without hurting healthy content, you ship to 100% immediately rather than knowingly leaving 2% of users unprotected.
+
 ### Case Study
 
 ([Source](https://towardsdatascience.com/cracking-a-b-testing-data-science-interviews-bc66e399b109))
