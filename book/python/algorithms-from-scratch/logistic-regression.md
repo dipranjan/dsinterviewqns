@@ -1,6 +1,12 @@
+---
+description: Implement logistic regression from scratch in Python using NumPy, sigmoid activation, binary cross-entropy gradients, and threshold classification.
+---
+
 # Logistic Regression
 
 
+
+Implementing logistic regression from scratch tests your ability to translate the sigmoid activation, binary cross-entropy gradient, and decision-threshold logic into clean NumPy code.
 
 ```python
 import numpy as np

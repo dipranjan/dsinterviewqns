@@ -1,3 +1,7 @@
+---
+description: Master SQL date and time functions for analytics interviews: DATE_TRUNC, DATEDIFF, DATEADD, EXTRACT, cohort grouping, and rolling time windows.
+---
+
 # Time
 
 {% hint style="info" %}

@@ -780,7 +780,7 @@ _&#x53;pace complexity: O(1)_. All operations are made in-place
 
 <summary>[SALESFORCE] Interpolation</summary>
 
-![](../.gitbook/assets/image.png)
+![to check if odd element count is 1 and rest all even diagram in Basics](../.gitbook/assets/image.png)
 
 **Answer**
 
@@ -820,7 +820,7 @@ print(interporlate(75))
 
 <summary>[SALESFORCE] Prison Problem</summary>
 
-<img src="../.gitbook/assets/image (1).png" alt="" data-size="original">
+<img src="../.gitbook/assets/image (1).png" alt="to check if odd element count is 1 and rest all even diagram in Basics" data-size="original">
 
 **Answer**
 
@@ -2301,3 +2301,11 @@ assert abs(station[0] - 1.0) < 1e-5 and abs(station[1] - 1.0) < 1e-5
 * **Space Complexity:** $$O(1)$$ auxiliary space.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Python Data Manipulation](data-manipulation.md)
+* [Data Structures & Algorithms](data-structures-and-algorithms.md)
+* [Python Theoretical Questions](theoretical.md)

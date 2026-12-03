@@ -1,4 +1,10 @@
+---
+description: Practice Python statistics and probability coding interview questions: bootstrapping, Monte Carlo simulation, sampling, and hypothesis testing.
+---
+
 # Statistics
+
+Python statistics coding questions combine probability, random sampling, bootstrapping, and numerical simulation to verify statistical intuition in code.
 
 ## Questions
 
@@ -165,7 +171,7 @@ plot_output(10000)
 
 ```
 
-![](<../.gitbook/assets/image (4).png>)
+![Statistics - Questions: image (4](<../.gitbook/assets/image (4).png>)
 
 </details>
 
@@ -353,3 +359,11 @@ print({c: round(draws.count(c) / len(draws), 3) for c in ["A", "B", "C", "D"]})
 * **Space Complexity:** $$O(k)$$, independent of weight precision or the number of draws.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Probability Basics](../statistics/probability-basics.md)
+* [Central Limit Theorem](../statistics/central-limit-theorem.md)
+* [Python Data Manipulation](data-manipulation.md)

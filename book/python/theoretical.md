@@ -1,4 +1,10 @@
+---
+description: Review Python theoretical interview questions: built-in types, mutability, GIL, generators, decorators, memory management, and OOP concepts.
+---
+
 # Theoretical
+
+Python theoretical interviews assess your understanding of core language internals, including built-in data structures, mutability, memory management, iterators, decorators, and concurrency.
 
 <details>
 

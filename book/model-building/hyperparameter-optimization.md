@@ -1,3 +1,7 @@
+---
+description: Learn hyperparameter optimization for ML interviews: Grid Search, Random Search, Bayesian optimization, Hyperband, and nested cross-validation.
+---
+
 # Hyperparameter Optimization
 
 While building a machine learning model, many design choices need to be made as in how to define the model architecture. For example what should be the depth of my Decision Tree, how many trees should be present in my Random Forest, how many layers should be there in my Meural network, so on and so forth.
@@ -125,3 +129,11 @@ $$\text{CV Score} = \frac{1}{k}\sum_{j=1}^{k} s_j, \qquad \text{SD} = \sqrt{\fra
 * **Data-leakage trap:** Scalers, imputers, encoders, and feature selectors must be fit **strictly inside each training fold** (e.g., via `scikit-learn` `Pipeline`), never on the entire dataset beforehand!
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Bias/Variance Tradeoff](../algorithms/bias-variance-tradeoff.md)
+* [Tree-Based Approaches](../algorithms/tree-based-approaches.md)
+* [Algorithms Overview](../algorithms/overview.md)

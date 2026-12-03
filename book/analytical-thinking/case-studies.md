@@ -1,3 +1,7 @@
+---
+description: Practice end-to-end data science case studies covering marketplace pricing, churn prediction, search ranking, fraud detection, and experiment design.
+---
+
 # Case Studies
 
 Data scientists don't ship SQL queries or isolated models in a vacuum—they solve messy, end-to-end business problems alongside Product Managers, Engineers, and Finance partners. That's why top tech firms and quantitative funds save their trickiest round for **open-ended case studies** (or **take-home data challenges**), testing whether you can connect product sense, statistics, machine learning, and engineering judgment into one coherent narrative.
@@ -381,3 +385,11 @@ Significant drift triggers **scheduled or automated retraining** (in practice, h
     3. **The "creepy" over-personalization effect:** If recommendations become *eerily* hyper-specific too abruptly, users feel tracked (fueling the classic *"Instagram is listening to my mic!"* reaction) and pull back.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Business Scenarios](business-scenarios.md)
+* [Industry Application](industry-application.md)
+* [Recommender Systems](../algorithms/recommender-systems.md)

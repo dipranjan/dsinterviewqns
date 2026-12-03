@@ -1,3 +1,7 @@
+---
+description: Master Excel data manipulation for analyst interviews: XLOOKUP, VLOOKUP, INDEX-MATCH, PivotTables, conditional aggregation, and Power Query.
+---
+
 # Data Manipulation
 
 {% hint style="info" %}
@@ -12,7 +16,7 @@ Can you write a formula to generate the SUM of all digits in a cell?
 
 **Answer**
 
-![](<../.gitbook/assets/image5 (5).png>)
+![Data Manipulation: image5 (5](<../.gitbook/assets/image5 (5).png>)
 
 To use when you are sure that there are only digits in the column:
 
@@ -49,7 +53,7 @@ This is a 3-part question:
 
 **Answer**
 
-![](<../.gitbook/assets/image6 (3).png>)
+![Data Manipulation: image6 (3](<../.gitbook/assets/image6 (3).png>)
 
 You can check for duplicates using:
 

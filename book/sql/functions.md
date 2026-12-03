@@ -1,3 +1,7 @@
+---
+description: Learn SQL scalar, aggregate, and string functions plus stored procedures and user-defined functions for data engineering and analyst interviews.
+---
+
 # Functions & Stored Proc
 
 {% hint style="info" %}

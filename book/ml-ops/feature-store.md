@@ -1,3 +1,7 @@
+---
+description: Understand ML feature stores in production: online vs. offline serving, feature consistency, training-serving skew, and point-in-time joins.
+---
+
 # Feature Store
 
 Many machine learning and AI models work best on summaries of raw data called _features_. These features structure information into a form that makes it easier to train algorithms.

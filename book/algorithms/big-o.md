@@ -1,3 +1,7 @@
+---
+description: Learn Big O notation, time and space complexity, and asymptotic analysis for common data structures and machine learning algorithms in DS interviews.
+---
+
 # Big O
 
 Big O notation also called Landau's symbol, is a symbolism used in complexity theory, computer science, and mathematics to describe the asymptotic behavior of functions. Basically, it tells you how fast a function grows or declines.
@@ -53,7 +57,7 @@ The following are some of the most common Big-O functions:
 
 <table data-header-hidden><thead><tr><th width="208"></th><th></th></tr></thead><tbody><tr><td><strong>Name</strong></td><td><strong>Big O</strong></td></tr><tr><td>Constant</td><td><span class="math">O(c)</span></td></tr><tr><td>Linear</td><td><span class="math">O(n)</span></td></tr><tr><td>Quadratic</td><td><span class="math">O(n^2)</span></td></tr><tr><td>Cubic</td><td><span class="math">O(n^3)</span></td></tr><tr><td>Exponential</td><td><span class="math">O(2^n)</span></td></tr><tr><td>Logarithmic</td><td><span class="math">O(log(n))</span></td></tr><tr><td>Log Linear</td><td><span class="math">O(nlog(n))</span></td></tr></tbody></table>
 
-<figure><img src="../.gitbook/assets/image16.png" alt=""><figcaption><p>n is the input size and c is a positive constant</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image16.png" alt="n is the input size and c is a positive constant"><figcaption><p>n is the input size and c is a positive constant</p></figcaption></figure>
 
 ### Analogy
 
@@ -70,10 +74,10 @@ This is what the concept of asymptotic runtime, or big $$O$$ time, means. We cou
 * Electronic Transfer: $$O(s)$$, where $$s$$ is the size of the file. This means that the time to transfer the file increases linearly with the size of the file. (Yes, this is a bit of a simplification, but that's okay for these purposes)
 * Airplane Transfer: $$O(1)$$ with respect to the size of the file. As the size of the file increases, it won't take any longer to get the file to your friend. The time is constant.
 
-<figure><img src="../.gitbook/assets/image17.PNG" alt=""><figcaption><p>No matter how big the constant is and how slow the linear increase is, linear will at some point surpass the constant.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image17.PNG" alt="No matter how big the constant is and how slow the linear increase is, linear will at some point surpass the constant."><figcaption><p>No matter how big the constant is and how slow the linear increase is, linear will at some point surpass the constant.</p></figcaption></figure>
 
 There are many more runtimes than this. Some of the most common ones are $$O(log N),O(N log N), O(N), O(N^2), O(2^N)$$. There's no fixed list of possible runtimes, though. You can also have multiple variables in your runtime. For example, the time to paint a fence that's $$w$$ meters wide and $$h$$ meters high could be described as $$O(wh)$$. If you needed $$p$$ layers of paint, then you could say that the time is $$O(whp)$$.
 
 #### Big O of DS Algorithms
 
-<figure><img src="../.gitbook/assets/image15.png" alt=""><figcaption><p>Big O of some of the popular Machine Learning Algorithms</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image15.png" alt="Big O of some of the popular Machine Learning Algorithms"><figcaption><p>Big O of some of the popular Machine Learning Algorithms</p></figcaption></figure>

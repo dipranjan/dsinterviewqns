@@ -5,7 +5,6 @@ description: The journey of the book so far
 # Log
 
 **Month of Dec, 2026**
-
 * Added `5` new pages and `~150` new interview problems & conceptual sections across `20` pages (with detailed step-by-step solutions and formulas):
   * **New Pages:** [Case Studies](analytical-thinking/case-studies.md) (`7` multi-round cases), [Dimensionality Reduction & PCA](algorithms/dimensionality-reduction.md), [Recommender Systems](algorithms/recommender-systems.md), [Database & Distributed Design](sql/database-design.md), and [Data Structures & Algorithms](python/data-structures-and-algorithms.md)
   * **Probability & Statistics:** Added Markov Chains, Law of Total Probability, Conditional Independence, Joint/Marginal PDFs, Z vs. t tests, Chi-Squared tests, Power/CI, Post-Launch Holdouts, and `50` Q&As across [Probability Basics](statistics/probability-basics.md), [Probability Distribution](statistics/probability-distribution.md), [Hypothesis Testing](statistics/hypothesis-testing.md), and [A/B Test](statistics/a-b-test.md)

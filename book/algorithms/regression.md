@@ -1,14 +1,20 @@
+---
+description: Master regression algorithms for data science interviews: linear regression, OLS assumptions, multicollinearity, Ridge/Lasso regularization, and SVR.
+---
+
 # Regression
+
+Regression models predict continuous target values from input features by learning functional relationships and minimizing prediction error. This chapter covers linear regression assumptions, ordinary least squares, regularization (Ridge and Lasso), feature selection, and support vector regression.
 
 ## Linear Regression
 
-<figure><img src="../.gitbook/assets/image8.png" alt=""><figcaption><p><a href="https://xkcd.com/605/">Source</a></p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image8.png" alt="Linear Regression diagram in Regression"><figcaption><p><a href="https://xkcd.com/605/">Source</a></p></figcaption></figure>
 
 $$Y = b_0 + b_1 * x_1 + b_2 * x_2 + \epsilon$$
 
 The idea is to find the line or plane which best fits the data. Collectively, $$b_0, b_1, b_2$$ are called regression coefficients. $$\epsilon$$ is the error term, the part of $$Y$$ the regression model is unable to explain.
 
-<figure><img src="../.gitbook/assets/image2 (2).png" alt=""><figcaption><p><a href="https://www.shutterstock.com/image-illustration/annotated-diagram-explaining-components-graph-showing-1406041139">Source</a></p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image2 (2).png" alt="Linear Regression diagram in Regression"><figcaption><p><a href="https://www.shutterstock.com/image-illustration/annotated-diagram-explaining-components-graph-showing-1406041139">Source</a></p></figcaption></figure>
 
 1. **Loss Function:** The loss function in linear regression quantifies how well the model's predictions match the actual target values. In linear regression, the most common loss function is the Mean Squared Error (MSE). The MSE calculates the average squared difference between the predicted values and the actual target values for all data points.
 2. **Optimization Criterion:** The optimization criterion is the goal of finding the best-fitting line (or hyperplane in higher dimensions) that minimizes the chosen loss function. In the case of linear regression, the goal is to find the coefficients (slope and intercept) of the linear equation that minimize the MSE. This involves adjusting the coefficients to minimize the overall squared difference between the predicted and actual values.
@@ -38,7 +44,7 @@ Now once you have the model fit, next come the metrics to measure how good the f
 
     Penalized regression is similar in spirit to AIC. Instead of explicitly searching through a discrete set of models, the model-fitting equation incorporates a constraint that penalizes the model for too many variables (parameters). Rather than eliminating predictor variables entirely — as with stepwise, forward, and backward selection — penalized regression applies the penalty by reducing coefficients, in some cases to near zero. Common penalized regression methods are ridge regression and lasso regression. Regularization is nothing but adding a penalty term to the objective function and control the model complexity using that penalty term. It can be used for many machine learning Algorithms. Both Ridge and Lasso regression uses $$L2$$ and $$L1$$ regularizations.
 
-<figure><img src="../.gitbook/assets/image23.png" alt=""><figcaption><p><a href="https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks">Source</a></p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image23.png" alt="Feature selection diagram in Regression"><figcaption><p><a href="https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks">Source</a></p></figcaption></figure>
 
 {% hint style="info" %}
 Ridge brings the coefficients close to $$0$$ but not exactly to $$0$$ which results in the model retaining all the features. Lasso on the other hand brings the coefficients to $$0$$ hence results in reduced features. Lasso shrinks the coefficients by same amount whereas Ridge shrinks them by same proportion.
@@ -68,7 +74,7 @@ One very important point to remember is that Generalized Linear Regression is ca
 
 OLS is a stats model, which will help us in identifying the more significant features that can has an influence on the output. OLS model in python is executed as: lm = smf.ols(formula = 'Sales \~ am+constant', data = data).fit() lm.conf\_int() lm.summary() And we get the output as below
 
-<figure><img src="../.gitbook/assets/image (27).png" alt=""><figcaption><p>The higher the t-value for the feature, the more significant the feature is to the output variable. And also, the p-value plays a rule in rejecting the Null hypothesis(Null hypothesis stating the features has zero significance on the target variable.). If the p-value is less than 0.05(95% confidence interval) for a feature, then we can consider the feature to be significant.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (27).png" alt="The higher the t-value for the feature, the more significant the feature is to the output variable. And also, the p-value pla"><figcaption><p>The higher the t-value for the feature, the more significant the feature is to the output variable. And also, the p-value plays a rule in rejecting the Null hypothesis(Null hypothesis stating the features has zero significance on the target variable.). If the p-value is less than 0.05(95% confidence interval) for a feature, then we can consider the feature to be significant.</p></figcaption></figure>
 
 ### Diagnostics: Heteroscedasticity & Q-Q Plots
 
@@ -115,7 +121,7 @@ In simple linear regression, try to minimize the error rate. But in SVR, we try 
 
 Our best fit line is the one where the hyperplane has the maximum number of points. We are trying to do here is trying to decide a decision boundary at ‘e’ distance from the original hyperplane such that data points closest to the hyperplane or the support vectors are within that boundary line.
 
-<figure><img src="../.gitbook/assets/image (28).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (28).png" alt="SVR (Support Vector Regression) diagram in Regression"><figcaption></figcaption></figure>
 
 ## Non-Linear Regression
 
@@ -535,3 +541,12 @@ $$\operatorname{Var}(\hat{\beta} \mid X) = (X^T X)^{-1} X^T (\sigma^2 I) X (X^T 
 * **Sample size intuition:** Doubling sample size roughly doubles $$X^T X$$, shrinking coefficient variance by half and standard errors by $$\frac{1}{\sqrt{2}}$$.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Bias/Variance Tradeoff](bias-variance-tradeoff.md)
+* [Classification](classification.md)
+* [Linear Regression from Scratch](../python/algorithms-from-scratch/linear-regression.md)
+* [Feature Scaling](../model-building/data/scaling.md)

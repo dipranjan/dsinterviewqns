@@ -56,4 +56,4 @@ Let’s look into how one would interact with a Vector Database:
 
 Some popular Vector Databases: Qdrant, Pinecone, Weviate, Milvus, Faiss, Vespa.
 
-<figure><img src="../.gitbook/assets/image (22).png" alt=""><figcaption><p>(<a href="https://www.linkedin.com/feed/update/urn:li:activity:7092611326891470849/">Source</a>)</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (22).png" alt="Source"><figcaption><p>(<a href="https://www.linkedin.com/feed/update/urn:li:activity:7092611326891470849/">Source</a>)</p></figcaption></figure>

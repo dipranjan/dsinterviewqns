@@ -1,3 +1,7 @@
+---
+description: Comprehensive Pandas cheat sheet for data manipulation interviews: DataFrames, filtering, groupby, merging, pivoting, and missing data handling.
+---
+
 # Pandas
 
 {% embed url="https://pandas.pydata.org/Pandas_Cheat_Sheet.pdf" %}

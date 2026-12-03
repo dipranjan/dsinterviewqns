@@ -1,3 +1,7 @@
+---
+description: Understand the bias-variance tradeoff in machine learning: underfitting vs. overfitting, MSE decomposition, regularization, and interview Q&A.
+---
+
 # Bias/Variance Tradeoff
 
 ## Bias
@@ -46,7 +50,7 @@ Finding the right balance between bias and variance is crucial. You want a model
 
 In essence, the bias-variance tradeoff reminds us that while we aim to minimize both bias and variance, there's often a tradeoff between the two. The goal is to find the "sweet spot" where the model generalizes well to new data while still capturing the essential patterns in the training data.
 
-<figure><img src="../.gitbook/assets/image24.png" alt=""><figcaption><p><a href="https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks">📖Source</a></p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image24.png" alt="📖Source"><figcaption><p><a href="https://stanford.edu/~shervine/teaching/cs-229/cheatsheet-machine-learning-tips-and-tricks">📖Source</a></p></figcaption></figure>
 
 ## Questions
 
@@ -111,7 +115,7 @@ Suppose we collect a set of observations $$(\{x_i, y_i\}_{i=1}^n)$$, the predict
 
 If we consider different values of $$k$$, we can observe the trade-off between bias and variance.
 
-<img src="../.gitbook/assets/KNN vs bias var.png" alt="" data-size="original">
+<img src="../.gitbook/assets/KNN vs bias var.png" alt="Bias Variance Tradeoff - Questions: KNN vs bias var" data-size="original">
 
 As $$k$$ increases, we have a more stable model, i.e., smaller variance, however, the bias is also increased. As $$k$$ decreases, the bias also decreases, but the model is less stable. Formally, the prediction error (at a given target point $$x_0$$) can be broken into three parts: the irreducible error, the bias squared, and variance.$$[\begin{aligned} E\Big[ \big( Y - \widehat f(x_0) \big)^2 \Big] &= E \Big[ \big( Y - f(x_0) + f(x_0) - E[\widehat f(x_0)] + E[\widehat f(x_0)] - \widehat f(x_0) \big)^2 \Big] \\ &= E \Big[ \big( Y - f(x_0) \big)^2 \Big] + E \Big[ \big(f(x_0) - E[\widehat f(x_0)] \big)^2 \Big] + E\Big[ \big(E[\widehat f(x_0)] - \widehat f(x_0) \big)^2 \Big] + \text{Cross Terms}\\ &= \underbrace{E\Big[ ( Y - f(x_0))^2 \big]}_{\text{Irreducible Error}} + \underbrace{\Big(f(x_0) - E[\widehat f(x_0)]\Big)^2}_{\text{Bias}^2} + \underbrace{E\Big[ \big(\widehat f(x_0) - E[\widehat f(x_0)] \big)^2 \Big]}_{\text{Variance}} \end{aligned}]$$
 
@@ -155,3 +159,12 @@ Writing $$Y - \hat{f}(x) = \big(f(x) - \mathbb{E}[\hat{f}(x)]\big) + \big(\mathb
 
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Algorithms Overview](overview.md)
+* [Regression](regression.md)
+* [Tree-Based Approaches](tree-based-approaches.md)
+* [Hyperparameter Optimization](../model-building/hyperparameter-optimization.md)

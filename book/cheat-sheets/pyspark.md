@@ -1,3 +1,7 @@
+---
+description: PySpark cheat sheet for big data interviews: RDDs, Spark DataFrames, transformations vs. actions, partitioning, joins, and window functions.
+---
+
 # Pyspark
 
 

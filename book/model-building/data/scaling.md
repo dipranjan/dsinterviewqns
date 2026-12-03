@@ -1,3 +1,7 @@
+---
+description: Understand feature scaling for machine learning interviews: standardization vs. min-max normalization, robust scaling, and when scaling matters.
+---
+
 # Scaling
 
 **Feature scaling is a method used to standardize the range of independent variables or features of data. In data processing, it is also known as data normalization and is generally performed during the data preprocessing step.**
@@ -33,3 +37,11 @@ x^{\prime} = \frac{x}{\Vert x \Vert}
 $$
 
 In some applications (e.g. Histogram features) it can be more practical to use the L1 norm (i.e., Manhattan Distance, City-Block Length or Taxicab Geometry) of the feature vector. This is especially important if in the following learning steps the Scalar Metric is used as a distance measure.
+
+---
+
+## Related Chapters
+
+* [Regression](../../algorithms/regression.md)
+* [Clustering](../../algorithms/clustering.md)
+* [Outlier Handling](outlier.md)

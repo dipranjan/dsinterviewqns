@@ -1,4 +1,10 @@
+---
+description: Implement linear regression from scratch in Python using NumPy, MSE cost function, and gradient descent for machine learning coding interviews.
+---
+
 # Linear Regression
+
+Implementing linear regression from scratch demonstrates mastery of vectorized NumPy operations, mean squared error optimization, and gradient descent updates without high-level ML libraries.
 
 The formula: $$y^{\wedge} = wx+b$$
 
@@ -88,4 +94,4 @@ if __name__ == "__main__":
     plt.show()
 ```
 
-<figure><img src="../../.gitbook/assets/image (37).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../.gitbook/assets/image (37).png" alt="Linear Regression diagram in Linear Regression"><figcaption></figcaption></figure>

@@ -142,3 +142,11 @@ Cold start hits every recommender in two flavors—missing user history and miss
 * **Explore–Exploit Allocation (Multi-Armed Bandits):** Pure greedy ranking creates a "rich-get-richer" trap where new items never get impressions to earn collaborative data. Reserve a small exploration budget (using **Thompson Sampling** or **UCB**, where items with high uncertainty get an exploration bonus) to surface promising new releases to targeted seed audiences, gather unbiased CTR/completion feedback, and smoothly hand off to collaborative filtering once interaction counts cross a confidence threshold.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Dimensionality Reduction & PCA](dimensionality-reduction.md)
+* [Clustering](clustering.md)
+* [Case Studies](../analytical-thinking/case-studies.md)

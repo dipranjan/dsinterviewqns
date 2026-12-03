@@ -534,3 +534,11 @@ def quicksort(arr: list[int]) -> list[int]:
 assert mergesort([5, 4, 13, 10, 7, 1]) == [1, 4, 5, 7, 10, 13]
 assert quicksort([11, -2, 5, 3, 6, 8, -7, 0, 4]) == [-7, -2, 0, 3, 4, 5, 6, 8, 11]
 ```
+
+---
+
+## Related Chapters
+
+* [Big O Complexity](../algorithms/big-o.md)
+* [Python Basics](basics.md)
+* [Python Theoretical Questions](theoretical.md)

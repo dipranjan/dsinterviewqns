@@ -1,4 +1,10 @@
+---
+description: Practice Power BI interview questions on DAX calculated columns vs. measures, row context vs. filter context, star schema modeling, and optimization.
+---
+
 # Problems
+
+Power BI interviews focus on DAX evaluation context, star-schema data modeling, Power Query transformations, and report performance tuning. Practice the core conceptual and scenario-based questions below.
 
 <details>
 

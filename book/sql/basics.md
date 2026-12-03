@@ -1,3 +1,7 @@
+---
+description: Master SQL fundamentals for data science interviews: SELECT, WHERE, GROUP BY, HAVING, DISTINCT, order of execution, and core query patterns.
+---
+
 # Basics
 
 {% hint style="info" %}
@@ -130,3 +134,10 @@ Can you tell the difference between T-SQL and PL SQL
 | Provides WAITFOR construct to wait for a certain period of elapsed time.                                                                                             | No such direct construct in P/L SQL.                                                                                       |
 | No support for Arrays.                                                                                                                                               | Supports Arrays.                                                                                                           |
 
+---
+
+## Related Chapters
+
+* [SQL Joins](joins.md)
+* [SQL Window Functions](windows-functions.md)
+* [SQL Practice Problems](problems.md)

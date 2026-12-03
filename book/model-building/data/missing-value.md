@@ -1,3 +1,7 @@
+---
+description: Handle missing data in ML interviews: MCAR, MAR, and MNAR mechanisms, mean/median imputation, KNN imputation, MICE, and tree-based native handling.
+---
+
 # Missing Value
 
 [📖Source](https://www.analyticsvidhya.com/blog/2016/01/guide-data-exploration/)
@@ -36,3 +40,11 @@ There are many standard practices of dealing with missing data-
 
     * KNN algorithm is very time-consuming in analyzing large database. It searches through all the dataset looking for the most similar instances.
     * Choice of k-value is very critical. Higher value of k would include attributes which are significantly different from what we need whereas lower value of k implies missing out of significant attributes.
+
+---
+
+## Related Chapters
+
+* [Outlier Handling](outlier.md)
+* [Feature Scaling](scaling.md)
+* [Sampling](sampling.md)

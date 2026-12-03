@@ -1,4 +1,10 @@
+---
+description: Practice Python and Pandas data manipulation interview problems: bucketization, rolling aggregations, group-by transforms, and DataFrame reshaping.
+---
+
 # Data Manipulation
+
+Data manipulation interviews test your fluency with Pandas, NumPy, and Python data structures for cleaning, reshaping, grouping, and aggregating tabular datasets under time constraints.
 
 ### Questions
 
@@ -423,3 +429,11 @@ fact_events.head()
 ```
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Python Basics](basics.md)
+* [Python Statistics](statistics.md)
+* [Pandas Cheat Sheet](../cheat-sheets/pandas.md)

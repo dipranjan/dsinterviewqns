@@ -1,3 +1,7 @@
+---
+description: Ace product sense and business scenario interviews: metric definition, root-cause diagnosis, funnel analysis, experimentation, and trade-off frameworks.
+---
+
 # Business Scenarios
 
 Product-sense interviews aren't a mystical talent you're either born with or doomed to fail—they're a structured conversation. The best mindset is to pretend you already got the job and are brainstorming over coffee with a friendly Product Manager: ask clarifying questions first, anchor everything to how the product creates user value and makes money, and think out loud in clear, bite-sized steps.
@@ -782,3 +786,11 @@ Slack is a B2B SaaS collaboration hub—not a solo consumer app—so engagement 
 * **Cohort slicing:** Always track these indicators **by signup/onboarding cohort, company size, and account tier**—aggregate DAU can look flat due to new enterprise signups while older mid-market cohorts are quietly bleeding out.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Case Studies](case-studies.md)
+* [Industry Application](industry-application.md)
+* [A/B Testing](../statistics/a-b-test.md)

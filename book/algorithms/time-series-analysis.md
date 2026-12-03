@@ -1,8 +1,12 @@
+---
+description: Prepare for time series data science interviews: stationarity, ADF test, ARIMA, seasonal decomposition, exponential smoothing, and forecasting metrics.
+---
+
 # Time Series Analysis
 
 **Reference:** [📖Explanation](https://nbviewer.jupyter.org/github/Yorko/mlcourse_open/blob/master/jupyter_english/topic09_time_series/topic9_part1_time_series_python.ipynb)
 
-<figure><img src="../.gitbook/assets/image14.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image14.png" alt="Time Series Analysis diagram in Time Series Analysis"><figcaption></figcaption></figure>
 
 A time series is simply a series of data points ordered in time. In a time series, time is often the independent variable and the goal is usually to make a forecast for the future.
 
@@ -203,7 +207,7 @@ Stationarity is important because, in its absence, a model describing the data w
 
 Looking at the time series plots below, you can notice how the mean and variance of any given segment of time would do a good job representing the whole stationary time series but a relatively poor job representing the whole non-stationary time series. For instance, the mean of the non-stationary time series is much lower from $$600<t<800$$ and its variance is much higher in this range than in the range from $$200<t<400$$.
 
-<img src="../.gitbook/assets/image20.png" alt="" data-size="original">
+<img src="../.gitbook/assets/image20.png" alt="Time Series Analysis illustration" data-size="original">
 
 What quantities are we typically interested in when we perform statistical analysis on a time series? We want to know
 
@@ -323,7 +327,7 @@ Obviously, there's no connection whatever between the two series. Clearly neithe
 
 But look at the sort of correlations you get between pairs of coins:
 
-<img src="../.gitbook/assets/image21.png" alt="" data-size="original">
+<img src="../.gitbook/assets/image21.png" alt="Time Series Analysis illustration" data-size="original">
 
 If I didn't tell you what those were, and you took any pair of those series by themselves, those would be impressive correlations would they not?
 
@@ -364,7 +368,7 @@ Describe in details how State Space Model and Kalman Filtering are used in Time 
 
 A state space model (SSM) is a time series model in which the time series $$Y_t$$ is interpreted as the result of a noisy observation of a stochastic process $$X_t$$. The values of the variables $$X_t$$ and $$Y_t$$ can be continuous (scalar or vector) or discrete. Graphically, an SSM is represented as follows:
 
-<img src="../.gitbook/assets/image22.png" alt="" data-size="original">
+<img src="../.gitbook/assets/image22.png" alt="Time Series Analysis illustration" data-size="original">
 
 SSMs belong to the realm of Bayesian inference, and they have been successfully applied in many fields to solve a broad range of problems. It is usually assumed that the state process $$X_t$$ is Markovian. The most well studied SSM is the Kalman filter, for which the processes above are linear and the sources of randomness are Gaussian.
 

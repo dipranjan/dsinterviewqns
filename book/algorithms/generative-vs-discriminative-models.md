@@ -1,8 +1,12 @@
+---
+description: Compare generative vs. discriminative models in machine learning: Naive Bayes, LDA, logistic regression, joint vs. conditional probability, and interview Q&A.
+---
+
 # Generative vs Discriminative Models
 
 Machine learning models can be classified into two types of models – Discriminative and Generative models. In simple words, a discriminative model makes predictions on the unseen data based on conditional probability and can be used either for classification or regression problem statements. On the contrary, a generative model focuses on the distribution of a dataset to return a probability for a given example.
 
-<figure><img src="../.gitbook/assets/image7.png" alt=""><figcaption><p>This essentially summarizes Generative vs Discriminative Models (<a href="https://dataisutopia.com/blog/discremenet-generative-models/">Source)</a></p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image7.png" alt="This essentially summarizes Generative vs Discriminative Models ( Source"><figcaption><p>This essentially summarizes Generative vs Discriminative Models (<a href="https://dataisutopia.com/blog/discremenet-generative-models/">Source)</a></p></figcaption></figure>
 
 ## Discriminative Models
 

@@ -1,6 +1,12 @@
+---
+description: Review Excel fundamentals for data interviews: cell referencing, logical formulas, text functions, filtering, sorting, and practical spreadsheet problems.
+---
+
 # Excel Basics
 
-<figure><img src="../.gitbook/assets/image1 (4).png" alt=""><figcaption></figcaption></figure>
+Excel remains a staple tool for quick exploratory analysis, financial modeling, and take-home business assessments. This chapter reviews foundational spreadsheet concepts, lookup formulas, and hands-on interview problems.
+
+<figure><img src="../.gitbook/assets/image1 (4).png" alt="Excel Basics diagram in Excel Basics"><figcaption></figcaption></figure>
 
 ***
 
@@ -12,7 +18,7 @@
 
 From the source below can you find the Revenue the specified account?
 
-<img src="../.gitbook/assets/image2 (6).png" alt="" data-size="original">
+<img src="../.gitbook/assets/image2 (6).png" alt="Excel Basics illustration" data-size="original">
 
 **Answer**
 
@@ -30,7 +36,7 @@ This can be solved with a simple VLOOKUP
 
 From the source below can you find the Customer Number corresponding to the Account Name?
 
-![](<../.gitbook/assets/image3 (1).png>)
+![Excel Basics - Questions: image3 (1](<../.gitbook/assets/image3 (1).png>)
 
 **Answer**
 
@@ -46,7 +52,7 @@ VLOOKUP won't work as Customer Num is to the LEFT of the Account Name. We need I
 
 <summary>Total Revenue</summary>
 
-From the source below can you find the total revenue per sales rep? ![](../.gitbook/assets/image4.png)
+From the source below can you find the total revenue per sales rep? ![Excel Basics illustration](../.gitbook/assets/image4.png)
 
 **Answer**
 

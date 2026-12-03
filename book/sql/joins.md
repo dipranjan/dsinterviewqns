@@ -1,3 +1,7 @@
+---
+description: Master SQL JOINs for data science interviews: INNER, LEFT, RIGHT, FULL OUTER, CROSS, and SELF joins with NULL handling and Venn-diagram examples.
+---
+
 # Joins
 
 {% hint style="info" %}
@@ -6,7 +10,7 @@ Since solving any reasonable SQL problem requires a combination of all the topic
 
 Joins are best explained using Venn diagrams
 
-<figure><img src="../.gitbook/assets/image1 (3).png" alt=""><figcaption><p>TSQL JOIN Types, <a href="https://stevestedman.com/2015/05/tsql-join-types-poster-version-4-1/">Reference</a></p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image1 (3).png" alt="TSQL JOIN Types, Reference"><figcaption><p>TSQL JOIN Types, <a href="https://stevestedman.com/2015/05/tsql-join-types-poster-version-4-1/">Reference</a></p></figcaption></figure>
 
 Remember that in case of multiple joins each single join produces a **single derived table** that is then joined to the next table and so on.
 
@@ -55,3 +59,11 @@ on a.PersonId = b.PersonID
 ```
 
 </details>
+
+---
+
+## Related Chapters
+
+* [SQL Basics](basics.md)
+* [SQL Window Functions](windows-functions.md)
+* [SQL Practice Problems](problems.md)

@@ -1,3 +1,7 @@
+---
+description: Prepare for SQL database design and distributed data interviews: normalization, star vs. snowflake schemas, sharding, partitioning, and CAP theorem.
+---
+
 # Database Design & Distributed Data
 
 When most folks picture data science, they imagine sleek neural nets and fancy dashboards—not arguing over whether a table belongs in Third Normal Form. Yet in real-world jobs (especially at startups or lean analytics teams), data scientists regularly design schemas, tune sluggish tables, and reason about distributed storage. Knowing how databases work under the hood will save you from writing queries that accidentally melt a production cluster—and it shows up frequently in interviews!
@@ -371,3 +375,11 @@ At Google scale, a single database server won't survive billions of daily search
    * **ACID vs. BASE:** Exact real-time synchronization across replicas slows writes down. For search trend analytics, **eventual consistency (BASE)** with asynchronous replication and periodic batch rollups keeps write latency tiny while staying plenty accurate.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [SQL Indexes](index.md)
+* [SQL Performance Tuning](performance-tuning.md)
+* [SQL Practice Problems](problems.md)

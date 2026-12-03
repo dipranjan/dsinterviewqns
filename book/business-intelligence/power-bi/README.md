@@ -2,7 +2,7 @@
 description: Overview of Power BI and its core components.
 ---
 
-# ⚠ Power BI
+# Power BI
 
 Power BI is a technology-driven business intelligence tool provided by Microsoft for analyzing and visualizing raw data to present actionable information. It combines business analytics, data visualization, and best practices that help an organization to make data-driven decisions. In February 2019, [Gartner](https://start.paloaltonetworks.com/2019-gartner-mq-for-firewalls) confirmed Microsoft as Leader in the "_2019 Gartner Magic Quadrant for Analytics and Business Intelligence Platform_" as a result of the capabilities of the Power BI platform.
 

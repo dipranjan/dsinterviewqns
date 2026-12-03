@@ -1,3 +1,7 @@
+---
+description: Practice real SQL interview problems with step-by-step solutions covering window functions, self-joins, retention cohorts, and complex aggregations.
+---
+
 # Problems
 
 {% hint style="info" %}
@@ -664,7 +668,7 @@ where p.price > c.avg_trans_price
 
 Given the following tables:
 
-![](<../.gitbook/assets/image (29).png>)
+![Problems: image (29](<../.gitbook/assets/image (29).png>)
 
 Where
 
@@ -686,23 +690,23 @@ Write queries to produce the following:
 
 1. When did each experiment start? Use the first instance of an experiment assignment to either test or control for an experiment to equate to when the experiment started. Results should look like:
 
-![](<../.gitbook/assets/image (30).png>)
+![Problems: image (30](<../.gitbook/assets/image (30).png>)
 
 2. How long did each experiment last, expressed in days? Assume the last instance of an experiment assignment to test or control for an experiment to equate to when the experiment ended. Results should look like:
 
-![](<../.gitbook/assets/image (31).png>)
+![Problems: image (31](<../.gitbook/assets/image (31).png>)
 
 3. How many users are in test and control for each experiment? Result should look like:
 
-![](<../.gitbook/assets/image (32).png>)
+![Problems: image (32](<../.gitbook/assets/image (32).png>)
 
 4. What is the conversion rate by experiment assignment for each experiment? A conversion is any user for whom there is a subscription start event in addition to the trial start event (all users have a trial start event). If a user is in multiple experiments at the same time, it’s ok to count them towards the conversion rate of each experiment. We also want to only return one row per experiment. Result should look like:
 
-![](<../.gitbook/assets/image (33).png>)
+![Problems: image (33](<../.gitbook/assets/image (33).png>)
 
 5\) For each experiment\_id, rank and list first 3 user\_ids who subscribed to the product. Output should look like:
 
-![](<../.gitbook/assets/image (34).png>)
+![Problems: image (34](<../.gitbook/assets/image (34).png>)
 
 </details>
 

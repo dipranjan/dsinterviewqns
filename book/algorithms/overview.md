@@ -14,7 +14,7 @@ These are the building blocks of any learning algorithm. Some algorithms were de
 
 A common overview of different algorithms is given below:
 
-<figure><img src="../.gitbook/assets/algo overview.png" alt=""><figcaption><p>Overview of Different Algorithms (<a href="https://learn.microsoft.com/en-us/azure/machine-learning/algorithm-cheat-sheet">Source</a>) (<a href="https://scikit-learn.org/stable/tutorial/machine_learning_map/">Source</a>)</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/algo overview.png" alt="Overview of Different Algorithms ( Source ) ( Source"><figcaption><p>Overview of Different Algorithms (<a href="https://learn.microsoft.com/en-us/azure/machine-learning/algorithm-cheat-sheet">Source</a>) (<a href="https://scikit-learn.org/stable/tutorial/machine_learning_map/">Source</a>)</p></figcaption></figure>
 
 ### Optimization Criterion
 
@@ -72,13 +72,13 @@ In the context of optimization problems, such as those encountered in machine le
      * Requires smarter optimization toolkits: careful initialization (e.g., Xavier/He), momentum or adaptive optimizers (Adam), learning-rate schedules, and stochastic noise to wiggle out of flat regions.
      * Classic examples: **Multi-layer Neural Networks**, **Gaussian Mixture Models (EM)**, and **K-Means clustering**.
 
-<figure><img src="../.gitbook/assets/image (6).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (6).png" alt="Convexity vs. Non-Convexity diagram in Overview"><figcaption></figcaption></figure>
 
 ### Optimizers
 
 Optimizers are algorithms used in data science and machine learning to adjust the parameters of a model during training to minimize the error or loss function. Each optimizer has its own way of updating these parameters, and they come with their own advantages and disadvantages.
 
-<figure><img src="../.gitbook/assets/56201contours_evaluation_optimizers.gif" alt=""><figcaption><p>(<a href="https://www.analyticsvidhya.com/blog/2021/10/a-comprehensive-guide-on-deep-learning-optimizers/">Source</a>)</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/56201contours_evaluation_optimizers.gif" alt="Source"><figcaption><p>(<a href="https://www.analyticsvidhya.com/blog/2021/10/a-comprehensive-guide-on-deep-learning-optimizers/">Source</a>)</p></figcaption></figure>
 
 Here are some common optimizers explained in simple terms with their pros and cons:
 
@@ -229,3 +229,13 @@ Why doesn't this chaotic single-point shortcut wander off a cliff?
 * **Escaping Saddle Points & Better Generalization:** The built-in sampling variance nudges parameters off saddle points and shallow sharp minima. (Just remember to decay the learning rate $$\eta_t$$—or use mini-batches—so the parameters settle calmly near the minimum instead of bouncing around forever!)
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Bias/Variance Tradeoff](bias-variance-tradeoff.md)
+* [Regression](regression.md)
+* [Classification](classification.md)
+* [Tree-Based Approaches](tree-based-approaches.md)
+* [Hyperparameter Optimization](../model-building/hyperparameter-optimization.md)

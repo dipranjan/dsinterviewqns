@@ -1,4 +1,8 @@
-# ⚠️ Clustering
+---
+description: Explore unsupervised clustering algorithms for DS interviews: K-Means, hierarchical clustering, DBSCAN, GMMs, elbow method, and silhouette score.
+---
+
+# Clustering
 
 Clustering analysis is a method used in unsupervised machine learning to group similar data points together in a dataset. Its primary objective is to identify inherent patterns or structures within the data without any prior labels. Here's a summary of the different types of clustering along with their pros and cons:
 
@@ -37,7 +41,7 @@ Clustering analysis is a method used in unsupervised machine learning to group s
 
 Each type of clustering algorithm has its own strengths and weaknesses, making them suitable for different types of datasets and applications. Choosing the appropriate clustering method depends on factors such as the nature of the data, the desired number of clusters, and computational resources available.
 
-<figure><img src="../.gitbook/assets/image (8).png" alt=""><figcaption><p>(<a href="https://www.linkedin.com/newsletters/the-ai-vanguard-7043488558778626048/">Source</a>)</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (8).png" alt="Source"><figcaption><p>(<a href="https://www.linkedin.com/newsletters/the-ai-vanguard-7043488558778626048/">Source</a>)</p></figcaption></figure>
 
 ## K-Means Intuition & Choosing $$k$$
 
@@ -334,3 +338,11 @@ Because there is no closed-form solution when summing inside a logarithm, parame
 3. _(Practical safeguard):_ Standardize features first, add small diagonal regularization ($$\Sigma_k + \epsilon I$$) so rare clusters don't collapse to singular matrices, and monitor whether "rare" actually means a legitimate VIP purchase rather than fraud!
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Dimensionality Reduction & PCA](dimensionality-reduction.md)
+* [Anomaly Detection](anomaly-detection.md)
+* [Feature Scaling](../model-building/data/scaling.md)

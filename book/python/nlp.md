@@ -1,4 +1,10 @@
+---
+description: Solve Python NLP coding interview questions: term frequency, n-grams, text preprocessing, tokenization, and string similarity algorithms.
+---
+
 # NLP
+
+Python NLP coding interviews evaluate string processing, tokenization, n-gram counting, term-frequency scoring, and text normalization without relying on heavy external abstractions.
 
 <details>
 

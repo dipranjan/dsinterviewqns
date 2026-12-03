@@ -1,3 +1,7 @@
+---
+description: Understand SQL database indexes for interviews: B-tree vs. hash indexes, clustered vs. non-clustered indexes, covering indexes, and trade-offs.
+---
+
 # Index
 
 An index is a disk-based structure linked to a table or view that facilitates quicker row retrieval. A table or view’s table or view’s columns are used to create keys in an index. These keys are kept in a structure (B-tree) that enables SQL Server to quickly and effectively locate the row or rows that correspond to the key values.
@@ -15,3 +19,10 @@ An index is a disk-based structure linked to a table or view that facilitates qu
 | A Clustered index is a type of index in which table records are physically reordered to match the index. | A Non-Clustered index is a special type of index in which the logical order of the index does not match the physical stored order of the rows on the disk. |
 | The size of The primary clustered index is large.                                                        | The size of the non-clustered index is compared relativelyThe composite is smaller.                                                                        |
 | Primary Keys of the table by default are clustered indexes.                                              | The composite key when used with unique constraints of the table act as the non-clustered index.                                                           |
+
+---
+
+## Related Chapters
+
+* [SQL Performance Tuning](performance-tuning.md)
+* [Database Design & Distributed Data](database-design.md)

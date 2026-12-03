@@ -74,7 +74,7 @@ UCV/LCV $$= 36 \pm 2.17 * \frac{4}{\sqrt{49}} = 37.24 \text{ and } 34.76$$
 
 Now as the sample mean $$34.5$$ is not between UCV and LCV hence we reject the null hypothesis.
 
-<figure><img src="../.gitbook/assets/image10.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image10.png" alt="Hypothesis Testing illustration"><figcaption></figcaption></figure>
 
 Now let's solve it using the $$p$$-value method:
 
@@ -90,7 +90,7 @@ As $$p$$-value is $$< \alpha$$ so, we reject null-hypothesis.
 
 ### Errors in Hypothesis Testing
 
-<figure><img src="../.gitbook/assets/image11.png" alt=""><figcaption><p>Types of Error in Hypothesis Testing (<a href="https://www.sixsigmadaily.com/type-i-and-type-ii-errors-in-hypothesis-testing/">SOURCE</a>)</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image11.png" alt="Types of Error in Hypothesis Testing ( SOURCE"><figcaption><p>Types of Error in Hypothesis Testing (<a href="https://www.sixsigmadaily.com/type-i-and-type-ii-errors-in-hypothesis-testing/">SOURCE</a>)</p></figcaption></figure>
 
 ### Types of Test
 
@@ -509,3 +509,12 @@ So the standard error is $$\text{SE}(\hat{p}) = \sqrt{\frac{p(1 - p)}{n}}$$.
 * **Small-sample / extreme-**$$p$$ **trap:** If $$k = 0$$ or $$k = n$$ (say $$3$$ heads in $$3$$ flips, $$\hat{p} = 1$$), the Wald formula collapses to $$1 \pm 0$$ (zero width!). For small $$n$$ or extreme proportions, use the **Wilson score interval** or exact **Clopper-Pearson** binomial interval instead.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [A/B Testing](a-b-test.md)
+* [Central Limit Theorem](central-limit-theorem.md)
+* [Probability Distributions](probability-distribution.md)
+* [Bayesian vs. Frequentist Reasoning](bayesian-vs-frequentist-reasoning.md)

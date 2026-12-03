@@ -1,4 +1,10 @@
-# ⚠ Industry Application
+---
+description: Study real-world data science industry applications and lessons learned from Zillow, Netflix, Uber, Airbnb, and e-commerce ML systems.
+---
+
+# Industry Application
+
+Industry application interviews test how machine learning, experimentation, and analytics create measurable business value—and where real-world systems fail. Explore case studies across proptech, streaming, marketplaces, and consumer tech.
 
 <details>
 

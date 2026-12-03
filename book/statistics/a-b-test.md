@@ -1,6 +1,12 @@
-# ⚠ A/B test
+---
+description: Comprehensive A/B testing guide for data science interviews: hypothesis setup, sample size, statistical power, guardrail metrics, and peeking traps.
+---
+
+# A/B Test
 
 
+
+A/B testing is the gold standard for causal product experimentation in data science, comparing a control experience against a treatment variant using randomized assignment and statistical hypothesis testing.
 
 ```mermaid
 flowchart TD
@@ -72,7 +78,7 @@ We should also understand a few key terms in A/B testing before diving in:
 
 Let’s look at a few examples of the definitions that we just discussed.
 
-<figure><img src="https://cdn-images-1.medium.com/max/1200/1*zqEgwqJVfYbo05LJub-Scw.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="https://cdn-images-1.medium.com/max/1200/1*zqEgwqJVfYbo05LJub-Scw.png" alt="A B Test - Metrics: 1*zqEgwqJVfYbo05LJub Scw"><figcaption></figcaption></figure>
 
 ### **Effects**
 
@@ -413,3 +419,12 @@ Divide total required samples ($$2N$$ for a 50/50 split) by daily eligible traff
 * **Consider Bayesian Methods:** Compute posterior probabilities such as $$P(\text{lift} > 0 \mid \text{data})$$ and expected loss, which support continuous monitoring without fixed-horizon p-value inflation.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Hypothesis Testing](hypothesis-testing.md)
+* [Central Limit Theorem](central-limit-theorem.md)
+* [Bayesian vs. Frequentist Reasoning](bayesian-vs-frequentist-reasoning.md)
+* [Business Scenarios & Product Sense](../analytical-thinking/business-scenarios.md)

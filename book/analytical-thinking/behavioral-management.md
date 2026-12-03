@@ -1,4 +1,10 @@
+---
+description: Prepare for data science behavioral and management interviews with STAR-method frameworks for conflict resolution, stakeholder alignment, and leadership.
+---
+
 # Behavioral/Management
+
+Behavioral and management interviews evaluate how you handle ambiguity, resolve technical disagreements, influence stakeholders, and lead data science initiatives. Use the STAR (Situation, Task, Action, Result) framework to structure clear, impact-focused answers.
 
 <details>
 

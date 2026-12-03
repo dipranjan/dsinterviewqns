@@ -26,7 +26,7 @@ Looking at the table we see just 1 case of Three Heads, but 3 cases of Two Heads
 
 And this is what becomes the **probability distribution.**
 
-<figure><img src="../.gitbook/assets/image2 (4).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image2 (4).png" alt="Random Variable diagram in Probability Distribution"><figcaption></figcaption></figure>
 
 **Frequency distribution** comes from actually doing the experiment $$n$$ number of times as $$n->\infty$$ the shape comes closer and closer to the Probability distribution
 
@@ -41,7 +41,7 @@ Now depending on the problem type one can choose the corresponding distribution 
 
 Some common types of probability distribution are as follows:
 
-<figure><img src="../.gitbook/assets/image3 (4).png" alt=""><figcaption><p>Types of Probability Distribution</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image3 (4).png" alt="Types of Probability Distribution"><figcaption><p>Types of Probability Distribution</p></figcaption></figure>
 
 ## Normal (Gaussian) Distribution
 
@@ -80,7 +80,7 @@ Measures of central tendencies are measures, which help you describe a populatio
 * **Median:** the value, which divides the population in two half
 * **Mode:** the most frequent value in a population
 
-<figure><img src="../.gitbook/assets/image4 (4).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image4 (4).png" alt="Measure of Central Tendency diagram in Probability Distribution"><figcaption></figcaption></figure>
 
 ### Measure of Dispersion
 
@@ -92,20 +92,20 @@ Measures of dispersion reveal how is the population distributed around the measu
 * **Variance:** The average of the squared differences from the Mean.
 * **Standard Deviation:** is square root of Variance
 
-<figure><img src="../.gitbook/assets/image5 (3).png" alt=""><figcaption><p>2 Distribution with different standard deviation</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/image5 (3).png" alt="2 Distribution with different standard deviation"><figcaption><p>2 Distribution with different standard deviation</p></figcaption></figure>
 
 ### Measure to describe shape of distribution
 
 * **Skewness:** Skewness is a measure of the asymmetry. Negatively skewed curve has a long left tail and vice versa.
 * **Kurtosis:** Kurtosis is a measure of the “peaked ness”. Distributions with higher peaks have positive kurtosis and vice-versa
 
-<figure><img src="../.gitbook/assets/image6 (2).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image6 (2).png" alt="Measure to describe shape of distribution diagram in Probability Distribution"><figcaption></figcaption></figure>
 
 ### Box Plots
 
 Box plots are one of the easiest and most intuitive way to understand distributions. They show mean, median, quartiles and Outliers on single plot.
 
-<figure><img src="../.gitbook/assets/image7 (2).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image7 (2).png" alt="Box Plots diagram in Probability Distribution"><figcaption></figcaption></figure>
 
 ## Unbiased Estimator
 
@@ -1007,3 +1007,11 @@ $$-nv + \sum_{i=1}^{n}(x_i - \bar{x})^2 = 0 \implies \hat{\sigma}^2_{\text{MLE}}
 Nope! Because $$\bar{x}$$ hugs the sample slightly closer than the true unknown $$\mu$$, dividing by $$n$$ systematically _underestimates_ the true variance: $$\mathbb{E}[\hat{\sigma}^2_{\text{MLE}}] = \frac{n-1}{n}\sigma^2$$. Using Bessel's correction ($$\frac{1}{n-1}$$) gives the unbiased sample variance $$s^2$$!
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Probability Basics](probability-basics.md)
+* [Central Limit Theorem](central-limit-theorem.md)
+* [Hypothesis Testing](hypothesis-testing.md)

@@ -1,3 +1,7 @@
+---
+description: Optimize SQL query performance for interviews: avoiding SELECT *, index usage, sargable predicates, CTE vs. temp tables, and execution plans.
+---
+
 # Performance Tuning
 
 ([Source](https://www.c-sharpcorner.com/UploadFile/ff2f08/tips-to-improve-sql-database-performance/))
@@ -172,3 +176,11 @@ A Trigger is always a part of a DML statement (INSERT, UPDATE or DELETE) and cal
 #### 27. Estimate the Hash Joins
 
 Hash joins are used for many types of set matching operations such as inner join, outer join (left, right and full), intersection and union. In the absence of an index, a Hash Join is the best option. Evaluate the execution plan if you have many of hash joins to determine CPU usage.
+
+---
+
+## Related Chapters
+
+* [SQL Indexes](index.md)
+* [Database Design & Distributed Data](database-design.md)
+* [SQL Window Functions](windows-functions.md)

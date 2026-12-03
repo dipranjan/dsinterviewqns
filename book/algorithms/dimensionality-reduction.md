@@ -160,3 +160,11 @@ PCA looks effortless in `scikit-learn` (`PCA(n_components=10).fit_transform(X)`)
    * Squaring deviations means extreme outliers pull principal axes toward themselves (consider robust PCA or outlier clipping first), and purely non-linear relationships won't be captured by flat linear rotations.
 
 </details>
+
+---
+
+## Related Chapters
+
+* [Clustering](clustering.md)
+* [Feature Scaling](../model-building/data/scaling.md)
+* [Algorithms Overview](overview.md)
