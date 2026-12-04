@@ -5,7 +5,7 @@ description: The journey of the book so far
 # Log
 
 **Month of Dec, 2026**
-* Curated `136` new interview questions with step-by-step verified solutions, formulas, and runnable Python/SQL examples across `29` pages (sourced and rewritten from `Extremesarova/data-science-resources#interview-preparation`, excluding *The Data Science Interview Book*):
+* Curated `136` new interview questions:
   * **Generative AI & NLP (`31` Qs):** [LLMs](generative-ai/llms.md) (`10`), [Vector Database](generative-ai/vector-database.md) (`5`), [Transformers](nlp/transformers.md) (`7`), [Lexical Processing](nlp/lexical-processing.md) (`5`), and [Syntactic Processing](nlp/syntactic-processing.md) (`4`)
   * **Neural Networks & Deep Learning (`15` Qs):** [Neural Network](neural-network/neural-network.md) (`10`, including CNNs, Detection/NMS/mAP, Mixed Precision, AdamW) and [Recurrent Neural Network](neural-network/recurrent-neural-network.md) (`5`)
   * **Model Building, Data Prep & MLOps (`25` Qs):** [Missing Value](model-building/data/missing-value.md) (`3`), [Outlier](model-building/data/outlier.md) (`3`), [Scaling](model-building/data/scaling.md) (`3`), [Sampling](model-building/data/sampling.md) (`4`), [Categorical Variable](model-building/data/categorical-variable.md) (`3`), [Hyperparameter Optimization](model-building/hyperparameter-optimization.md) (`4`), and [MLOps Overview](ml-ops/overview.md) (`5`)
