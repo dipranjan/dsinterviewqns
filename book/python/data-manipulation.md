@@ -1,5 +1,5 @@
 ---
-description: Practice Python and Pandas data manipulation interview problems: bucketization, rolling aggregations, group-by transforms, and DataFrame reshaping.
+description: "Practice Python and Pandas data manipulation interview problems: bucketization, rolling aggregations, group-by transforms, and DataFrame reshaping."
 ---
 
 # Data Manipulation

@@ -1,5 +1,5 @@
 ---
-description: Concise Keras cheat sheet for deep learning interviews: Sequential and Functional APIs, layers, optimizers, loss functions, callbacks, and training.
+description: "Concise Keras cheat sheet for deep learning interviews: Sequential and Functional APIs, layers, optimizers, loss functions, callbacks, and training."
 ---
 
 # Keras

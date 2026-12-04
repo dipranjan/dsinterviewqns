@@ -1,5 +1,5 @@
 ---
-description: Master NLP syntactic processing: POS tagging, Hidden Markov Models, Viterbi decoding, constituency parsing, dependency parsing, and CRF concepts.
+description: "Master NLP syntactic processing: POS tagging, Hidden Markov Models, Viterbi decoding, constituency parsing, dependency parsing, and CRF concepts."
 ---
 
 # Syntactic Processing

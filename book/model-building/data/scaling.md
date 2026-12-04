@@ -1,5 +1,5 @@
 ---
-description: Understand feature scaling for machine learning interviews: standardization vs. min-max normalization, robust scaling, and when scaling matters.
+description: "Understand feature scaling for machine learning interviews: standardization vs. min-max normalization, robust scaling, and when scaling matters."
 ---
 
 # Scaling

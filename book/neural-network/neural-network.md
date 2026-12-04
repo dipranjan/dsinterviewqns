@@ -1,5 +1,5 @@
 ---
-description: Master neural networks for deep learning interviews: perceptrons, activation functions, forward propagation, backpropagation, and vanishing gradients.
+description: "Master neural networks for deep learning interviews: perceptrons, activation functions, forward propagation, backpropagation, and vanishing gradients."
 ---
 
 # Neural Network

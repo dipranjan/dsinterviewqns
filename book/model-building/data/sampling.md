@@ -1,5 +1,5 @@
 ---
-description: Master sampling techniques for imbalanced datasets and surveys: stratified sampling, SMOTE, random oversampling, undersampling, and bootstrap.
+description: "Master sampling techniques for imbalanced datasets and surveys: stratified sampling, SMOTE, random oversampling, undersampling, and bootstrap."
 ---
 
 # Sampling

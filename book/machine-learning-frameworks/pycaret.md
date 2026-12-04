@@ -1,5 +1,5 @@
 ---
-description: Overview of PyCaret for rapid machine learning prototyping: automated data preprocessing, model comparison, hyperparameter tuning, and deployment.
+description: "Overview of PyCaret for rapid machine learning prototyping: automated data preprocessing, model comparison, hyperparameter tuning, and deployment."
 ---
 
 # PyCaret

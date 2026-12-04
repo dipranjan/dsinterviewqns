@@ -1,5 +1,5 @@
 ---
-description: Regular expressions (RegEx) cheat sheet for data cleaning and NLP interviews: character classes, quantifiers, lookaheads, groups, and anchors.
+description: "Regular expressions (RegEx) cheat sheet for data cleaning and NLP interviews: character classes, quantifiers, lookaheads, groups, and anchors."
 ---
 
 # RegEx

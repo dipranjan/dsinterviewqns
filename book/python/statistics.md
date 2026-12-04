@@ -1,5 +1,5 @@
 ---
-description: Practice Python statistics and probability coding interview questions: bootstrapping, Monte Carlo simulation, sampling, and hypothesis testing.
+description: "Practice Python statistics and probability coding interview questions: bootstrapping, Monte Carlo simulation, sampling, and hypothesis testing."
 ---
 
 # Statistics

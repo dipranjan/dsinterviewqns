@@ -1,5 +1,5 @@
 ---
-description: Explore unsupervised clustering algorithms for DS interviews: K-Means, hierarchical clustering, DBSCAN, GMMs, elbow method, and silhouette score.
+description: "Explore unsupervised clustering algorithms for DS interviews: K-Means, hierarchical clustering, DBSCAN, GMMs, elbow method, and silhouette score."
 ---
 
 # Clustering

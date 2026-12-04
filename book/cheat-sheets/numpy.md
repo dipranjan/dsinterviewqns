@@ -1,5 +1,5 @@
 ---
-description: Essential NumPy cheat sheet for data science interviews: array creation, broadcasting, indexing, slicing, linear algebra, and vectorized operations.
+description: "Essential NumPy cheat sheet for data science interviews: array creation, broadcasting, indexing, slicing, linear algebra, and vectorized operations."
 ---
 
 # NumPy

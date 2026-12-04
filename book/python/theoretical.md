@@ -1,5 +1,5 @@
 ---
-description: Review Python theoretical interview questions: built-in types, mutability, GIL, generators, decorators, memory management, and OOP concepts.
+description: "Review Python theoretical interview questions: built-in types, mutability, GIL, generators, decorators, memory management, and OOP concepts."
 ---
 
 # Theoretical

@@ -1,5 +1,5 @@
 ---
-description: Master Excel data manipulation for analyst interviews: XLOOKUP, VLOOKUP, INDEX-MATCH, PivotTables, conditional aggregation, and Power Query.
+description: "Master Excel data manipulation for analyst interviews: XLOOKUP, VLOOKUP, INDEX-MATCH, PivotTables, conditional aggregation, and Power Query."
 ---
 
 # Data Manipulation

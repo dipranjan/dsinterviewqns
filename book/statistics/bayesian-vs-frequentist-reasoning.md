@@ -1,5 +1,5 @@
 ---
-description: Compare Bayesian vs. frequentist statistics for DS interviews: priors, posteriors, credible vs. confidence intervals, p-values, and A/B testing.
+description: "Compare Bayesian vs. frequentist statistics for DS interviews: priors, posteriors, credible vs. confidence intervals, p-values, and A/B testing."
 ---
 
 # Bayesian vs Frequentist Reasoning

@@ -1,5 +1,5 @@
 ---
-description: Learn NLP lexical processing for interviews: Zipf's law, tokenization, stemming, lemmatization, stop words, TF-IDF, and phonetic Soundex matching.
+description: "Learn NLP lexical processing for interviews: Zipf's law, tokenization, stemming, lemmatization, stop words, TF-IDF, and phonetic Soundex matching."
 ---
 
 # Lexical Processing

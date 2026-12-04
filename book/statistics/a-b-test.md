@@ -1,5 +1,5 @@
 ---
-description: Comprehensive A/B testing guide for data science interviews: hypothesis setup, sample size, statistical power, guardrail metrics, and peeking traps.
+description: "Comprehensive A/B testing guide for data science interviews: hypothesis setup, sample size, statistical power, guardrail metrics, and peeking traps."
 ---
 
 # A/B Test

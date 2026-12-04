@@ -1,5 +1,5 @@
 ---
-description: Master data visualization best practices for interviews: chart selection, visual encoding, avoiding misleading axes, and executive dashboard design.
+description: "Master data visualization best practices for interviews: chart selection, visual encoding, avoiding misleading axes, and executive dashboard design."
 ---
 
 # Visualization

@@ -1,5 +1,5 @@
 ---
-description: Learn Git version control essentials for data science teams: branching strategies, pull requests, merge conflict resolution, and reproducible workflows.
+description: "Learn Git version control essentials for data science teams: branching strategies, pull requests, merge conflict resolution, and reproducible workflows."
 ---
 
 # GIT

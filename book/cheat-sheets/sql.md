@@ -1,5 +1,5 @@
 ---
-description: SQL cheat sheet for data science interviews: SELECT, JOINs, GROUP BY, HAVING, window functions, CTEs, subqueries, and date aggregations.
+description: "SQL cheat sheet for data science interviews: SELECT, JOINs, GROUP BY, HAVING, window functions, CTEs, subqueries, and date aggregations."
 ---
 
 # SQL

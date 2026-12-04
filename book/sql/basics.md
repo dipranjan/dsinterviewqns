@@ -1,5 +1,5 @@
 ---
-description: Master SQL fundamentals for data science interviews: SELECT, WHERE, GROUP BY, HAVING, DISTINCT, order of execution, and core query patterns.
+description: "Master SQL fundamentals for data science interviews: SELECT, WHERE, GROUP BY, HAVING, DISTINCT, order of execution, and core query patterns."
 ---
 
 # Basics

@@ -1,5 +1,5 @@
 ---
-description: Learn tree-based machine learning models: Decision Trees, Gini vs. entropy, Random Forests, bagging, AdaBoost, Gradient Boosting, and XGBoost.
+description: "Learn tree-based machine learning models: Decision Trees, Gini vs. entropy, Random Forests, bagging, AdaBoost, Gradient Boosting, and XGBoost."
 ---
 
 # Tree based approaches

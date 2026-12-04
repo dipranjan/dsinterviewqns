@@ -1,5 +1,5 @@
 ---
-description: Understand SQL database indexes for interviews: B-tree vs. hash indexes, clustered vs. non-clustered indexes, covering indexes, and trade-offs.
+description: "Understand SQL database indexes for interviews: B-tree vs. hash indexes, clustered vs. non-clustered indexes, covering indexes, and trade-offs."
 ---
 
 # Index

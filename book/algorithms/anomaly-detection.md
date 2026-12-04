@@ -1,5 +1,5 @@
 ---
-description: Master anomaly detection for data science interviews: Z-score, IQR, Isolation Forest, Local Outlier Factor, one-class SVM, and evaluation strategies.
+description: "Master anomaly detection for data science interviews: Z-score, IQR, Isolation Forest, Local Outlier Factor, one-class SVM, and evaluation strategies."
 ---
 
 # Anomaly Detection

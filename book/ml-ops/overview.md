@@ -1,5 +1,5 @@
 ---
-description: Master MLOps concepts for data science interviews: CI/CD for ML, model registries, drift monitoring, shadow deployments, and feature pipelines.
+description: "Master MLOps concepts for data science interviews: CI/CD for ML, model registries, drift monitoring, shadow deployments, and feature pipelines."
 ---
 
 # Overview

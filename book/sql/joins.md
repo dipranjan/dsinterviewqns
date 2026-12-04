@@ -1,5 +1,5 @@
 ---
-description: Master SQL JOINs for data science interviews: INNER, LEFT, RIGHT, FULL OUTER, CROSS, and SELF joins with NULL handling and Venn-diagram examples.
+description: "Master SQL JOINs for data science interviews: INNER, LEFT, RIGHT, FULL OUTER, CROSS, and SELF joins with NULL handling and Venn-diagram examples."
 ---
 
 # Joins

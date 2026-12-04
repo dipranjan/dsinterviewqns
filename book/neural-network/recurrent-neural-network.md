@@ -1,5 +1,5 @@
 ---
-description: Understand Recurrent Neural Networks (RNNs) for sequence modeling: BPTT, vanishing gradients, LSTMs, GRUs, and sequence-to-sequence architectures.
+description: "Understand Recurrent Neural Networks (RNNs) for sequence modeling: BPTT, vanishing gradients, LSTMs, GRUs, and sequence-to-sequence architectures."
 ---
 
 # Recurrent Neural Network

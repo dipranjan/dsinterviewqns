@@ -1,5 +1,5 @@
 ---
-description: Review Excel fundamentals for data interviews: cell referencing, logical formulas, text functions, filtering, sorting, and practical spreadsheet problems.
+description: "Review Excel fundamentals for data interviews: cell referencing, logical formulas, text functions, filtering, sorting, and practical spreadsheet problems."
 ---
 
 # Excel Basics

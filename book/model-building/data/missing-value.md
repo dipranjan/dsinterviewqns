@@ -1,5 +1,5 @@
 ---
-description: Handle missing data in ML interviews: MCAR, MAR, and MNAR mechanisms, mean/median imputation, KNN imputation, MICE, and tree-based native handling.
+description: "Handle missing data in ML interviews: MCAR, MAR, and MNAR mechanisms, mean/median imputation, KNN imputation, MICE, and tree-based native handling."
 ---
 
 # Missing Value

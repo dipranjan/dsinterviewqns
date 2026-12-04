@@ -1,5 +1,5 @@
 ---
-description: R basics cheat sheet for statistical computing interviews: vectors, data frames, tidyverse syntax, factors, apply functions, and base plotting.
+description: "R basics cheat sheet for statistical computing interviews: vectors, data frames, tidyverse syntax, factors, apply functions, and base plotting."
 ---
 
 # R Basics

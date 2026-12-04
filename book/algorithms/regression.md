@@ -1,5 +1,5 @@
 ---
-description: Master regression algorithms for data science interviews: linear regression, OLS assumptions, multicollinearity, Ridge/Lasso regularization, and SVR.
+description: "Master regression algorithms for data science interviews: linear regression, OLS assumptions, multicollinearity, Ridge/Lasso regularization, and SVR."
 ---
 
 # Regression

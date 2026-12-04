@@ -1,5 +1,5 @@
 ---
-description: Master classification algorithms for data science interviews: logistic regression, log-loss, ROC-AUC, precision-recall, confusion matrix, and SVMs.
+description: "Master classification algorithms for data science interviews: logistic regression, log-loss, ROC-AUC, precision-recall, confusion matrix, and SVMs."
 ---
 
 # Classification

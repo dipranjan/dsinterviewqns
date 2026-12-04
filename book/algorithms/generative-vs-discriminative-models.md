@@ -1,5 +1,5 @@
 ---
-description: Compare generative vs. discriminative models in machine learning: Naive Bayes, LDA, logistic regression, joint vs. conditional probability, and interview Q&A.
+description: "Compare generative vs. discriminative models in machine learning: Naive Bayes, LDA, logistic regression, joint vs. conditional probability, and interview Q&A."
 ---
 
 # Generative vs Discriminative Models

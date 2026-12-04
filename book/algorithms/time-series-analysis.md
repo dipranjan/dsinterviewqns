@@ -1,5 +1,5 @@
 ---
-description: Prepare for time series data science interviews: stationarity, ADF test, ARIMA, seasonal decomposition, exponential smoothing, and forecasting metrics.
+description: "Prepare for time series data science interviews: stationarity, ADF test, ARIMA, seasonal decomposition, exponential smoothing, and forecasting metrics."
 ---
 
 # Time Series Analysis

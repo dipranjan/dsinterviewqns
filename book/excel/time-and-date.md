@@ -1,5 +1,5 @@
 ---
-description: Learn Excel date and time functions for analytics interviews: DATEDIF, EOMONTH, NETWORKDAYS, DATEVALUE, and time-series reporting formulas.
+description: "Learn Excel date and time functions for analytics interviews: DATEDIF, EOMONTH, NETWORKDAYS, DATEVALUE, and time-series reporting formulas."
 ---
 
 # Time and Date

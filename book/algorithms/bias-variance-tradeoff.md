@@ -1,5 +1,5 @@
 ---
-description: Understand the bias-variance tradeoff in machine learning: underfitting vs. overfitting, MSE decomposition, regularization, and interview Q&A.
+description: "Understand the bias-variance tradeoff in machine learning: underfitting vs. overfitting, MSE decomposition, regularization, and interview Q&A."
 ---
 
 # Bias/Variance Tradeoff

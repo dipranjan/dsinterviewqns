@@ -1,5 +1,5 @@
 ---
-description: Ace product sense and business scenario interviews: metric definition, root-cause diagnosis, funnel analysis, experimentation, and trade-off frameworks.
+description: "Ace product sense and business scenario interviews: metric definition, root-cause diagnosis, funnel analysis, experimentation, and trade-off frameworks."
 ---
 
 # Business Scenarios

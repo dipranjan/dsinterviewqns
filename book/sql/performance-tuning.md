@@ -1,5 +1,5 @@
 ---
-description: Optimize SQL query performance for interviews: avoiding SELECT *, index usage, sargable predicates, CTE vs. temp tables, and execution plans.
+description: "Optimize SQL query performance for interviews: avoiding SELECT *, index usage, sargable predicates, CTE vs. temp tables, and execution plans."
 ---
 
 # Performance Tuning

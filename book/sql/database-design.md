@@ -1,5 +1,5 @@
 ---
-description: Prepare for SQL database design and distributed data interviews: normalization, star vs. snowflake schemas, sharding, partitioning, and CAP theorem.
+description: "Prepare for SQL database design and distributed data interviews: normalization, star vs. snowflake schemas, sharding, partitioning, and CAP theorem."
 ---
 
 # Database Design & Distributed Data

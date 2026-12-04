@@ -1,5 +1,5 @@
 ---
-description: Understand ML feature stores in production: online vs. offline serving, feature consistency, training-serving skew, and point-in-time joins.
+description: "Understand ML feature stores in production: online vs. offline serving, feature consistency, training-serving skew, and point-in-time joins."
 ---
 
 # Feature Store

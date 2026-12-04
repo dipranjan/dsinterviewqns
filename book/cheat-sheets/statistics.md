@@ -1,5 +1,5 @@
 ---
-description: Probability and statistics cheat sheet for DS interviews: distributions, Bayes' theorem, expectation, variance, hypothesis tests, and p-values.
+description: "Probability and statistics cheat sheet for DS interviews: distributions, Bayes' theorem, expectation, variance, hypothesis tests, and p-values."
 ---
 
 # Statistics

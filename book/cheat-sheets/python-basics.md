@@ -1,5 +1,5 @@
 ---
-description: Python basics cheat sheet for data science coding interviews: data types, list comprehensions, functions, OOP, iterators, and standard library tools.
+description: "Python basics cheat sheet for data science coding interviews: data types, list comprehensions, functions, OOP, iterators, and standard library tools."
 ---
 
 # Python Basics

@@ -1,5 +1,5 @@
 ---
-description: TensorFlow fundamentals for deep learning interviews: tensors, computational graphs, automatic differentiation, tf.data pipelines, and Keras models.
+description: "TensorFlow fundamentals for deep learning interviews: tensors, computational graphs, automatic differentiation, tf.data pipelines, and Keras models."
 ---
 
 # TensorFlow

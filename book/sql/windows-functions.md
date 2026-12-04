@@ -1,5 +1,5 @@
 ---
-description: Master SQL window functions for DS interviews: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, PARTITION BY, and moving average frame clauses.
+description: "Master SQL window functions for DS interviews: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, PARTITION BY, and moving average frame clauses."
 ---
 
 # Windows Functions

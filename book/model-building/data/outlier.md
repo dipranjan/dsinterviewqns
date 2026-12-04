@@ -1,5 +1,5 @@
 ---
-description: Detect and handle outliers in data science interviews: box plots, Z-score, IQR, DBSCAN, Isolation Forest, winsorization, and log transforms.
+description: "Detect and handle outliers in data science interviews: box plots, Z-score, IQR, DBSCAN, Isolation Forest, winsorization, and log transforms."
 ---
 
 # Outlier

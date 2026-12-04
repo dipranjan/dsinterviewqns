@@ -1,5 +1,5 @@
 ---
-description: Learn hyperparameter optimization for ML interviews: Grid Search, Random Search, Bayesian optimization, Hyperband, and nested cross-validation.
+description: "Learn hyperparameter optimization for ML interviews: Grid Search, Random Search, Bayesian optimization, Hyperband, and nested cross-validation."
 ---
 
 # Hyperparameter Optimization
