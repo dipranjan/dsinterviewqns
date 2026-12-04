@@ -41,6 +41,58 @@ There are many standard practices of dealing with missing data-
     * KNN algorithm is very time-consuming in analyzing large database. It searches through all the dataset looking for the most similar instances.
     * Choice of k-value is very critical. Higher value of k would include attributes which are significantly different from what we need whereas lower value of k implies missing out of significant attributes.
 
+## Questions
+
+<details>
+
+<summary>[AIRBNB] MCAR, MAR, and MNAR: Choosing an Imputation Strategy</summary>
+
+In a housing dataset, 20% of listings are missing `square_feet`. How do you diagnose whether the missingness is MCAR, MAR, or MNAR, and how does that dictate your handling strategy?
+
+**Answer**
+
+Before imputing, test whether missingness correlates with observed features or the target (e.g., create an indicator `is_sqft_missing` and compare listing price, room type, and city across missing vs. non-missing rows):
+
+1. **MCAR (Missing Completely at Random):** Missingness is unrelated to both observed and unobserved variables (e.g., random sensor drop). Listwise deletion is unbiased (though reduces power), and simple/model imputation works cleanly.
+2. **MAR (Missing at Random):** Missingness depends on **observed** variables (e.g., studio apartments or listings in certain cities omit `square_feet` far more often).
+   * *Strategy:* Conditional or model-based imputation using those observed covariates (e.g., median by `city + room_type + bedrooms`, or `IterativeImputer` / KNN), **plus a binary missingness indicator flag** `is_sqft_missing`.
+3. **MNAR (Missing Not at Random):** Missingness depends on the **unobserved value itself** (e.g., hosts with unusually tiny rooms intentionally hide `square_feet`, or high-income respondents skip salary surveys).
+   * *Strategy:* Standard imputation introduces **severe selection bias** because observed rows systematically overrepresent larger/average values. Always add an explicit **missingness indicator feature** (`is_sqft_missing`), model missingness jointly if needed, or use tree models (XGBoost/LightGBM) that learn an optimal default branch direction for `NaN`.
+
+</details>
+
+<details>
+
+<summary>[STRIPE] Why Naive Mean/Median Imputation Distorts Variance and Selection Bias</summary>
+
+Why is blindly filling missing numerical features with the column mean or median often harmful, and how do you avoid data leakage when imputing?
+
+**Answer**
+
+1. **Artificial Variance Shrinkage:** Replacing 20% of missing values with a single constant (the mean) creates a sharp spike at the center, artificially shrinking feature variance and biasing standard errors downward in statistical tests.
+2. **Broken Feature Correlations:** Univariate mean/median imputation ignores relationships with other columns (e.g., imputing an average salary of \$80K for a 19-year-old intern breaks the true `age–salary` correlation).
+3. **Worsening Selection Bias:** If values are MNAR (say, high-risk borrowers omit income), replacing missing entries with the *observed* mean masks the risk signal unless you retain an `is_missing` indicator column.
+4. **Data-Leakage Prevention:** Always compute imputation statistics (mean, median, KNN neighbors, regression weights) **strictly inside each training fold** (using `sklearn.pipeline.Pipeline`), then apply them to validation/test folds—never compute the global mean across the entire dataset first!
+
+</details>
+
+<details>
+
+<summary>[MICROSOFT] Tree Default-Branch Handling vs. KNN / Iterative Imputation (MICE)</summary>
+
+Compare how modern GBDTs (XGBoost/LightGBM) handle missing values natively versus KNN Imputer and MICE (`IterativeImputer`). When would you use each?
+
+**Answer**
+
+* **Native Tree Split Routing (XGBoost / LightGBM / CatBoost):** At each candidate split, the tree evaluates placing all `NaN` rows into the **left** child vs. the **right** child and chooses whichever direction maximizes gain. *Example:* If borrowers who omit `income` default at 25% (vs. 3% overall), XGBoost automatically routes `income = NaN` down the high-risk branch alongside low-income applicants!
+  * *Best for:* Tabular prediction with tree ensembles—zero extra preprocessing latency, natively preserves MNAR signal (*"missingness itself is informative"*), and avoids creating artificial values.
+* **KNN Imputer:** Finds the $$k$$ nearest complete/partially observed neighbors (using masked Euclidean distance) and averages their values.
+  * *Best for:* Small-to-medium datasets feeding distance-sensitive or linear/neural models; scales poorly ($$O(N^2)$$) on large tables and requires feature scaling first.
+* **MICE (Multivariate Imputation by Chained Equations / `IterativeImputer`):** Iteratively models each column with missing values as a regression function of all other features in round-robin cycles until convergence.
+  * *Best for:* Statistical inference and linear/neural pipelines on MAR tabular data where preserving cross-feature covariance matters.
+
+</details>
+
 ---
 
 ## Related Chapters

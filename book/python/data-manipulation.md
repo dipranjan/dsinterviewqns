@@ -430,6 +430,92 @@ fact_events.head()
 
 </details>
 
+<details>
+
+<summary>[GOOGLE] loc vs. iloc and Avoiding SettingWithCopyWarning in Pandas</summary>
+
+Compare `.loc` and `.iloc` in Pandas (including slicing endpoints!), and explain why chained indexing (`df[df['a'] > 0]['b'] = 1`) fails or triggers `SettingWithCopyWarning`.
+
+**Answer**
+
+* **`.loc[row_labels, col_labels]` (Label-Based):** Selects by index/column **labels** or boolean masks. **Slice endpoints are inclusive** (`df.loc[0:2]` includes label `2`!).
+* **`.iloc[row_pos, col_pos]` (Integer Position-Based):** Selects strictly by `0`-based **integer positions** like Python lists. **Stop index is exclusive** (`df.iloc[0:2]` returns positions `0` and `1` only!).
+
+**Concrete Slice Example:** Suppose `df` has custom index labels `['a', 'b', 'c']` (positions `0, 1, 2`):
+* `df.iloc[0:2]` returns rows `0, 1` (`'a', 'b'`).
+* `df.loc['a':'b']` returns rows `'a', 'b'` **inclusive**! (If the index is integers `[10, 20, 30]`, `df.loc[10:20]` includes `20`, whereas `df.iloc[0:1]` returns only `10`.)
+
+**Why Chained Indexing Fails (`SettingWithCopyWarning`):**
+
+Writing `df[df['a'] > 0]['b'] = 1` runs **two operations**: `df[df['a'] > 0]` may return a *temporary copy* rather than a view, so `['b'] = 1` modifies the throwaway copy and leaves `df` unchanged (or raises a `ChainedAssignmentError` in Pandas 2.2+ / Copy-on-Write).
+
+**Correct Pattern:** Always use a single `.loc` assignment:
+
+```python
+df.loc[df["a"] > 0, "b"] = 1
+# When deriving a filtered subset you intend to mutate later, call .copy() explicitly:
+sub = df.loc[df["a"] > 0].copy()
+```
+
+</details>
+
+<details>
+
+<summary>[AMAZON] map vs. apply vs. applymap in Pandas</summary>
+
+Distinguish between `Series.map`, `DataFrame.apply`, and `applymap` (renamed `DataFrame.map` in Pandas 2.1+), and when should you avoid all three in favor of vectorized NumPy/Pandas ops?
+
+**Answer**
+
+| Method | Operates On | Input Passed to Function | Common Use Case |
+| :--- | :--- | :--- | :--- |
+| **`Series.map()`** | 1D `Series` only | Element-by-element (or dict/Series lookup) | Dictionary value mapping (`s.map({'M': 1, 'F': 0})`) |
+| **`DataFrame.apply()`** | `DataFrame` (or `Series`) | Entire row (`axis=1`) or column (`axis=0`) `Series` | Row/column aggregations or multi-column business logic |
+| **`DataFrame.applymap()` / `DataFrame.map()`** | Entire `DataFrame` | Every individual cell element | Element-wise formatting across all cells |
+
+**Performance Rule:** `apply(axis=1)` and `applymap` loop in **Python**, making them 50x–500x slower than vectorized C/NumPy expressions (`np.where`, `np.select`, `.str.*`, or arithmetic `df['a'] + df['b']`). Always prefer vectorized ops on numeric/string columns!
+
+**Concrete Example (1M Rows):** Instead of `df.apply(lambda r: r['price'] * r['qty'] if r['qty'] > 0 else 0, axis=1)`, write `np.where(df['qty'] > 0, df['price'] * df['qty'], 0)`—running in milliseconds in compiled C instead of seconds in Python!
+
+</details>
+
+<details>
+
+<summary>[META] NumPy Broadcasting Rules and Vectorization</summary>
+
+How does NumPy broadcasting work when operating on arrays of different shapes, and why is vectorized NumPy dramatically faster than Python `for` loops?
+
+**Answer**
+
+**Broadcasting Rules:** Given two arrays, NumPy aligns their shapes **from the trailing (rightmost) dimension leftward**:
+1. Dimensions match if they are **equal**, OR **one of them is `1`** (which is virtually stretched without copying memory!).
+2. Missing leading dimensions are padded with `1`.
+3. If any aligned pair differs and neither is `1`, NumPy raises `ValueError: operands could not be broadcast together`.
+
+*Example:* Subtracting a per-feature mean vector `mu` of shape `(5,)` from a matrix `X` of shape `(1000, 5)` pads `mu` to `(1, 5)` and broadcasts across all `1000` rows in **zero extra memory**! *(Whereas subtracting per-row means of shape `(1000,)` requires reshaping to `(1000, 1)` first.)*
+
+**Why Vectorization Beats Python Loops:** Python loops pay per-element dynamic type checking, bytecode dispatch, and object pointer dereferencing; NumPy packs homogeneous C-typed elements contiguously in memory and executes compiled SIMD/C loops directly.
+
+</details>
+
+<details>
+
+<summary>[DATABRICKS] Processing a 10 GB Dataset on a 5 GB RAM Machine</summary>
+
+You have a 10 GB CSV/dataset on a machine with only 5 GB of RAM and need to clean it, compute aggregations, and train a model. How do you handle it without running out of memory?
+
+**Answer**
+
+1. **Reduce Memory Footprint Before Loading Everything:**
+   * Load only required columns (`usecols=[...]`) and downcast dtypes (`int64 -> int32/int16`, `float64 -> float32`, repeated low-cardinality strings `object -> category`)—often shrinking RAM by **4x–8x** (e.g., an `8 GB` Pandas table of 100M `int64` + repeated `country` strings drops below `~1.5 GB` with `int32` + `category`)!
+   * Convert CSV to **Parquet** so predicate pushdown and column pruning skip unused data on disk.
+2. **Chunked / Out-of-Core Streaming:**
+   * Process in batches with `pd.read_csv(..., chunksize=200_000)` to clean/aggregate incrementally, or use **DuckDB / Polars (`scan_parquet` / lazy streaming)** which automatically spill and execute vectorized out-of-core queries faster than Pandas.
+3. **Out-of-Core ML Training:**
+   * Use mini-batch online learners (`SGDClassifier`, `partial_fit`), PyTorch `IterableDataset`, or **XGBoost external memory / QuantileDMatrix** (`DMatrix` chunked iterators) so the entire training matrix never sits in RAM simultaneously.
+
+</details>
+
 ---
 
 ## Related Chapters

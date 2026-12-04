@@ -2086,3 +2086,181 @@ ORDER BY tx_date ASC;
 ```
 
 </details>
+
+<details>
+
+<summary>[FACEBOOK] Email Thread Response Time</summary>
+
+Given an `emails` table logging emails sent to and from `zach@g.com` (assuming each thread has a unique `subject` and can go back and forth multiple times), write a SQL query to return the time to first reply (`time_to_respond`) for each email `id` sent **to** `zach@g.com`.
+
+**`emails`**
+
+| Column      | Type        |
+| ----------- | ----------- |
+| `id`        | `integer`   |
+| `subject`   | `varchar`   |
+| `from_addr` | `varchar`   |
+| `to_addr`   | `varchar`   |
+| `timestamp` | `timestamp` |
+
+**Answer**
+
+Join each incoming email `a` (where `a.to_addr = 'zach@g.com'`) to all subsequent reply emails `b` in the same thread (`b.subject = a.subject`), with reversed sender/recipient (`b.from_addr = a.to_addr AND b.to_addr = a.from_addr`) and strictly later timestamp (`b.timestamp > a.timestamp`). Taking `MIN(b.timestamp)` finds the very first reply:
+
+**Toy example:** Suppose `thomas@g.com` sends email `id = 3` (`subject = 'Yosemite'`) to `zach@g.com` at `16:35`, and Zach replies at `18:10` and again at `19:00`. The self-join pairs `id = 3` with both `18:10` and `19:00`, and `MIN(b.timestamp) - a.timestamp` returns `1 hour 35 minutes` (the **first** reply!). Meanwhile, an email `id = 2` sent from `sarah@g.com` to `thomas@g.com` is filtered out by `WHERE a.to_addr = 'zach@g.com'`.
+
+```sql
+SELECT
+    a.id,
+    MIN(b.timestamp) - a.timestamp AS time_to_respond
+FROM emails a
+INNER JOIN emails b
+    ON b.subject = a.subject
+   AND b.from_addr = a.to_addr
+   AND b.to_addr = a.from_addr
+   AND b.timestamp > a.timestamp
+WHERE a.to_addr = 'zach@g.com'
+GROUP BY a.id, a.timestamp
+ORDER BY a.id;
+```
+
+*(Note: Use `LEFT JOIN` instead of `INNER JOIN` if you also want unanswered emails to appear with `NULL` response time!)*
+
+</details>
+
+<details>
+
+<summary>[NETFLIX] Histogram of Video Session Lengths in 5-Second Buckets</summary>
+
+Given a `sessions` table containing video stream durations (`session_id`, `length_seconds`), write a SQL query to count distinct sessions falling into 5-second histogram buckets labeled like `'20-25'`, `'450-455'`, etc., ordered chronologically by bucket.
+
+**`sessions`**
+
+| Column           | Type      |
+| ---------------- | --------- |
+| `session_id`     | `integer` |
+| `length_seconds` | `integer` |
+
+**Answer**
+
+Compute the integer bucket index `bin_idx = FLOOR(length_seconds / 5.0)` so `23 -> 4` (`20-25`) and `27 -> 5` (`25-30`). Grouping and sorting by numeric `bin_idx` avoids alphabetical sorting bugs (where `'100-105'` would wrongly precede `'20-25'`!):
+
+**Toy example:** Sessions `(id=1, 23s)`, `(id=2, 453s)`, and `(id=3, 24s)` map to `bin_idx = 4` (twice) and `90` (once), yielding `('20-25', 2)` followed by `('450-455', 1)`.
+
+```sql
+WITH binned_sessions AS (
+    SELECT
+        session_id,
+        CAST(FLOOR(length_seconds / 5.0) AS INTEGER) AS bin_idx
+    FROM sessions
+)
+SELECT
+    CONCAT(bin_idx * 5, '-', bin_idx * 5 + 5) AS bucket,
+    COUNT(DISTINCT session_id) AS session_count
+FROM binned_sessions
+GROUP BY bin_idx
+ORDER BY bin_idx ASC;
+```
+
+</details>
+
+<details>
+
+<summary>[SPOTIFY] Pairs of States with Similar Total Streams (No Duplicate Pairs)</summary>
+
+Given a `state_streams` table (`state`, `total_streams`), write a SQL query returning all pairs of distinct states whose `total_streams` differ by strictly less than `1000`, ensuring each unordered pair appears **only once** (e.g., return `('NC', 'SC')` without also returning `('SC', 'NC')`).
+
+**`state_streams`**
+
+| Column          | Type      |
+| --------------- | --------- |
+| `state`         | `varchar` |
+| `total_streams` | `integer` |
+
+**Answer**
+
+A naive `a.state <> b.state` self-join returns every matching pair twice (`(NC, SC)` and `(SC, NC)`). Using a strict inequality **`a.state < b.state`** simultaneously excludes self-pairs (`NC = NC`) and breaks symmetry so each pair appears exactly once:
+
+**Toy example:** Given `('NC', 34569)` and `('SC', 33999)`, `|34569 - 33999| = 570 < 1000`. Because `'NC' < 'SC'` lexicographically (while `'SC' < 'NC'` is false), only `('NC', 'SC', 570)` is emitted!
+
+```sql
+SELECT
+    a.state AS state_a,
+    b.state AS state_b,
+    ABS(a.total_streams - b.total_streams) AS stream_diff
+FROM state_streams a
+INNER JOIN state_streams b
+    ON a.state < b.state
+   AND ABS(a.total_streams - b.total_streams) < 1000
+ORDER BY state_a, state_b;
+```
+
+</details>
+
+<details>
+
+<summary>[STRIPE] User Priority Class Aggregation</summary>
+
+Given an events table `user_classes(user_id, class_label)` where `class_label` is `'a'` or `'b'` and a single user can have multiple rows, count how many distinct users belong to each class—with the rule that any user who has **both** `'a'` and `'b'` rows must be assigned solely to class `'b'`.
+
+**Answer**
+
+First collapse to **user grain** (`GROUP BY user_id`), assigning `'b'` if the user has at least one `'b'` row and `'a'` otherwise; then count users per final class:
+
+```sql
+WITH user_final_class AS (
+    SELECT
+        user_id,
+        CASE
+            WHEN MAX(CASE WHEN class_label = 'b' THEN 1 ELSE 0 END) = 1 THEN 'b'
+            ELSE 'a'
+        END AS final_class
+    FROM user_classes
+    GROUP BY user_id
+)
+SELECT
+    final_class AS class_label,
+    COUNT(*) AS user_count
+FROM user_final_class
+GROUP BY final_class
+ORDER BY final_class ASC;
+```
+
+**Toy example:** Rows `(1, 'a'), (1, 'b'), (2, 'b'), (3, 'a')` collapse to user `1 -> 'b'`, `2 -> 'b'`, `3 -> 'a'`, producing `('a', 1)` and `('b', 2)`.
+
+</details>
+
+<details>
+
+<summary>[LINKEDIN] Monthly Churned Users (Active Last Month, Absent This Month)</summary>
+
+Given a `logins(user_id, login_date)` table, write a SQL query to count **churned users** for each month—defined as users who logged in during month $$m - 1$$ but did **not** log in during month $$m$$.
+
+**Answer**
+
+First deduplicate to `(user_id, month_start)` so users with 30 logins don't inflate join work. Then perform a **`LEFT JOIN`** from `prior_month` (`p`) to `current_month` (`c`) on the same `user_id` and `c.month_start = p.month_start + INTERVAL '1 month'`, keeping rows where `c.user_id IS NULL`:
+
+**Toy example:** User `u1` logs in during Jan and Feb (`c.user_id = u1` matches, so **not** churned in Feb). User `u2` logs in during Jan only (`c.user_id IS NULL` for Feb, so `u2` counts as **1 churned user** in `2026-02-01`!).
+
+```sql
+WITH monthly_users AS (
+    SELECT DISTINCT
+        user_id,
+        DATE_TRUNC('month', login_date) AS month_start
+    FROM logins
+)
+SELECT
+    p.month_start + INTERVAL '1 month' AS churn_month,
+    COUNT(p.user_id) AS churned_users
+FROM monthly_users p
+LEFT JOIN monthly_users c
+    ON p.user_id = c.user_id
+   AND c.month_start = p.month_start + INTERVAL '1 month'
+WHERE c.user_id IS NULL
+GROUP BY p.month_start
+ORDER BY churn_month;
+```
+
+*(Note: Exclude the latest month beyond your data cutoff so you don't count everyone active in the final recorded month as "churned" next month!)*
+
+</details>

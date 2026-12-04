@@ -174,3 +174,256 @@ First, they help ensure that model outputs are reliable and consistent enough to
 Second, they provide an additional layer of safety and maintain quality control over an LLM’s output. For example, to verify if the content generated is appropriate for serving, we may want to check that the output isn’t harmful, verify it for factual accuracy, or ensure coherence with the context provided.
 
 There are many approaches to setting up guardrails, check the second source mentioned in the beginning of this page incase you are interested in learning more.
+
+## Questions
+
+<details>
+
+<summary>[OPENAI] Pre-Training vs. SFT vs. Alignment (RLHF & DPO)</summary>
+
+Explain the three major stages of training a modern chat Large Language Model: pre-training, supervised fine-tuning (SFT), and preference alignment (RLHF / DPO). Why is pre-training alone insufficient for an assistant?
+
+**Answer**
+
+1. **Pre-Training (Self-Supervised Next-Token Prediction):**
+   * Trained on trillions of raw tokens to minimize cross-entropy loss over the next token:
+
+$$\mathcal{L}_{\text{PT}}(\theta) = -\sum_{t=1}^{T} \log P_\theta(x_t \mid x_{<t})$$
+
+   * **Why it is not enough:** A pre-trained base model learns world knowledge and language fluency, but its objective is simply to *complete* documents—not follow instructions. Prompted with `"Explain gravity to a 5-year-old"`, a base model might append `"Explain gravity to a 10-year-old"` like an exam worksheet.
+2. **Supervised Fine-Tuning (SFT):**
+   * Trained on curated `(instruction, high-quality response)` pairs using the same cross-entropy loss, typically masked so loss is computed only on assistant tokens.
+   * **Role:** Teaches instruction following, formatting, and conversational structure without needing massive compute.
+3. **Preference Alignment (RLHF vs. DPO):**
+   * **RLHF (PPO):** Collects pairwise human preferences $$(y_w \succ y_l \mid x)$$, trains a Bradley-Terry reward model $$r_\phi(x, y)$$, and optimizes the policy $$\pi_\theta$$ with a KL-divergence penalty toward the SFT reference model $$\pi_{\text{ref}}$$ to prevent reward hacking:
+
+$$\max_{\theta} \mathbb{E}_{x, y \sim \pi_\theta}\big[r_\phi(x, y)\big] - \beta \, D_{\text{KL}}\big(\pi_\theta(\cdot \mid x) \,\|\, \pi_{\text{ref}}(\cdot \mid x)\big)$$
+
+   * **DPO (Direct Preference Optimization):** Eliminates the separate reward model and RL loop by reparameterizing the optimal KL-constrained reward directly in terms of $$\pi_\theta$$ and $$\pi_{\text{ref}}$$, yielding a simple binary-classification-like objective over chosen vs. rejected completions:
+
+$$\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)}\left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right]$$
+
+*Concrete Example:* Given prompt `"Write a concise SQL query for top 3 products"`, **Pre-training** might append `"Solution: ... Exercise 2: ..."`; **SFT** teaches it to answer with one clean SQL query; **RLHF/DPO** teaches it to prefer a clean `DENSE_RANK()` CTE ($$y_w$$) over a verbose, slow subquery ($$y_l$$).
+
+</details>
+
+<details>
+
+<summary>[NVIDIA] KV Cache in Autoregressive LLM Inference</summary>
+
+What is the KV cache in Transformer decoding, why does it speed up autoregressive generation, and how do you compute its memory footprint?
+
+**Answer**
+
+During autoregressive generation, each new token attends to **all** previous tokens via causal self-attention. Without caching, generating token $$t$$ would recompute Key ($$K$$) and Value ($$V$$) projections for tokens $$1, \dots, t-1$$ at every step, making total generation cost $$O(T^2)$$ in sequence length (and redundant matrix multiplications per token).
+
+**How KV Caching Works:**
+
+* Since causal masking prevents earlier tokens from attending to future tokens, the $$K$$ and $$V$$ vectors for tokens $$1, \dots, t-1$$ **never change** once computed.
+* We store them in GPU HBM (`[batch, num_layers, num_kv_heads, seq_len, head_dim]`), so at decoding step $$t$$ we project **only the single new token** into $$q_t, k_t, v_t$$, append $$k_t, v_t$$ to the cache, and attend $$q_t$$ over the cached keys/values. This reduces per-step compute from $$O(t \cdot d^2)$$ to $$O(t \cdot d)$$, turning decoding from compute-bound into **memory-bandwidth-bound**.
+
+**Memory Footprint Formula:**
+
+$$\text{KV Cache Bytes} = 2 \times B \times L \times n_{\text{kv}} \times d_h \times S \times \text{bytes\_per\_elem}$$
+
+where $$2$$ accounts for K and V, $$B$$ is batch size, $$L$$ is layers, $$n_{\text{kv}}$$ is KV heads, $$d_h$$ is head dimension, and $$S$$ is sequence length.
+
+* **Numerical Example:** For a 70B-style model with $$L = 80$$ layers, $$d_{\text{model}} = 8192$$, standard Multi-Head Attention ($$n_{\text{kv}} = 64, d_h = 128$$) in FP16 (2 bytes) at $$S = 4096$$ and $$B = 1$$:
+  $$2 \times 1 \times 80 \times 64 \times 128 \times 4096 \times 2 \approx 10.7\text{ GB}$$ for **one** request!
+* **How Modern LLMs Shrink KV Cache:** Grouped-Query Attention (**GQA**) or Multi-Query Attention (**MQA**) shares KV heads across query heads (e.g., $$n_{\text{kv}} = 8$$ cuts the 10.7 GB down by $$8\times$$ to ~1.34 GB), alongside **PagedAttention** (eliminating fragmentation) and FP8/INT8 KV cache quantization.
+
+</details>
+
+<details>
+
+<summary>[ANTHROPIC] Decoding Strategies: Temperature, Top-k, Top-p, and Beam Search</summary>
+
+Compare greedy decoding, beam search, temperature scaling, top-k sampling, and top-p (nucleus) sampling for LLM text generation. When would you choose each?
+
+**Answer**
+
+Given logits $$z_i$$ for vocabulary token $$i$$, softmax converts logits to probabilities with **temperature** $$T > 0$$:
+
+$$P(x_i) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+
+* **Temperature ($$T$$):**
+  * $$T \to 0$$ sharpens the distribution toward $$\arg\max$$ (deterministic, high precision, repetitive).
+  * $$T = 1$$ preserves the trained distribution; $$T > 1$$ flattens probabilities, increasing creativity and hallucination risk.
+* **Greedy Decoding:** Picks $$\arg\max_i P(x_i)$$ at every step. Fast and deterministic, ideal for structured JSON/SQL extraction or math verification, but can miss higher-probability sequences and loop on open-ended text.
+* **Beam Search:** Maintains the top $$B$$ highest cumulative log-probability sequences at each step. Great for **translation** and **speech recognition** where exact fidelity matters, but in open-ended generation it tends to produce generic, overly safe, repetitive text.
+* **Top-$$k$$ Sampling:** Truncates to the $$k$$ highest-probability tokens and renormalizes. Simple, but a fixed $$k$$ is too narrow when the true distribution is flat (e.g., brainstorming story openings) and too wide when one token should dominate (e.g., completing `"San ___"` → `"Francisco"`), letting noisy tail tokens slip through.
+* **Top-$$p$$ (Nucleus) Sampling:** Selects the smallest set of top tokens whose cumulative probability exceeds $$p$$ (e.g., $$p = 0.9$$). Dynamically adapts the candidate pool size: picks 1–2 tokens when the model is confident and dozens when uncertainty is high.
+
+**Practical Rule of Thumb:** Use $$T = 0$$ (greedy) for deterministic coding, extraction, and grading; use $$T \in [0.6, 0.8]$$ with `top_p = 0.9` for creative writing or conversational diversity.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Hallucinations in LLMs: Root Causes and Mitigation</summary>
+
+Why do Large Language Models hallucinate plausible-sounding but factually false statements, and what systematic techniques reduce hallucinations in production?
+
+**Answer**
+
+**Root Causes:**
+
+1. **Generative Objective Mismatch:** Pre-training rewards predicting fluent, likely next tokens rather than calibrated truth or saying *"I don't know."*
+2. **Parametric Knowledge Gaps & Staleness:** Rare facts or post-cutoff events are weakly compressed in weights, causing the model to interpolate plausible patterns.
+3. **Exposure Bias & Snowballing:** During autoregressive decoding, one fabricated early token shifts the conditional distribution so subsequent tokens stay self-consistent with the error. *Example:* If an LLM accidentally starts citing *"In the 2019 paper by Smith et al..."* when no such paper exists, the next tokens auto-complete a fake journal name, volume, and DOI to stay grammatically consistent with the opening!
+4. **Sycophancy:** RLHF human raters often prefer confident, agreeable answers over cautious refusals.
+
+**Production Mitigation Stack:**
+
+* **Grounding via RAG:** Retrieve authoritative documents at inference time and instruct the model to cite verbatim chunk IDs and abstain when context is missing.
+* **Post-Training Calibration & Abstention:** Fine-tune on unanswerable prompts so the model learns explicit refusal boundaries, and train with truthfulness preference pairs (RLHF/DPO).
+* **Decoding & Verification Controls:** Lower temperature ($$T \le 0.2$$) for factual tasks, enforce structured schemas, or run **self-consistency / NLI-based claim verification** against retrieved evidence before returning responses to users.
+
+</details>
+
+<details>
+
+<summary>[META] LoRA and QLoRA: Parameter Math and Inference Overhead</summary>
+
+How do LoRA (Low-Rank Adaptation) and QLoRA reduce GPU memory during LLM fine-tuning? Calculate the trainable parameter count for a concrete matrix, and explain whether LoRA adds inference latency.
+
+**Answer**
+
+**Core Mechanism:** Instead of updating a dense weight matrix $$W_0 \in \mathbb{R}^{d \times k}$$, LoRA freezes $$W_0$$ and learns a low-rank residual update parameterized by two small matrices $$B \in \mathbb{R}^{d \times r}$$ and $$A \in \mathbb{R}^{r \times k}$$ with rank $$r \ll \min(d, k)$$:
+
+$$h = W_0 x + \frac{\alpha}{r} B A x$$
+
+where $$A$$ is initialized with Gaussian noise and $$B = 0$$ so $$\Delta W = BA = 0$$ at step 0.
+
+**Parameter Count Example:**
+
+Suppose $$W_0$$ is a $$4096 \times 4096$$ attention projection ($$16,777,216$$ parameters) and we use rank $$r = 16$$:
+
+$$\text{LoRA params} = (d \times r) + (r \times k) = (4096 \times 16) + (16 \times 4096) = 131,072$$
+
+That is only **0.78%** of the original parameters! Because optimizer states (AdamW stores FP32 momentum and variance = 8–12 bytes per trainable parameter) dominate training memory, reducing trainable parameters by ~100x dramatically cuts VRAM.
+
+**How QLoRA Goes Further:**
+
+QLoRA quantizes the frozen base weights $$W_0$$ to **4-bit NormalFloat (NF4)** with **double quantization** (quantizing the quantization constants) and **paged optimizers** (offloading optimizer spikes to CPU RAM), while performing forward/backward computations in BF16—enabling 65B–70B fine-tuning on a single 48 GB GPU.
+
+**Inference Latency:**
+
+* **Zero overhead for single-adapter serving:** After training, merge $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} B A$$ once offline so inference runs identically to the base model.
+* **Multi-tenant serving:** Keep $$W_0$$ shared in VRAM and dynamically compute $$BA x$$ per request for different customer adapters with minimal extra FLOPs.
+
+</details>
+
+<details>
+
+<summary>[COHERE] Evaluating LLMs: Perplexity, Benchmarks, and LLM-as-a-Judge Pitfalls</summary>
+
+How do you evaluate an LLM system end-to-end? Explain perplexity, static benchmarks, and the biases of LLM-as-a-Judge (along with how to mitigate them).
+
+**Answer**
+
+No single metric captures LLM quality; strong evaluation combines intrinsic, task-specific, and human/judge evaluations:
+
+1. **Perplexity (Intrinsic Language Modeling):** Measures how surprised the model is by a held-out sequence $$X = (x_1, \dots, x_T)$$:
+
+$$\text{PPL}(X) = \exp\left(-\frac{1}{T}\sum_{t=1}^{T} \log P_\theta(x_t \mid x_{<t})\right)$$
+
+* **Intuition & Numerical Example:** Think of perplexity as the model's **"effective branching factor"** while reading text. If a model assigns probability $$P = 0.25$$ on average to each next token, its perplexity is $$\exp(-\ln 0.25) = 4.0$$—meaning it is roughly as uncertain at each token as choosing uniformly among 4 candidates.
+* *Limitation:* Lower perplexity does not guarantee better instruction following, factual accuracy, or safety, and perplexity cannot be compared directly across models with different tokenizers.
+2. **Task-Specific & Deterministic Metrics:** Unit-test pass@k for code generation, exact-match/F1 for extraction, and RAG faithfulness/context-recall checks for grounded Q&A.
+3. **Static Benchmarks (MMLU, GSM8K, HumanEval):** Useful for regression checks, but vulnerable to **data contamination** (test sets leaking into web-scale pre-training corpora).
+4. **LLM-as-a-Judge & Its Biases:** Using a strong model to grade outputs scales well and correlates with human preference, but suffers from:
+   * **Position bias:** Preferring whichever answer appears first (or second) in pairwise comparisons. *Fix:* Swap A/B positions and average or require agreement in both orders.
+   * **Verbosity bias:** Favoring longer, formatted responses over concise correct ones. *Fix:* Explicit rubric length-neutrality instructions and reference answers.
+   * **Self-enhancement bias:** Models rating outputs from their own model family higher. *Fix:* Calibrate against a golden human-labeled validation set (measuring Cohen's $$\kappa$$ or Spearman correlation) and use diverse judge models.
+
+</details>
+
+<details>
+
+<summary>[OPENAI] Long Context, Lost-in-the-Middle, and FlashAttention</summary>
+
+Why does standard Transformer self-attention struggle with long contexts, what is the "Lost in the Middle" phenomenon, and how does FlashAttention accelerate long-context attention without approximation?
+
+**Answer**
+
+1. **Quadratic Bottleneck:** Standard self-attention computes $$S = QK^T / \sqrt{d_k} \in \mathbb{R}^{T \times T}$$, requiring $$O(T^2)$$ FLOPs and $$O(T^2)$$ GPU HBM memory to materialize the attention matrix. At $$T = 128\text{K}$$, a single FP16 attention matrix per head would exceed 32 GB.
+2. **Lost in the Middle:** Empirical evaluations show LLMs retrieve facts accurately when relevant information appears at the **beginning** (primacy) or **end** (recency) of a long prompt, while accuracy drops sharply when key evidence is buried in the middle—driven by positional encoding decay and attention sink effects. *(For example, placing the winning answer chunk at position 1 or 20 out of 20 retrieved RAG documents can yield ~75% accuracy, while placing that exact same chunk at position 10 drops accuracy toward ~55%!)*
+3. **How FlashAttention Solves the Memory Bottleneck (Exact Attention):**
+   * FlashAttention does **not** approximate attention; it computes the **exact** same output mathematically while avoiding ever writing the $$T \times T$$ attention matrix to slow GPU HBM.
+   * Using **tiling** and **online softmax** (maintaining running row-wise max $$m(x)$$ and normalization sum $$\ell(x)$$ across blocks), it loads small tiles of $$Q, K, V$$ into fast on-chip **SRAM**, computes attention block-by-block, and writes only the final output $$O$$ back to HBM.
+   * This reduces attention memory from $$O(T^2)$$ to $$O(T)$$ and cuts HBM memory-IO traffic dramatically, yielding $$2\times\text{–}4\times$$ wall-clock speedups.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Speculative Decoding for Faster LLM Serving</summary>
+
+How does speculative decoding speed up autoregressive LLM inference without changing the output distribution?
+
+**Answer**
+
+Autoregressive decoding with a large target model $$M_q$$ is **memory-bandwidth-bound**: generating 1 token requires loading billions of model weights from HBM for a single vector operation, leaving GPU Tensor Cores underutilized. Verifying $$K$$ tokens in parallel, however, takes nearly the same wall-clock time as generating 1 token!
+
+**Algorithm (Draft-Then-Verify):**
+
+1. **Draft:** A fast, small draft model $$M_p$$ (e.g., a 1B model or EAGLE head) autoregressively proposes $$\gamma$$ candidate tokens $$x_1, \dots, x_\gamma$$ along with probabilities $$p(x_i)$$.
+2. **Parallel Verify:** The large target model $$M_q$$ runs **one** single forward pass over the prefix plus all $$\gamma$$ draft tokens simultaneously, yielding $$q(x_1), \dots, q(x_{\gamma+1})$$.
+3. **Exact Rejection Sampling:** For each position $$i = 1, \dots, \gamma$$ sequentially:
+   * If $$q(x_i) \ge p(x_i)$$, **accept** $$x_i$$.
+   * Otherwise, accept $$x_i$$ with probability $$\frac{q(x_i)}{p(x_i)}$$. Upon first rejection at step $$i$$, sample a corrected token from the normalized residual distribution $$\text{norm}(\max(0, q(x) - p(x)))$$ and discard remaining draft tokens.
+   * If all $$\gamma$$ tokens are accepted, also sample bonus token $$x_{\gamma+1} \sim q$$.
+
+Because this rejection-sampling scheme guarantees the **exact** marginal distribution of $$M_q$$, speculative decoding is completely lossless while achieving $$2\times\text{–}3\times$$ lower latency when draft acceptance rates are high (e.g., code completion and RAG summarization).
+
+</details>
+
+<details>
+
+<summary>[ANTHROPIC] Function Calling, Structured Outputs, and Tool Use</summary>
+
+How do function calling (tool use) and constrained structured outputs work in LLM applications, and what failure modes must you guard against in production?
+
+**Answer**
+
+**How Tool Use Works:**
+
+1. The application passes JSON Schema tool definitions (`name`, `description`, `parameters`) inside the prompt/system context.
+2. Rather than executing anything itself, the LLM decides whether to answer directly or emit a structured tool-call object (e.g., `{"tool": "get_order", "args": {"order_id": "12345"}}`).
+3. The orchestration runtime parses and validates the call, executes the external API/database query, and appends the **tool result** back into the message history so the model can synthesize a final response (the **ReAct** thought–action–observation loop).
+
+**Enforcing Valid JSON Schemas:**
+
+* **Grammar-Constrained / FSM Decoding:** Compiles the JSON Schema or regex into a finite-state machine that masks invalid tokens at every decoding step (setting non-conforming token logits to $$-\infty$$), guaranteeing 100% syntactically valid JSON without retries.
+
+**Key Production Failure Modes & Guards:**
+
+* **Prompt Injection via Tool Outputs:** Untrusted web/email text returned by a tool may contain adversarial instructions trying to trigger unauthorized write actions. *Fix:* Treat tool outputs as untrusted data, apply least-privilege scopes, and require explicit human confirmation before destructive or external write actions.
+* **Infinite Loops & Latency Spikes:** Put hard caps on `max_tool_calls`, enforce per-tool timeouts, and validate arguments with Pydantic before execution.
+
+</details>
+
+<details>
+
+<summary>[DATABRICKS] Prompt Engineering vs. RAG vs. Fine-Tuning Decision Framework</summary>
+
+Your team needs to adapt a general-purpose LLM to answer proprietary enterprise support questions accurately. How do you decide between prompt engineering, Retrieval-Augmented Generation (RAG), and fine-tuning?
+
+**Answer**
+
+Evaluate the problem along two axes: **Does the model lack new/dynamic knowledge?** and **Does the model lack a specific style, format, or domain reasoning skill?**
+
+| Approach | Best For | Pros | Limitations |
+| :--- | :--- | :--- | :--- |
+| **Prompt Engineering** (Few-shot, CoT, System Prompts) | Fast baselines, formatting, task framing, logic decomposition | Zero training cost, instant iteration | Context window limits, brittle on huge knowledge bases |
+| **RAG** | Dynamic, proprietary, or verifiable facts requiring citations & access control | Up-to-date without retraining, traceable citations, lower hallucination | Adds retrieval latency; fails if chunking/retrieval misses context |
+| **Fine-Tuning** (SFT / LoRA / DPO) | Consistent tone/format, specialized classification/routing, low-latency small models, domain jargon | Shorter prompts (lower token cost), higher latency efficiency on small models | Poor for rapidly changing facts; requires clean labeled datasets & evals |
+
+**Recommended Progression:**
+
+1. Start with **prompt engineering + evaluation dataset** to establish a baseline in days.
+2. Add **RAG** for enterprise documentation, policies, and live ticket records where freshness and source attribution matter.
+3. Layer **fine-tuning (LoRA/DPO)** only when RAG + prompting plateaus on domain tone, complex multi-step tool routing, or when distilling a large prompt into a smaller, cheaper serving model.
+
+</details>

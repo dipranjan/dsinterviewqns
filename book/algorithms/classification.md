@@ -620,6 +620,80 @@ Setting $$\nabla_{\beta} \ell(\beta) = 0$$ has no closed-form solution (because 
 
 </details>
 
+<details>
+
+<summary>[META] PR-AUC vs. ROC-AUC: When Precision-Recall Curves Are Preferable</summary>
+
+Compare the ROC curve and the Precision–Recall (PR) curve. Under heavy class imbalance, why can ROC-AUC look misleadingly optimistic while PR-AUC reveals poor performance?
+
+**Answer**
+
+* **ROC Curve:** Plots $$\text{TPR} = \frac{TP}{TP + FN}$$ vs. $$\text{FPR} = \frac{FP}{FP + TN}$$.
+* **PR Curve:** Plots $$\text{Precision} = \frac{TP}{TP + FP}$$ vs. $$\text{Recall} = \frac{TP}{TP + FN}$$.
+
+**Why ROC-AUC Can Mislead Under Heavy Imbalance:**
+
+In fraud or rare-disease detection (say, `100` positives and `100,000` negatives):
+* Suppose a noisy model flags `2,000` false positives to catch `90` true frauds.
+* **ROC view:** $$\text{TPR} = 0.90$$ and $$\text{FPR} = \frac{2000}{100000} = 0.02$$—because `TN = 98,000` sits in the denominator of FPR, ROC-AUC stays close to **0.98**, hiding the disaster!
+* **PR view:** $$\text{Precision} = \frac{90}{2090} \approx 4.3\%$$—over 95% of your fraud alerts are false alarms! PR-AUC strips out `TN` completely and immediately exposes false-positive bloat.
+
+*(Note: Unlike ROC-AUC where random guessing is always `0.5`, the random baseline for PR-AUC equals the **positive prevalence** $$p = \frac{P}{P + N}$$!)*
+
+</details>
+
+<details>
+
+<summary>[CITADEL] Probabilistic Interpretation of ROC-AUC</summary>
+
+Give the exact probabilistic interpretation of the ROC-AUC score (equivalence to the Mann–Whitney U statistic), and explain what happens to ROC-AUC if you multiply all predicted probabilities by 3.
+
+**Answer**
+
+**Probabilistic Meaning:**
+
+If you randomly sample one true positive observation $$X^+$$ and one true negative observation $$X^-$$, **ROC-AUC equals the probability that the classifier assigns a strictly higher score to the positive example than to the negative example** (counting ties as `0.5`):
+
+$$\text{ROC-AUC} = P\big(\hat{s}(X^+) > \hat{s}(X^-)\big) + \frac{1}{2} P\big(\hat{s}(X^+) = \hat{s}(X^-)\big)$$
+
+* **Random classifier:** `0.5` (50/50 coin flip on pairwise ordering).
+* **Perfect ranker:** `1.0` (every positive ranks above every negative).
+
+**Multiplying All Scores by 3:**
+
+ROC-AUC **stays completely unchanged**! Multiplying by a positive constant `3` is strictly monotonically increasing, so every pairwise inequality $$\hat{s}(X^+) > \hat{s}(X^-)$$ is preserved identically—even if scores now exceed `1.0`!
+
+</details>
+
+<details>
+
+<summary>[STANFORD] Why Log-Loss (Cross-Entropy) Is Preferred Over MSE for Classification</summary>
+
+In binary classification with a sigmoid output $$\hat{y} = \sigma(z)$$, why do we minimize Binary Cross-Entropy (Log-Loss) instead of Mean Squared Error (MSE)?
+
+**Answer**
+
+1. **Convexity vs. Non-Convexity:**
+   * With $$\hat{y} = \sigma(w^T x)$$, MSE loss $$\frac{1}{2}(\sigma(w^T x) - y)^2$$ is **non-convex** in $$w$$—containing flat plateaus and local minima!
+   * Binary cross-entropy $$-y\log \sigma(w^T x) - (1-y)\log(1 - \sigma(w^T x))$$ is **strictly convex** in $$w$$ (for non-collinear data), guaranteeing a single global optimum.
+2. **Gradient Behavior When Confidently Wrong:**
+   * Differentiating MSE with respect to logit $$z = w^T x$$ introduces an extra $$\sigma'(z) = \hat{y}(1 - \hat{y})$$ factor:
+
+$$\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial z} = (\hat{y} - y)\,\hat{y}(1 - \hat{y})$$
+
+   If $$y = 1$$ and the model is maximally wrong ($$\hat{y} \to 0$$), $$\hat{y}(1 - \hat{y}) \to 0$$—**gradients vanish right when the error is largest!**
+   * Differentiating Log-Loss cancels the $$\sigma'(z)$$ factor cleanly:
+
+$$\frac{\partial \mathcal{L}_{\text{BCE}}}{\partial z} = \hat{y} - y$$
+
+   The gradient is directly proportional to the error $$(\hat{y} - y)$$, driving fast recovery from confident mistakes.
+
+**Numerical Example:** Suppose true label $$y = 1$$ and the model outputs a horribly wrong probability $$\hat{y} = 0.01$$ (confident negative!):
+* **MSE gradient magnitude:** $$|(0.01 - 1) \times 0.01 \times 0.99| \approx 0.0098$$ (almost zero—learning stalls!).
+* **Log-Loss gradient magnitude:** $$|0.01 - 1| = 0.99$$ (**100x stronger** corrective gradient!).
+
+</details>
+
 ---
 
 ## Related Chapters

@@ -255,3 +255,211 @@ Here are some common weight initialization techniques used in neural networks:
 Choosing the right initialization method depends on the specific neural network architecture, the choice of activation functions, and the problem at hand. Proper initialization can improve the network's training stability and convergence, making it an essential component of building effective neural networks.
 
 </details>
+
+<details>
+
+<summary>[GOOGLE] Activation Functions: Sigmoid, Tanh, ReLU, Leaky ReLU, and GELU</summary>
+
+Compare sigmoid, tanh, ReLU, Leaky ReLU, and GELU. Why are sigmoid and tanh rarely used in deep hidden layers, and how does backpropagation handle ReLU's non-differentiability at $$x = 0$$?
+
+**Answer**
+
+1. **Sigmoid** $$\sigma(x) = \frac{1}{1 + e^{-x}}$$:
+   * *Derivative:* $$\sigma'(x) = \sigma(x)(1 - \sigma(x)) \le 0.25$$.
+   * *Problems in hidden layers:* (a) **Saturation**—for $$|x| > 5$$, $$\sigma'(x) \approx 0$$, multiplying gradients by $$< 0.25$$ per layer and causing vanishing gradients; (b) **Non-zero-centered outputs** ($$\sigma(x) > 0$$), which forces all incoming weight gradients of the next layer to share the same sign, causing inefficient zig-zag optimization updates.
+2. **Tanh** $$\tanh(x) = 2\sigma(2x) - 1$$: Zero-centered (range $$(-1, 1)$$), which helps optimization, but still saturates for large $$|x|$$.
+3. **ReLU** $$\max(0, x)$$:
+   * *Pros:* Linear with derivative $$1$$ for $$x > 0$$ (no positive saturation), ultra-fast compute, induces sparse activations.
+   * *Con ("Dying ReLU"):* If a neuron's pre-activation stays negative for all inputs (e.g., due to a large negative weight update from too high a learning rate), its gradient is $$0$$ forever and the neuron stops learning.
+   * *Backprop at $$x = 0$$:* Formally non-differentiable at $$x = 0$$ (left derivative $$0$$, right derivative $$1$$). Deep learning frameworks use a **subgradient**—conventionally setting $$\text{ReLU}'(0) = 0$$ (or $$1$$). Because floating-point pre-activations hit exact `0.0` rarely and any subgradient in $$[0, 1]$$ is valid for SGD, training proceeds smoothly.
+4. **Leaky ReLU / GELU:** Leaky ReLU ($$\max(\alpha x, x)$$, e.g. $$\alpha = 0.01$$) keeps a small negative gradient to prevent dead neurons. **GELU** ($$x \cdot \Phi(x)$$, standard in Transformers) provides a smooth, probabilistic gating curve around $$0$$ with slight non-monotonicity for small negative inputs.
+
+</details>
+
+<details>
+
+<summary>[META] Batch Normalization: Training vs. Inference, Parameters, and Multi-GPU SyncBN</summary>
+
+How does Batch Normalization work during training vs. inference, what learnable parameters does it contain, and why can multi-GPU training degrade if batch sizes per GPU are too small?
+
+**Answer**
+
+For a mini-batch $$\mathcal{B} = \{x_1, \dots, x_m\}$$ at a given channel/feature:
+
+$$\mu_{\mathcal{B}} = \frac{1}{m}\sum_{i=1}^m x_i, \quad \sigma_{\mathcal{B}}^2 = \frac{1}{m}\sum_{i=1}^m (x_i - \mu_{\mathcal{B}})^2$$
+
+$$\hat{x}_i = \frac{x_i - \mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
+
+* **Learnable Parameters ($$\gamma, \beta$$):** Scale ($$\gamma$$) and shift ($$\beta$$) allow the network to undo the normalization if the optimal representation requires a non-zero mean or non-unit variance (e.g., before a sigmoid/ReLU boundary).
+* **Training vs. Inference Behavior:**
+  * *Training:* Uses the **current mini-batch's** $$\mu_{\mathcal{B}}$$ and $$\sigma_{\mathcal{B}}^2$$, while updating exponential moving averages (running mean & running variance).
+  * *Inference:* Uses the **frozen running mean and running variance** so predictions are deterministic and work even for a single sample ($$m = 1$$). (Forgetting `model.eval()` in PyTorch causes wild inference errors!)
+* **Multi-GPU Pitfall & SyncBatchNorm:** By default, standard `BatchNorm` computes statistics independently on each GPU. If you split a batch of 16 images across 8 GPUs, each GPU sees only **2** samples—making $$\mu_{\mathcal{B}}, \sigma_{\mathcal{B}}^2$$ noisy and unstable! Using **Synchronized BatchNorm (`SyncBatchNorm`)** communicates partial sums ($$\sum x$$ and $$\sum x^2$$) via AllReduce across GPUs so statistics match the global batch.
+
+</details>
+
+<details>
+
+<summary>[DEEP LEARNING] Inverted Dropout and Training vs. Inference Speed</summary>
+
+Explain how inverted dropout works mathematically during training vs. inference, and how dropout affects training time and inference latency.
+
+**Answer**
+
+**Mechanism (Inverted Dropout):**
+
+During **training**, each neuron activation $$h$$ in a dropout layer is zeroed out independently with drop probability $$p$$ (keep probability $$q = 1 - p$$) and scaled up by $$\frac{1}{1 - p}$$:
+
+$$h_{\text{train}} = \frac{m \odot h}{1 - p}, \quad m_i \sim \text{Bernoulli}(1 - p)$$
+
+Because $$\mathbb{E}[h_{\text{train}}] = \frac{(1 - p) h}{1 - p} = h$$, the expected activation magnitude matches test time—so during **inference**, dropout becomes a complete no-op (`h_test = h`) without requiring any runtime multiplication!
+
+**Numerical Example ($$p = 0.5$$):** Suppose 2 active neurons both output `10.0`. During training with inverted dropout, one is dropped to `0` and the surviving one is scaled by $$\frac{1}{1 - 0.5} = 2$$ to become `20.0`, keeping their sum (`0 + 20 = 20`) equal to the test-time sum (`10 + 10 = 20`)!
+
+**Effect on Speed:**
+
+* **Training:** Slightly **increases per-epoch** compute (mask generation + scaling) and **often requires more epochs to converge**, because each update only trains a thinned sub-network (~$$1 - p$$ of units) with noisy gradients.
+* **Inference:** **Zero runtime overhead** (the dropout layer is bypassed completely in `eval()` mode).
+
+</details>
+
+<details>
+
+<summary>[MICROSOFT] Residual Connections: Why Addition Works and Gradient Flow</summary>
+
+Why do deep ResNets use residual skip connections $$y = \mathcal{F}(x) + x$$ (element-wise addition) rather than just stacking deeper plain layers or concatenating features everywhere?
+
+**Answer**
+
+Without skip connections, very deep networks suffer from the **degradation problem**: beyond ~20–30 layers, even training error worsens because deep stacks of nonlinear layers struggle to learn even an **identity mapping** $$H(x) = x$$.
+
+1. **Easy Identity Learning:** Reparameterizing the block as $$H(x) = \mathcal{F}(x) + x$$ makes it trivial for the solver to push residual weights toward zero ($$\mathcal{F}(x) \to 0$$) whenever an extra layer isn't needed.
+2. **Unobstructed Gradient Highway:** During backpropagation from loss $$\mathcal{L}$$ through a stack of residual blocks $$x_L = x_l + \sum_{i=l}^{L-1} \mathcal{F}(x_i)$$, the gradient is:
+
+$$\frac{\partial \mathcal{L}}{\partial x_l} = \frac{\partial \mathcal{L}}{\partial x_L} \left(1 + \frac{\partial}{\partial x_l}\sum_{i=l}^{L-1} \mathcal{F}(x_i)\right)$$
+
+The leading `1` term propagates gradients directly back to early layers without shrinking exponentially through repeated weight multiplications. *(For example, if each block's Jacobian shrinks signals by `0.5` across 20 layers, a plain network attenuates the gradient by $$0.5^{20} \approx 10^{-6}$$, whereas a ResNet carries the `1` identity term directly through!)*
+3. **Why Addition Instead of Concatenation Everywhere:** Element-wise addition keeps channel dimensions constant (zero extra parameters or memory growth), whereas concatenation (as in DenseNet) grows channel count linearly with depth, increasing memory bandwidth and projection cost.
+
+</details>
+
+<details>
+
+<summary>[OPENAI] SGD with Momentum vs. Adam / AdamW (and When SGD Wins)</summary>
+
+Compare SGD with Momentum and Adam/AdamW mathematically. Why is AdamW preferred over vanilla Adam with L2 regularization, and when might SGD with Momentum still generalize better than Adam?
+
+**Answer**
+
+* **SGD with Momentum:** Smooths noisy mini-batch gradients via an exponential moving average of velocity $$v_t$$:
+
+$$v_t = \beta v_{t-1} + g_t, \quad \theta_t = \theta_{t-1} - \eta v_t$$
+
+* **Adam:** Tracks both first moment (mean $$m_t$$) and second raw moment (uncentered variance $$v_t$$) per parameter, applying bias correction and adaptive per-coordinate step sizes:
+
+$$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}, \quad \theta_t = \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+
+* **Adam vs. AdamW (Decoupled Weight Decay):** In standard SGD, L2 penalty $$\frac{\lambda}{2}\|\theta\|^2$$ adds $$\lambda \theta$$ to the gradient. In vanilla Adam, adding $$\lambda \theta$$ into $$g_t$$ gets divided by $$\sqrt{\hat{v}_t}$$, so weights with large historical gradients receive **smaller** effective decay! **AdamW** decouples weight decay from the adaptive gradient step ($$\theta_t \leftarrow (1 - \eta \lambda)\theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}$$), restoring uniform regularization.
+* **When SGD + Momentum Beats Adam:** Adam converges much faster and handles sparse/Transformer gradients far better, but on **computer vision CNNs** (e.g., ResNets on ImageNet) with tuned learning-rate schedules (cosine decay), SGD with Momentum often converges to **flatter minima** and achieves slightly better test generalization.
+
+</details>
+
+<details>
+
+<summary>[STANFORD] Why Validation Loss Can Be Lower Than Training Loss</summary>
+
+During neural network training, you observe that your validation loss is consistently lower than your training loss. Is this necessarily a bug? List the most common causes.
+
+**Answer**
+
+While you should always verify there is **no data leakage**, validation loss being slightly lower than training loss is very common and often completely normal:
+
+1. **Regularization Active Only During Training:** Dropout randomly zeros activations (making the training task harder) while inference/validation uses the full, stronger ensemble network. Similarly, training loss often includes L2 weight-decay penalties or heavy **data augmentation** (MixUp, CutMix, heavy random cropping) that are disabled on clean validation samples.
+2. **Epoch Timing Measurement Artifact:** Frameworks like Keras compute *training loss* as the running average **across all batches during the epoch** (while weights are still worse early in the epoch), whereas *validation loss* is evaluated **at the end of the epoch** using the latest, improved weights.
+3. **Easier Validation Distribution:** The validation split happens to contain cleaner or slightly easier examples (though if the gap is huge, audit for train/val leakage or non-representative splits!).
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Deep vs. Wide Networks (Same Parameter Count) & Universal Approximation</summary>
+
+The Universal Approximation Theorem says a 1-hidden-layer neural network can approximate any continuous function on a compact set. Why do we still build deep networks instead of a single ultra-wide layer, and given equal parameter budgets, why is a deep network more expressive?
+
+**Answer**
+
+The Universal Approximation Theorem guarantees **existence**, not **parameter efficiency** or **learnability**:
+
+* **Exponential Parameter Efficiency of Depth:** Certain functions (such as compositions, hierarchical edges $$\to$$ textures $$\to$$ parts $$\to$$ objects, or parity/polynomial functions) can be represented by a depth-$$L$$ network using $$O(\text{poly}(n))$$ parameters, whereas a shallow 1-hidden-layer network requires **exponentially many** neurons $$O(2^n)$$ to carve the same number of piecewise-linear regions.
+* **Piecewise-Linear Region Count (ReLU Networks):** With a fixed total parameter budget, each added ReLU layer folds the input space multiplicatively, creating exponentially more linear decision regions per parameter than adding width to a single layer. *(For example, a 1D network with $$k$$ hidden units in 1 layer creates at most $$k + 1$$ linear segments, whereas $$L$$ layers of width $$k$$ can fold the line up to $$k^L$$ times!)*
+* **Hierarchical Feature Reuse:** Deep layers compose shared lower-level abstractions into higher-level concepts, dramatically improving sample efficiency and generalization.
+
+</details>
+
+<details>
+
+<summary>[NVIDIA] CNNs: Receptive Field, 1x1 Convolutions, and Depthwise Separable Convolutions</summary>
+
+Explain (1) how a stack of $$3 \times 3$$ convolutions compares to a $$5 \times 5$$ or $$7 \times 7$$ convolution, (2) what a $$1 \times 1$$ convolution does, and (3) how depthwise separable convolutions slash parameters with a concrete numerical example.
+
+**Answer**
+
+1. **Stacking $$3 \times 3$$ vs. One $$5 \times 5$$ / $$7 \times 7$$:**
+   * Two stacked $$3 \times 3$$ convolutions (stride 1) have the **same effective receptive field** as one $$5 \times 5$$ convolution (three stacked $$3 \times 3$$ = one $$7 \times 7$$), because each layer expands the receptive field by $$+(k - 1)$$.
+   * Advantages of stacked $$3 \times 3$$: **fewer parameters** ($$2 \times 3^2 = 18 < 25$$, and $$3 \times 3^2 = 27 < 49$$ per channel pair) and **more ReLU nonlinearities**, making representations richer.
+2. **What $$1 \times 1$$ Convolutions Do:**
+   * A $$1 \times 1$$ convolution acts per pixel across channels (`[C_in] -> [C_out]`), performing **cross-channel linear projection + nonlinearity** without mixing spatial neighbors. Used in Inception/ResNet bottlenecks to shrink channel depth (`256 -> 64`) before expensive $$3 \times 3$$ convolutions and expand back (`64 -> 256`).
+3. **Depthwise Separable Convolutions (MobileNet) Parameter Math:**
+   * Factors a standard $$k \times k$$ conv ($$C_{\text{in}} \to C_{\text{out}}$$) into two steps: (a) **Depthwise** $$k \times k$$ spatial filter per input channel independently, followed by (b) **Pointwise** $$1 \times 1$$ conv mixing channels.
+   * **Example ($$k = 3, C_{\text{in}} = 64, C_{\text{out}} = 256$$):**
+     * *Standard Conv:* $$3 \times 3 \times 64 \times 256 = 147,456$$ weights.
+     * *Depthwise Separable:* $$(3 \times 3 \times 64) + (1 \times 1 \times 64 \times 256) = 576 + 16,384 = 16,960$$ weights—an **8.7x reduction** (approaching $$\frac{1}{k^2} = \frac{1}{9}$$)!
+
+</details>
+
+<details>
+
+<summary>[TESLA] Object Detection: Non-Maximum Suppression (NMS) and mAP@0.5:0.95</summary>
+
+In object detection models (like YOLO or Faster R-CNN), explain what Non-Maximum Suppression (NMS) does step-by-step and how `mAP@0.5` differs from `mAP@0.5:0.95`.
+
+**Answer**
+
+**1. Non-Maximum Suppression (NMS):**
+
+Object detectors often fire multiple overlapping bounding boxes around the same object. NMS deduplicates predictions per class:
+1. Discard boxes with confidence score below a threshold (e.g., `< 0.25`).
+2. Pick the remaining box $$B^*$$ with the **highest confidence score** and add it to the final detections.
+3. Compute **Intersection over Union (IoU)** between $$B^*$$ and all remaining boxes of the same class, and **suppress (delete)** any box with $$\text{IoU} > \tau_{\text{nms}}$$ (e.g., `0.5`).
+4. Repeat steps 2–3 until no boxes remain. *(Soft-NMS decays scores smoothly instead of hard deletion when crowded objects overlap.)*
+
+**2. mAP (Mean Average Precision):**
+
+* First, match predicted boxes to ground-truth boxes using an **IoU threshold** (e.g., $$\text{IoU} \ge 0.5$$ = True Positive). Sort predictions by confidence to trace the Precision–Recall curve and integrate **Average Precision (AP)** for each class, then average across all classes to get **mAP**.
+* **`mAP@0.5` (PASCAL VOC style):** Evaluates at a lenient IoU threshold of `0.50`—credits coarse localization.
+* **`mAP@0.5:0.95` (COCO style):** Averages mAP across 10 thresholds from `0.50` to `0.95` in steps of `0.05` (`0.50, 0.55, ..., 0.95`), heavily rewarding **tight, accurate box localization**.
+
+</details>
+
+<details>
+
+<summary>[NVIDIA] Mixed-Precision Training (FP16/BF16) and Training vs. Inference Memory</summary>
+
+Why does training a neural network consume several times more GPU memory than inference, and how does mixed-precision training (with loss scaling for FP16 vs. BF16) reduce memory and speed up training without losing accuracy?
+
+**Answer**
+
+**1. Why Training Memory >> Inference Memory:**
+
+For inference on a model with $$\Psi$$ parameters, you only hold weights and the current layer's activations. During **training** with AdamW in FP32 (4 bytes/param):
+* **Weights:** $$4\Psi$$ bytes.
+* **Gradients:** $$4\Psi$$ bytes.
+* **Adam Optimizer States ($$m_t, v_t$$):** $$8\Psi$$ bytes (plus master FP32 weights if mixed precision = $$16\Psi$$ bytes total for states/weights/grads!).
+* **Saved Activations:** Every forward intermediate tensor must be kept in VRAM until backpropagation (often dominating memory for large batch sizes or long contexts unless **activation checkpointing** is used).
+
+**2. Mixed-Precision Training (FP16 vs. BF16):**
+
+* Compute forward/backward matmuls in **16-bit** (FP16 or BF16), cutting activation memory roughly in half and unlocking 2x–8x faster GPU Tensor Cores, while keeping an **FP32 master copy** of weights for tiny gradient updates.
+* **FP16 vs. BF16:** FP16 has only 5 exponent bits (max ~65,504, min normal $$\approx 6 \times 10^{-5}$$), so small gradients underflow to `0`—requiring **dynamic loss scaling** (multiply loss by $$S$$ before backward, divide gradients by $$S$$ before the FP32 update). *Example:* a tiny gradient `1e-6` rounds cleanly to `0.0` in FP16, erasing learning; multiplying loss by `S = 1024` shifts it to `1.024e-3` (safely inside FP16 range!), then dividing by `1024` in FP32 recovers `1e-6` accurately. **BF16** keeps FP32's full **8 exponent bits** (same dynamic range up to $$3.4 \times 10^{38}$$), eliminating underflow and making loss scaling unnecessary!
+
+</details>

@@ -177,6 +177,80 @@ A Trigger is always a part of a DML statement (INSERT, UPDATE or DELETE) and cal
 
 Hash joins are used for many types of set matching operations such as inner join, outer join (left, right and full), intersection and union. In the absence of an index, a Hash Join is the best option. Evaluate the execution plan if you have many of hash joins to determine CPU usage.
 
+## Questions
+
+<details>
+
+<summary>[GOOGLE] Why Joining on a Subquery Can Be Slow and How to Speed It Up</summary>
+
+Why can joining directly against an unindexed derived subquery (or correlated subquery) be slow in SQL, and what optimization techniques speed it up?
+
+**Answer**
+
+1. **Loss of Indexes & Materialization:** A derived subquery result exists only transiently in memory/temp disk without B-tree indexes, forcing the engine to perform expensive **Nested Loop scans** or **Hash/Sort-Merge joins** over unindexed temporary rows.
+2. **Correlated Subquery Row-by-Row Execution:** If a subquery inside `WHERE` or `SELECT` references the outer table, naive planners may re-execute it once per outer row ($$O(N \times M)$$!).
+3. **Unpushed Filters / Late Aggregation:** Joining two raw 100M-row tables *before* filtering or aggregating balloons intermediate join memory and spills to disk.
+
+**How to Optimize:**
+
+* **Filter and aggregate early** inside CTEs before joining (reducing row counts by 10x–1000x prior to the join). For example, instead of joining `100M` raw `orders` rows to `users` and *then* filtering `WHERE order_date >= '2026-01-01'`, aggregate/filter `orders` inside a CTE first so the join only touches `1M` active rows.
+* **Rewrite correlated subqueries as joins or window functions** (`ROW_NUMBER()`, `EXISTS` semi-joins).
+* **Materialize heavily reused intermediate tables** as indexed **temporary tables** (with `CREATE INDEX` on join keys) when the optimizer misestimates cardinality on complex multi-join subqueries.
+
+</details>
+
+<details>
+
+<summary>[MICROSOFT] UNION vs. UNION ALL Performance and Trade-offs</summary>
+
+Explain the functional and performance difference between `UNION` and `UNION ALL`. Why should `UNION ALL` always be your default when duplicates are impossible or acceptable?
+
+**Answer**
+
+* **`UNION ALL`:** Simply appends the result sets of two (or more) `SELECT` queries together in $$O(N)$$ streaming time and $$O(1)$$ extra memory.
+* **`UNION`:** Appends the result sets **and removes duplicate rows** across the combined output—requiring the database engine to run an expensive global **`SORT` + `UNIQUE` or `HASH` aggregation** across every selected column!
+
+**Rule of Thumb:** Always default to **`UNION ALL`** unless you specifically need cross-branch deduplication (for example, when combining disjoint date partitions or mutually exclusive segments like `status = 'active'` and `status = 'archived'`, `UNION` wastes huge CPU/memory sorting millions of already-distinct rows!).
+
+</details>
+
+<details>
+
+<summary>[TWITTER] Backfilling a Column on a Billion-Row Table Without Downtime</summary>
+
+You have a live production table with 1 billion rows and need to add a new column populated from another source without locking the table or degrading user experience. How do you execute this safely?
+
+**Answer**
+
+Running a single `ALTER TABLE ... ADD COLUMN ... DEFAULT ...` (in older engines) or a single massive `UPDATE billion_row_table SET ...` will acquire long-held locks, bloat Write-Ahead Logs (WAL) / undo logs, saturate disk I/O, and cause deadlocks/timeouts for live user traffic.
+
+**Zero-Downtime Production Pattern:**
+
+1. **Metadata-Only Schema Add (`NULL` default):** Add the new column as nullable with no default (`ALTER TABLE tbl ADD COLUMN new_col INT`), which completes in milliseconds as a metadata-only catalog change in modern PostgreSQL/MySQL.
+2. **Chunked / Batched Backfill:** Run a background worker that updates primary-key ranges in small batches (e.g., `10,000` rows per transaction with `WHERE id BETWEEN ...` and short `50–100 ms` sleeps), keeping replication lag, lock duration, and IOPS under strict thresholds.
+3. **Dual-Write / Trigger for Live Writes:** Update application code (or a lightweight trigger) to populate `new_col` on all newly inserted/updated rows while the historical backfill catches up.
+4. **Validate & Enforce Constraints Last:** Once backfill completes, add `NOT NULL` using `NOT VALID` + `VALIDATE CONSTRAINT` (in PostgreSQL) to avoid blocking concurrent reads/writes.
+
+</details>
+
+<details>
+
+<summary>[DATABRICKS] Diagnosing Slow SQL Queries with EXPLAIN ANALYZE</summary>
+
+A critical analytics query suddenly takes 4 minutes instead of 2 seconds. Walk through how you diagnose and fix it using `EXPLAIN ANALYZE`.
+
+**Answer**
+
+Run `EXPLAIN (ANALYZE, BUFFERS)` (Postgres) to inspect the **actual** execution plan vs. planner row estimates:
+
+1. **Estimated vs. Actual Row Mismatch (Stale Statistics):** If the planner expected `50 rows` and chose a **Nested Loop Join**, but actual rows were `5,000,000`, the query will crawl! *Fix:* Run `ANALYZE table_name` to refresh table histograms/statistics.
+2. **Unexpected Sequential Scan (`Seq Scan`) Instead of `Index Scan`:**
+   * Check for **non-SARGable predicates** that disable indexes—e.g., wrapping an indexed column in a function like `WHERE YEAR(created_at) = 2026` or `LOWER(email) = ...` instead of range predicates `WHERE created_at >= '2026-01-01' AND created_at < '2027-01-01'` (or functional indexes).
+   * Check for implicit type casts (`WHERE string_id = 12345`).
+3. **Disk Spills (`External Merge Sort` / `Batches > 1` in Hash Join):** Indicates `work_mem` was exceeded, spilling hashes/sorts to slow disk—push `WHERE` filters earlier, narrow `SELECT` columns (avoid `SELECT *`), or increase `work_mem` for the session.
+
+</details>
+
 ---
 
 ## Related Chapters

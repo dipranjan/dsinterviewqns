@@ -231,3 +231,89 @@ The inference task to assign the label sequence $$y^*$$ to $$x$$ which maximises
 $$y^* = argmax(w.f(x,y))$$
 
 The naive way to get $$y^*$$ is by calculating $$w.f(x,y)$$ for every possible label sequence , and then choose the label sequence that has maximum $$(w.f(x,y))$$ value. However, there are an exponential number of possible labels ($$t^n$$ for a tag set of size $$t$$ and a sentence of length $$n$$), and this task is computationally heavy.
+
+## Questions
+
+<details>
+
+<summary>[GOOGLE] Named Entity Recognition: BIO Tagging and Case Sensitivity</summary>
+
+When training a Named Entity Recognition (NER) model, explain how the BIO tagging scheme works and whether you should lowercase your corpus during preprocessing.
+
+**Answer**
+
+**1. BIO (Inside–Outside–Beginning) Tagging:**
+
+BIO assigns a token-level tag so multi-word entities can be cleanly segmented without ambiguity:
+* **`B-TYPE`**: First token of an entity of `TYPE` (e.g., `B-ORG`, `B-PER`).
+* **`I-TYPE`**: Continuation token inside the same entity (`I-ORG`).
+* **`O`**: Non-entity token.
+
+*Example:* `"Apple CEO Tim Cook"` $$\to$$ `Apple/B-ORG  CEO/O  Tim/B-PER  Cook/I-PER`. Distinguishing `B-` from `I-` matters whenever two distinct entities of the same type appear adjacent to each other.
+
+**2. Should You Lowercase the Corpus?**
+
+**No—keep the model case-sensitive** (or add explicit capitalization features). In English and many European languages, capitalization is one of the strongest signals for proper nouns: `"apple"` (fruit) vs. `"Apple"` (company), `"us"` (pronoun) vs. `"US"` (country). Lowercasing destroys this signal and degrades entity recall.
+
+</details>
+
+<details>
+
+<summary>[META] Perplexity in Language Models and Cross-Tokenizer Pitfalls</summary>
+
+Define perplexity for an autoregressive language model, give a simple intuition for what a perplexity of 10 means, and explain why you cannot directly compare perplexity across models with different tokenizers.
+
+**Answer**
+
+For a test sequence of $$T$$ tokens $$x_1, \dots, x_T$$, perplexity is the exponentiated average negative log-likelihood per token:
+
+$$\text{PPL}(X) = \exp\left(-\frac{1}{T}\sum_{t=1}^{T} \log P(x_t \mid x_{<t})\right) = \left(\prod_{t=1}^{T} P(x_t \mid x_{<t})\right)^{-1/T}$$
+
+* **Intuition:** A perplexity of **10** means the model is, on average, as uncertain at each token step as if it were guessing uniformly among **10 equally likely tokens**. (Perfect prediction gives $$\text{PPL} = 1$$.)
+* **Why Cross-Tokenizer Comparisons Are Invalid:**
+  * Suppose a sentence has 10 words, tokenized into **10** word tokens by Model A (word-level entropy $$= 6$$ nats/word) and **30** character tokens by Model B (char-level entropy $$= 2$$ nats/char).
+  * Total sequence cross-entropy is identical ($$10 \times 6 = 30 \times 2 = 60$$ nats), yet raw per-token perplexity differs wildly ($$e^6 \approx 403$$ vs. $$e^2 \approx 7.4$$)!
+  * **Fix:** Normalize log-likelihood by **number of characters/bytes** (**bits-per-byte**, BPB) or **reference words**, never raw subword tokens, when comparing across different tokenizers.
+
+</details>
+
+<details>
+
+<summary>[AMAZON] BLEU vs. ROUGE: Mechanics and Limitations</summary>
+
+Compare BLEU and ROUGE metrics in NLP evaluation. What does each emphasize, and what are their main weaknesses?
+
+**Answer**
+
+* **BLEU (Bilingual Evaluation Understudy — Precision-Focused):** Used primarily in **machine translation**. Measures clipped $$n$$-gram precision (typically $$n = 1\dots 4$$) of the candidate translation against reference translations, multiplied by a **brevity penalty (BP)** to stop short fragments from gaming precision:
+
+$$\text{BLEU} = \text{BP} \cdot \exp\left(\sum_{n=1}^{4} w_n \log p_n\right)$$
+
+* **ROUGE (Recall-Oriented Understudy for Gisting Evaluation — Recall-Focused):** Used primarily in **summarization**. Variants include `ROUGE-N` ($$n$$-gram recall) and `ROUGE-L` (longest common subsequence F1/recall).
+
+**Shared Limitations:**
+
+1. **Surface-Form Matching Only:** Penalizes valid paraphrases or synonyms (`"car"` vs. `"automobile"`) while failing to detect subtle factual inversions. *Toy Example:* Against reference `"The cat sat on the mat"`, a gibberish candidate `"the the the the"` gets 100% unigram precision unless **clipped** to reference counts (which caps `"the"` at `2/4`), and a wrong factual flip `"The cat did not sit on the mat"` still gets high n-gram overlap!
+2. **Tokenizer Sensitivity:** Scores change if punctuation or subword splitting changes.
+3. **Modern Alternatives:** Pair or replace n-gram overlap with embedding-based metrics (**BERTScore**) or task-aligned **LLM-as-a-Judge** rubrics.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] The Softmax Bottleneck in Large-Vocabulary Language Models</summary>
+
+Why is computing a standard softmax output layer expensive for a language model with a massive vocabulary (e.g., $$V = 250,000$$), and what techniques mitigate it?
+
+**Answer**
+
+At every token position in a batch of size $$B \times T$$, computing the output logits $$Z = H W_{\text{out}}$$ and normalizing over $$V$$ classes costs $$O(B \cdot T \cdot d \cdot V)$$ FLOPs and materializes huge $$[B \cdot T, V]$$ logit tensors in GPU memory—often exceeding the cost of the Transformer layers themselves for large vocabularies.
+
+**Mitigation Techniques:**
+
+1. **Subword Tokenization (BPE / SentencePiece):** Keeps $$V$$ compact (e.g., 32K–128K instead of 1M+ whole words) without OOV issues.
+2. **Sampled Softmax / Noise Contrastive Estimation (NCE):** During training, evaluate the true target token plus only a small subset of sampled negative tokens (reducing $$O(V)$$ to $$O(K)$$).
+3. **Hierarchical Softmax / Adaptive Softmax:** Organizes the vocabulary into a Huffman tree or frequency-tiered clusters so frequent words sit behind short, cheap projections while rare words pay a two-step lookup only when needed.
+4. **Chunked Cross-Entropy / Fused Kernels:** In modern LLM training (e.g., Liger Kernel / Cut Cross-Entropy), compute logits and cross-entropy loss in tiled chunks on SRAM so the full $$[B \cdot T, V]$$ FP32 tensor is never materialized in HBM.
+
+</details>

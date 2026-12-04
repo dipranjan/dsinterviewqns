@@ -57,6 +57,60 @@ Below are a few common practices to deal with Outliers:
 * Assign a new value: If an outlier seems to be due to a mistake in the data, you try imputing a value. Common imputation methods include using the mean of a variable or utilizing a regression model to predict the missing value
 * Try a transformation: A different approach to true outliers could be to try creating a transformation of the data rather than using the data itself. For example, try creating a percentile version of your original field and working with that new field instead.
 
+## Questions
+
+<details>
+
+<summary>[GOOGLE] Detecting Univariate vs. Multivariate Outliers (MAD, IQR, Isolation Forest)</summary>
+
+Why does standard Z-score outlier detection fail on skewed or contaminated data, how does Modified Z-Score (MAD) fix it, and how do you catch multivariate outliers that look normal in every single column individually?
+
+**Answer**
+
+1. **Why Standard Z-Score Fails:** Both the sample mean $$\bar{x}$$ and standard deviation $$s$$ are **non-robust**—a few extreme outliers inflate $$s$$ so heavily that the outliers' own Z-scores fall below 3 (**masking**!). *Toy Example:* In `[10, 11, 12, 11, 10, 100]`, the single `100` pushes the mean to `25.7` and SD to `36.4`, giving `100` a Z-score of only `(100 - 25.7) / 36.4 = 2.04 < 3`—completely hiding it! Meanwhile, median is `11.0`, $$\text{MAD} = 1.0$$, and Modified Z-Score gives `0.6745 * (100 - 11) / 1.0 = 60.0 >> 3.5`!
+2. **Modified Z-Score (Robust Univariate Detection):** Uses the **median** and **Median Absolute Deviation (MAD)**:
+
+$$\text{MAD} = \text{median}\big(|x_i - \text{median}(x)|\big), \qquad M_i = \frac{0.6745\,(x_i - \text{median}(x))}{\text{MAD}}$$
+
+Values with $$|M_i| > 3.5$$ are flagged without extreme points corrupting the scale estimate. (Non-parametric **IQR** uses $$[Q_1 - 1.5\cdot\text{IQR},\; Q_3 + 1.5\cdot\text{IQR}]$$.)
+3. **Multivariate Outliers (Joint Anomalies):** A person who is `age = 8` and `income = $250,000` is unremarkable in `age` alone and in `income` alone, yet clearly anomalous jointly! Use:
+   * **Mahalanobis Distance:** $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$ (accounts for feature correlations, assuming elliptical/Gaussian structure).
+   * **Isolation Forest / Local Outlier Factor (LOF):** Non-parametric methods that isolate sparse points with short random tree splits or compare local neighborhood density.
+
+</details>
+
+<details>
+
+<summary>[UBER] When to Remove, Winsorize, or Keep Outliers</summary>
+
+You find extreme values in your training dataset. Walk through the decision tree for deciding whether to delete them, winsorize/cap them, transform them, or leave them untouched.
+
+**Answer**
+
+Never drop outliers automatically before diagnosing **why** they exist:
+
+1. **Measurement / Data-Entry Bugs (e.g., negative age, `99999` sentinel):** Fix at the source, set to `NaN` and impute, or drop if truly corrupted.
+2. **True Domain Extremes That Hurt Linear/Distance Models (e.g., billionaire income in OLS):**
+   * **Winsorize / Cap** (e.g., clip at the 1st and 99th percentiles—computed strictly on the training set) or apply **monotonic compression** (`log1p`, Box-Cox, Yeo-Johnson).
+   * Switch to **robust losses** (Huber loss / MAE instead of MSE) or **tree-based models** (invariant to monotonic feature scaling/outliers in $$X$$).
+3. **Outliers That Are the Signal (Fraud, Churn Whales, VIPs):** **Keep them!** Removing high-spend VIPs or rare extreme transactions would blind a fraud detector or bias revenue forecasts downward.
+
+</details>
+
+<details>
+
+<summary>[AIRBNB] Handling Heavily Skewed Targets (Prices or Flight Delays) in Regression</summary>
+
+You are predicting flight delay duration or Airbnb nightly prices. A tiny fraction of extreme values (e.g., 12-hour delays or \$15,000/night villas) dominate squared error and wreck your regression model. How do you address this?
+
+**Answer**
+
+1. **Target Transformation (`log1p` or Box-Cox):** Predict $$\tilde{y} = \log(1 + y)$$ instead of raw $$y$$. This compresses right-tail extremes, stabilizes variance (homoscedasticity), and ensures positive predictions when exponentiated back: $$\hat{y} = \exp(\hat{\tilde{y}}) - 1$$. *(Note: Because $$\mathbb{E}[e^Z] \neq e^{\mathbb{E}[Z]}$$, apply Duan's smearing correction or $$\exp(\mu + \sigma^2/2)$$ if you need unbiased conditional means rather than medians!)*
+2. **Robust Loss Function:** Replace MSE (which penalizes residuals quadratically, so a 12-hour error dominates 144x more than a 1-hour error) with **Huber Loss**, **MAE (L1)**, or **Quantile Regression** (predicting the median and 90th percentile).
+3. **Problem Reframing / Capping:** Model **probability of severe delay** (e.g., `delay > 60 min` binary classifier) separately from expected delay among normal flights, or cap extreme tail targets if the business SLA treats all 6+ hour delays identically.
+
+</details>
+
 ---
 
 ## Related Chapters

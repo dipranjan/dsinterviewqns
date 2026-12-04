@@ -230,6 +230,88 @@ Why doesn't this chaotic single-point shortcut wander off a cliff?
 
 </details>
 
+<details>
+
+<summary>[GOOGLE] Parametric vs. Non-Parametric Machine Learning Models</summary>
+
+Distinguish between **parametric** and **non-parametric** machine learning algorithms, give canonical examples of each, and explain when you would choose one over the other.
+
+**Answer**
+
+* **Parametric Models:** Assume a fixed functional form with a **bounded, fixed number of parameters** regardless of how many training examples $$N$$ you collect.
+  * *Examples:* Linear Regression, Logistic Regression, Linear Discriminant Analysis, Naive Bayes, fixed-architecture Neural Networks.
+  * *Pros:* Fast training/inference, small memory footprint, works well with small datasets when model assumptions roughly hold.
+  * *Cons:* High bias if the true relationship violates the rigid functional assumption.
+* **Non-Parametric Models:** Do **not** fix a rigid functional form in advance; the effective model complexity and/or memory grows with the training set size $$N$$.
+  * *Examples:* $$k$$-Nearest Neighbors (KNN), Decision Trees / Random Forests, Kernel SVM (RBF), Kernel Density Estimation, Gaussian Processes.
+  * *Pros:* Flexible decision boundaries, low bias, captures complex nonlinearities automatically.
+  * *Cons:* Requires larger datasets to avoid overfitting (high variance), slower inference/storage (e.g., KNN stores all training points).
+
+</details>
+
+<details>
+
+<summary>[STANFORD] Loss Function vs. Cost Function vs. Empirical Risk Minimization</summary>
+
+What is the difference between a **loss function** and a **cost function**, and what does **Empirical Risk Minimization (ERM)** mean?
+
+**Answer**
+
+* **Loss Function $$L(\hat{y}_i, y_i)$$:** Measures the error on a **single training example** $$(x_i, y_i)$$ (e.g., squared error $$(y_i - \hat{y}_i)^2$$ or binary cross-entropy).
+* **Cost / Objective Function $$J(\theta)$$:** Aggregates losses across the **entire dataset (or mini-batch)** plus any regularization penalty:
+
+$$J(\theta) = \frac{1}{n}\sum_{i=1}^n L\big(f_\theta(x_i), y_i\big) + \lambda \Omega(\theta)$$
+
+* **Empirical Risk Minimization (ERM):** Ideally we want to minimize **true expected risk** $$R(f) = \mathbb{E}_{(X, Y) \sim P}[L(f(X), Y)]$$ over the unknown real-world distribution $$P$$. Since $$P$$ is unknown, we approximate it by minimizing the **empirical risk** (average training loss) $$\hat{R}(f) = \frac{1}{n}\sum_{i=1}^n L(f(x_i), y_i)$$ alongside regularization (**Structural Risk Minimization**) to prevent memorizing noise.
+
+</details>
+
+<details>
+
+<summary>[DEEP LEARNING] Saddle Points vs. Local Minima in High-Dimensional Optimization</summary>
+
+Define local minima and saddle points using the Hessian matrix, and explain which is far more prevalent when training large high-dimensional neural networks.
+
+**Answer**
+
+At a stationary point $$\theta^*$$ where the gradient vanishes ($$\nabla f(\theta^*) = 0$$), inspect the eigenvalues $$\lambda_1, \dots, \lambda_d$$ of the **Hessian matrix** $$H_{ij} = \frac{\partial^2 f}{\partial \theta_i \partial \theta_j}$$:
+
+* **Local Minimum:** All eigenvalues are strictly positive ($$\lambda_i > 0$$ for all $$i$$; $$H$$ is positive definite)—curvature goes upward in every direction.
+* **Local Maximum:** All eigenvalues are strictly negative ($$\lambda_i < 0$$; $$H$$ is negative definite).
+* **Saddle Point:** The Hessian has **both positive and negative eigenvalues**—curves upward along some axes and downward along others.
+
+**Why Saddle Points Dominate High Dimensions:**
+
+Think of a mountain pass (a Pringle chip): walking along the spine goes *uphill* ($$\lambda_1 > 0$$), while stepping sideways drops *downhill* ($$\lambda_2 < 0$$). In 1D, a stationary point is only a saddle if it inflects flatly. In $$d$$ dimensions ($$d \sim 10^8$$ in deep nets), for a random critical point to be a true local minimum, **all** $$d$$ independent eigenvalue signs must simultaneously be positive—a probability scaling exponentially small like $$2^{-d}$$! Even for just $$d = 100$$ parameters with 50/50 eigenvalue signs, the odds of a true local minimum are $$2^{-100} \approx 10^{-30}$$. Almost all stationary points in deep loss landscapes are **saddle points**, which SGD noise escapes easily because downward escape directions exist.
+
+</details>
+
+<details>
+
+<summary>[CITADEL] Second-Order Optimization (Newton's Method / L-BFGS) vs. First-Order SGD</summary>
+
+How does second-order optimization (Newton's method) use curvature to accelerate convergence, and why don't we use pure Newton's method for deep learning?
+
+**Answer**
+
+First-order gradient descent steps purely along $$-\eta \nabla f(\theta)$$, ignoring curvature and zig-zagging in narrow valleys. **Newton's Method** uses a local second-order Taylor approximation via the Hessian $$H = \nabla^2 f(\theta)$$:
+
+$$\theta_{t+1} = \theta_t - H^{-1} \nabla f(\theta_t)$$
+
+Multiplying by $$H^{-1}$$ rescales each direction by its inverse curvature, jumping directly to the minimum of a quadratic bowl in **one step**.
+
+*Concrete Intuition:* Imagine minimizing $$f(w_1, w_2) = 100 w_1^2 + w_2^2$$ (a steep narrow canyon along $$w_1$$, nearly flat along $$w_2$$). Gradient descent takes tiny steps to avoid bouncing across $$w_1$$ and crawls along $$w_2$$. Newton's method computes $$H = \text{diag}(200, 2)$$, divides the $$w_1$$ gradient by `200` and the $$w_2$$ gradient by `2`, and lands at `(0, 0)` in **1 update**!
+
+**Why Not in Deep Learning?**
+
+1. **Prohibitive Memory & Compute:** For $$d = 10^8$$ parameters, storing $$H \in \mathbb{R}^{d \times d}$$ requires $$O(d^2)$$ memory (exabytes!) and inverting it costs $$O(d^3)$$.
+2. **Attraction to Saddle Points:** Vanilla Newton's method moves toward *any* stationary point (including saddle points and maxima!) unless modified.
+3. **Mini-Batch Noise:** Stochastic curvature estimates on small batches are very noisy.
+
+*(Where second-order shines: convex tabular models like Logistic Regression / GLMs with moderate $$d$$ via **L-BFGS**, which approximates $$H^{-1}$$ using the last $$m$$ gradient differences in $$O(md)$$ memory!)*
+
+</details>
+
 ---
 
 ## Related Chapters

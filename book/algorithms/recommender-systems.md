@@ -143,6 +143,92 @@ Cold start hits every recommender in two flavors—missing user history and miss
 
 </details>
 
+<details>
+
+<summary>[YOUTUBE] Two-Stage Retrieval and Ranking Architecture</summary>
+
+Why do large-scale recommender systems (YouTube, TikTok, Amazon) split recommendations into a multi-stage funnel (Candidate Generation $$\to$$ Scoring/Ranking $$\to$$ Re-Ranking) instead of scoring every item with one deep model?
+
+**Answer**
+
+With a catalog of $$10^7\text{–}10^9$$ items and a serving latency budget of ~50–100 ms, running a heavy cross-feature neural ranker over every item for every request is computationally impossible! *(Suppose scoring 1 item through a deep ranker takes just `0.05 ms`—scoring 10,000,000 items per user visit would take **500 seconds**, whereas scoring 500 pre-retrieved items takes only **25 ms**!)*
+
+1. **Stage 1 — Candidate Generation / Retrieval ($$\text{Millions} \to \sim 500$$):**
+   * Uses ultra-fast multi-source retrievers: **Two-Tower Neural Networks + ANN (FAISS/HNSW)**, item-item co-occurrence graphs, trending/freshness pools. Scores items in milliseconds via simple dot products over precomputed item embeddings. Goal: **high recall**.
+2. **Stage 2 — Fine Scoring / Ranking ($$\sim 500 \to \sim 50$$):**
+   * Applies rich **GBDT or Deep Cross/DLRM models** that compute explicit cross-interactions between user history, exact candidate attributes, and real-time context (time, device), predicting calibrated $$P(\text{click}), P(\text{watch\_time}), P(\text{purchase})$$. Goal: **high precision & multi-objective calibration**.
+3. **Stage 3 — Business Re-Ranking ($$\sim 50 \to 10\text{–}20$$):**
+   * Applies **diversity** (MMR / DPP to avoid 5 nearly identical items), freshness boosts, creator fairness, deduplication of already-seen items, and policy/safety filters.
+
+</details>
+
+<details>
+
+<summary>[AMAZON] User-User vs. Item-Item Collaborative Filtering</summary>
+
+Compare User-Based Collaborative Filtering and Item-Based Collaborative Filtering in terms of scalability, stability over time, and explanation quality.
+
+**Answer**
+
+* **User-User CF:** Finds users with similar rating/click histories to target user $$u$$, then recommends items those peer users liked.
+  * *Drawbacks:* In large e-commerce or streaming platforms, $$N_{\text{users}} \gg N_{\text{items}}$$ (hundreds of millions of users vs. millions of items), and individual user tastes evolve rapidly—making the user–user similarity matrix huge, sparse, and constantly stale.
+* **Item-Item CF (Amazon Classic):** Precomputes item-to-item similarity (cosine or adjusted cosine between item interaction vectors) offline and recommends items similar to those user $$u$$ already interacted with.
+  * *Advantages:*
+    1. **Far better scalability & stability:** Item catalogs are usually smaller than user bases, and item-to-item relationships (*"peanut butter" $$\leftrightarrow$$ "jelly"* or *"SQL Cookbook" $$\leftrightarrow$$ "Designing Data-Intensive Applications"*) stay stable over months, enabling fast precomputed lookup tables.
+    2. **Natural explainability:** *"Because you watched / bought X."*
+    3. **Handles new users faster:** As soon as a new user clicks 1 item, item-item CF can recommend immediately without recomputing a user similarity neighborhood!
+
+</details>
+
+<details>
+
+<summary>[SPOTIFY] Incorporating Implicit Feedback (Clicks, Skips, Dwell Time)</summary>
+
+In most real-world products, users rarely leave explicit 1–5 star ratings; instead you observe **implicit feedback** (clicks, stream completions, skips). How is implicit feedback modeled differently from explicit ratings?
+
+**Answer**
+
+**Key Differences from Explicit Ratings:**
+
+1. **No Explicit Negative Feedback (Missing $$\neq$$ Dislike):** An unclicked item might be disliked, *or simply never seen* (**exposure/position bias**).
+2. **Signals Measure Confidence, Not Just Preference:** Rewatching a track 20 times signals high confidence in positive affinity, whereas a 5-second skip is a weak/negative signal.
+3. **Noise & Clickbait:** A click followed by an immediate bounce is actually negative!
+
+**Modeling Approaches:**
+
+* **Weighted Matrix Factorization / Implicit ALS (Hu, Koren, Volinsky):** Convert interactions $$r_{ui}$$ into binary preference $$p_{ui} = \mathbb{I}(r_{ui} > 0)$$ and confidence weight $$c_{ui} = 1 + \alpha r_{ui}$$ (e.g., with $$\alpha = 10$$, an unseen song $$r = 0$$ gets preference $$p = 0$$ and low confidence $$c = 1$$, while a song streamed $$r = 20$$ times gets preference $$p = 1$$ and high confidence $$c = 201$$!), minimizing:
+
+$$\min_{X, Y} \sum_{u, i} c_{ui}\big(p_{ui} - x_u^T y_i\big)^2 + \lambda\big(\|X\|_F^2 + \|Y\|_F^2\big)$$
+
+* **Pairwise Ranking Losses — BPR (Bayesian Personalized Ranking):** Optimizes observed item $$i$$ to score higher than sampled unobserved item $$j$$ ($$x_u^T y_i > x_u^T y_j$$) via $$\log \sigma(x_u^T y_i - x_u^T y_j)$$, paired with **exposure-debiasing / IPS** or **dwell-time thresholds** to filter clickbait.
+
+</details>
+
+<details>
+
+<summary>[INSTACART] Offline Ranking Metrics: Precision@K, Recall@K, MAP@K, and NDCG@K</summary>
+
+Compare Precision@K, Recall@K, MAP@K, and NDCG@K for evaluating search and recommendation rankings, and walk through a numerical calculation of NDCG@3.
+
+**Answer**
+
+* **Precision@K:** Fraction of top-$$K$$ recommended items that are relevant (ignores ordering within top $$K$$).
+* **Recall@K:** Fraction of all relevant items captured in the top-$$K$$ list (critical for Stage-1 retrieval).
+* **MAP@K (Mean Average Precision@K):** Rewards placing binary relevant items **higher** in the list by averaging precision at every relevant hit position up to $$K$$, then averaging across users.
+* **NDCG@K (Normalized Discounted Cumulative Gain):** Supports **graded relevance** (e.g., `purchase = 3`, `add-to-cart = 2`, `click = 1`, `skip = 0`) and discounts lower positions logarithmically:
+
+$$\text{DCG}@K = \sum_{i=1}^{K} \frac{\text{rel}_i}{\log_2(i + 1)}, \qquad \text{NDCG}@K = \frac{\text{DCG}@K}{\text{IDCG}@K}$$
+
+**Numerical Walkthrough for NDCG@3:**
+
+Suppose the true graded relevance of our model's top-3 ranked items is `[1, 0, 3]` (and there are no other relevant items, so the ideal ranking is `[3, 1, 0]`):
+
+* $$\text{DCG}@3 = \frac{1}{\log_2(2)} + \frac{0}{\log_2(3)} + \frac{3}{\log_2(4)} = \frac{1}{1} + 0 + \frac{3}{2} = 2.50$$
+* $$\text{IDCG}@3 = \frac{3}{\log_2(2)} + \frac{1}{\log_2(3)} + 0 = 3 + \frac{1}{1.585} \approx 3 + 0.631 = 3.631$$
+* $$\text{NDCG}@3 = \frac{2.50}{3.631} \approx 0.689$$
+
+</details>
+
 ---
 
 ## Related Chapters

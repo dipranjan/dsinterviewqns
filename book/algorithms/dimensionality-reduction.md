@@ -161,6 +161,91 @@ PCA looks effortless in `scikit-learn` (`PCA(n_components=10).fit_transform(X)`)
 
 </details>
 
+<details>
+
+<summary>[META] Relationship Between PCA, Eigendecomposition, and SVD</summary>
+
+Explain how Singular Value Decomposition (SVD) relates to eigendecomposition and why `scikit-learn`'s PCA uses SVD on the centered data matrix $$X$$ rather than forming and eigendecomposing the covariance matrix $$X^T X$$.
+
+**Answer**
+
+Let $$X \in \mathbb{R}^{n \times d}$$ be the **column-centered** data matrix. Its SVD is:
+
+$$X = U \Sigma V^T$$
+
+where $$U \in \mathbb{R}^{n \times n}$$ (left singular vectors) and $$V \in \mathbb{R}^{d \times d}$$ (right singular vectors) are orthogonal, and $$\Sigma$$ holds singular values $$\sigma_1 \ge \sigma_2 \ge \dots \ge 0$$.
+
+**Exact Equivalence to Covariance Eigendecomposition:**
+
+Compute the sample covariance matrix $$C = \frac{1}{n-1} X^T X$$:
+
+$$X^T X = (V \Sigma^T U^T)(U \Sigma V^T) = V (\Sigma^T \Sigma) V^T \implies C = V \left(\frac{\Sigma^2}{n-1}\right) V^T$$
+
+* The **principal axes** (eigenvectors of $$C$$) are identically the **right singular vectors** (columns of $$V$$)!
+* The **eigenvalues** of $$C$$ are $$\lambda_j = \frac{\sigma_j^2}{n-1}$$.
+* The **projected principal component scores** are $$X V = U \Sigma$$.
+
+**Why Prefer SVD Over Forming $$X^T X$$?**
+
+1. **Numerical Stability:** Forming $$X^T X$$ **squares the condition number** ($$\kappa(X^T X) = \kappa(X)^2$$), losing floating-point precision on collinear features; SVD works directly on $$X$$. *(For example, if feature columns differ in scale by $$10^8$$, $$X$$ has condition number $$10^8$$—still solvable in FP64—whereas $$X^T X$$ hits $$10^{16}$$, wiping out all 16 digits of FP64 precision!)*
+2. **Works on Rectangular Matrices:** Eigendecomposition only applies to square matrices, whereas SVD exists for **every** matrix $$X \in \mathbb{R}^{n \times d}$$ (even when $$d \gg n$$!).
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Vanilla PCA vs. Randomized PCA vs. Incremental PCA vs. Kernel PCA</summary>
+
+When would you choose Vanilla PCA, Randomized PCA, Incremental PCA, or Kernel PCA in practice?
+
+**Answer**
+
+1. **Vanilla (Exact Full) PCA:** Computes full SVD in $$O(\min(nd^2, n^2 d))$$. Best for small-to-medium datasets that fit comfortably in RAM where exact components are needed.
+2. **Randomized PCA:** Uses random projections (Halko's algorithm) to approximate only the top $$k \ll d$$ principal components in $$O(ndk)$$ time. Dramatically faster when $$n, d$$ are large and you only keep the first 10–100 components (`svd_solver='randomized'`).
+3. **Incremental PCA (`IncrementalPCA`):** Processes data in mini-batches without loading the full matrix into memory—ideal for **out-of-core / streaming datasets** larger than RAM.
+4. **Kernel PCA:** Applies the **kernel trick** (RBF, polynomial) to project linearly inseparable data into an implicit high-dimensional space before extracting linear components—capturing **nonlinear manifolds** (e.g., concentric circles or Swiss roll) at $$O(n^3)$$ cost in sample count $$n$$.
+
+</details>
+
+<details>
+
+<summary>[STANFORD] t-SNE vs. UMAP vs. PCA: Mechanics and Pitfalls</summary>
+
+Compare PCA, t-SNE, and UMAP for dimensionality reduction and visualization. Why shouldn't you blindly interpret cluster sizes or inter-cluster distances in a t-SNE plot?
+
+**Answer**
+
+* **PCA:** Global, linear, deterministic projection maximizing variance. Preserves global distances and provides an explicit linear transform (`transform(X_new)`) for downstream ML features.
+* **t-SNE:** Nonlinear visualization method that converts Euclidean distances in high-D into Gaussian conditional probabilities $$p_{j \mid i}$$, and embeds points in 2D/3D using heavy-tailed **Student-t** probabilities $$q_{ij}$$ (preventing the "crowding problem"), minimizing $$\text{KL}(P \| Q)$$.
+* **UMAP:** Builds a fuzzy topological k-NN graph and optimizes a cross-entropy layout using force-directed attraction/repulsion. Preserves **more global structure** than t-SNE, runs much faster at large $$n$$, and supports transforming new unseen points.
+
+**Critical t-SNE Pitfalls:**
+
+1. **Cluster sizes & inter-cluster gaps are meaningless:** Perplexity normalizes local neighborhood density, so dense and sparse clusters expand/contract to look equally sized! For example, if Cluster A has radius `0.1` and Cluster B has radius `10`, t-SNE draws both as similar-sized blobs, and the whitespace between blobs does not tell you whether Cluster A and B are `2x` or `100x` farther apart than Cluster C!
+2. **Visualizations only (not for test-time features):** Standard t-SNE is non-parametric (cannot embed new unseen test points) and stochastic across seeds/perplexities—hyperparameter sweeps can hallucinate fake clusters even in pure random noise.
+
+</details>
+
+<details>
+
+<summary>[MICROSOFT] Linear Discriminant Analysis (LDA) vs. PCA</summary>
+
+Compare Linear Discriminant Analysis (LDA) and Principal Component Analysis (PCA) as linear dimensionality reduction techniques.
+
+**Answer**
+
+Both project data onto lower-dimensional orthogonal or linear axes, but optimize fundamentally different objectives:
+
+* **PCA (Unsupervised — Maximum Total Variance):** Ignores class labels $$Y$$ and finds directions maximizing total feature variance. If the largest variance axis runs parallel to class boundaries (pure noise across classes), PCA collapses the classes onto each other!
+* **LDA (Supervised — Maximum Class Separability):** Uses class labels $$Y \in \{1, \dots, C\}$$ to find projections maximizing the **Fisher criterion**: the ratio of **between-class scatter** ($$S_B$$) to **within-class scatter** ($$S_W$$):
+
+$$J(w) = \frac{w^T S_B w}{w^T S_W w}$$
+
+* **Dimensionality Limit:** PCA can extract up to $$\min(n-1, d)$$ components; LDA can extract **at most $$C - 1$$** discriminant axes (e.g., at most **1** axis for binary classification!).
+* **Assumptions:** LDA assumes classes share approximately Gaussian distributions with equal covariance matrices; if class means coincide (e.g., concentric rings), LDA fails.
+
+</details>
+
 ---
 
 ## Related Chapters

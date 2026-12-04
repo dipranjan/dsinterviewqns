@@ -130,6 +130,75 @@ $$\text{CV Score} = \frac{1}{k}\sum_{j=1}^{k} s_j, \qquad \text{SD} = \sqrt{\fra
 
 </details>
 
+<details>
+
+<summary>[GOOGLE] Grid Search vs. Random Search vs. Bayesian Optimization (GP / TPE)</summary>
+
+Why does Random Search consistently outperform Grid Search in high-dimensional hyperparameter spaces with equal evaluation budgets, and how does Bayesian Optimization (Gaussian Processes vs. Tree-structured Parzen Estimators) improve sample efficiency further?
+
+**Answer**
+
+1. **Why Random Search Beats Grid Search:** Most models have **low effective dimensionality**—only 2–3 hyperparameters (e.g., learning rate, regularization) drive 90% of performance while others matter little.
+   * On a $$5 \times 5$$ **Grid Search** (25 runs) over 1 important and 1 unimportant parameter, you only test **5 distinct values** of the important parameter!
+   * With **Random Search** (25 runs), you test **25 distinct values** of every parameter simultaneously without wasting grid points on redundant slices.
+2. **Bayesian Optimization (Sequential Model-Based):** Uses past `(config, validation_score)` pairs to build a probabilistic surrogate model and maximizes an **acquisition function** (e.g., Expected Improvement, EI) to balance exploration vs. exploitation:
+   * **Gaussian Process (GP):** Models $$P(y \mid x)$$ directly; smooth and accurate for low-dimensional continuous spaces, but scales cubically $$O(n^3)$$ in trial count and struggles with conditional/categorical spaces.
+   * **TPE (Tree-structured Parzen Estimator, used in Optuna / Hyperopt):** Splits past trials into "good" ($$\ell(x)$$, top quantile $$\gamma$$) and "bad" ($$g(x)$$) distributions and chooses $$x$$ maximizing $$\ell(x) / g(x)$$. Scales linearly in trials and handles mixed continuous, discrete, and conditional architectures (e.g., number of layers) natively.
+
+</details>
+
+<details>
+
+<summary>[UBER] Time-Series and Group-Aware Cross-Validation (Preventing Leakage)</summary>
+
+Why does standard random $$k$$-fold cross-validation fail on time-series data or grouped user/medical data, and what CV strategies replace it?
+
+**Answer**
+
+Random $$k$$-fold assumes samples are **independent and identically distributed (i.i.d.)**. Violating this leaks future or entity-specific information into validation:
+
+1. **Temporal / Time-Series Data:** Random shuffling lets a model train on Tuesday and Wednesday to "predict" Monday (**lookahead leakage**), plus nearby correlated timestamps match almost identically.
+   * *Fix:* **Expanding-Window (Walk-Forward) or Sliding-Window `TimeSeriesSplit`**—always train strictly on $$t \le T_k$$ and validate on $$t \in (T_k, T_k + \Delta]$$, adding an optional **embargo/purge gap** if target labels span multi-day windows!
+2. **Grouped / Hierarchical Data (Users, Patients, Stores):** If a patient has 20 chest X-rays and random splitting puts 15 in train and 5 in validation, the model memorizes patient anatomy/scanner artifacts instead of disease. *Example:* A pneumonia classifier trained on random image splits might reach 99% validation accuracy simply by recognizing a hospital's metal pacemaker tag on Patient #42's ribcage, then drop to 65% on brand-new patients!
+   * *Fix:* **`GroupKFold` / `StratifiedGroupKFold`** ensures all observations sharing an entity ID land exclusively in either train or validation.
+
+</details>
+
+<details>
+
+<summary>[OPENAI] Why Deep Learning Rarely Uses K-Fold Cross-Validation</summary>
+
+In classical tabular ML we almost always run 5- or 10-fold cross-validation, yet large deep learning and LLM workflows usually rely on a single train/val/test split. Why?
+
+**Answer**
+
+1. **Compute Cost:** Training a large neural network or LLM once can take hours to weeks on multi-GPU clusters; multiplying compute by $$5\times\text{–}10\times$$ for $$k$$-fold CV is prohibitively expensive.
+2. **Lower Variance of Validation Estimates on Massive Datasets:** Classic 5-fold CV shines when datasets are small (hundreds to tens of thousands of rows) so a single 20% validation split would be noisy. With millions of samples, a fixed 50K-sample validation set already has tiny estimation variance!
+3. **Practical Alternative:** Deep learning teams validate on one large representative holdout set, reserve $$k$$-fold CV only for small downstream fine-tuning benchmarks (e.g., 500 medical images), and use **multi-seed runs** or **checkpoint averaging** when measuring variance.
+
+</details>
+
+<details>
+
+<summary>[KAGGLE] Systematic Hyperparameter Tuning for XGBoost / LightGBM</summary>
+
+How do you systematically tune an XGBoost or LightGBM model without blindly brute-forcing dozens of hyperparameters at once?
+
+**Answer**
+
+Tune parameters in structured stages aligned with the **bias–variance trade-off**:
+
+1. **Fix Learning Rate + Early Stopping for Capacity:** Start with moderate `learning_rate = 0.05–0.1` and large `n_estimators` (e.g., 5,000) with **early stopping** on the validation fold so tree count adjusts automatically.
+2. **Tree Complexity (Controls Bias vs. Overfitting):**
+   * Tune `max_depth` (typically `3–8` in XGBoost) or `num_leaves` (`15–127` in LightGBM, keeping `num_leaves < 2^max_depth`) and `min_child_weight` / `min_data_in_leaf` (higher values prevent leaves from memorizing tiny noisy subgroups).
+3. **Stochastic Subsampling (Variance Reduction):**
+   * Tune `subsample` (`0.6–0.9`) and `colsample_bytree` (`0.5–0.9`) to decorrelate trees and speed up training.
+4. **Regularization & Fine Polish:**
+   * Tune `reg_lambda` (L2), `reg_alpha` (L1), and `gamma` / `min_split_gain` (minimum loss reduction required to split).
+   * Finally, **lower `learning_rate`** (e.g., `0.01–0.03`) and increase `n_estimators` proportionally via early stopping for final generalization gains.
+
+</details>
+
 ---
 
 ## Related Chapters

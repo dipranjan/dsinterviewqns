@@ -542,6 +542,59 @@ $$\operatorname{Var}(\hat{\beta} \mid X) = (X^T X)^{-1} X^T (\sigma^2 I) X (X^T 
 
 </details>
 
+<details>
+
+<summary>[YANDEX] Predicting Strictly Positive Targets: Which Models Can Extrapolate Negative?</summary>
+
+Suppose all training target values satisfy $$y_i > 0$$. Among **Linear Regression**, **KNN Regression**, **Decision Tree**, **Random Forest**, **Gradient Boosted Trees (GBDT)**, and **Neural Networks**, which models can output a **negative** prediction $$\hat{y} < 0$$ on a new test point?
+
+**Answer**
+
+* **Models That CANNOT Predict $$< 0$$:**
+  * **KNN Regression:** Outputs a weighted average of nearby training $$y_i > 0$$ values, so $$\hat{y} \in [\min y_i, \max y_i] > 0$$.
+  * **Decision Tree & Random Forest:** Each leaf outputs the mean of training $$y_i$$ inside that leaf, and Random Forest averages leaf means—always strictly positive!
+* **Models That CAN Predict $$< 0$$:**
+  * **Linear Regression:** Extrapolates linearly along $$w^T x + b$$; moving outside the training region can easily cross zero into negative predictions.
+  * **Gradient Boosted Decision Trees (GBDT)!** *(Classic interview trap!)* Even though a single tree outputs positive means, GBDT predicts $$F_0 + \eta \sum_m h_m(x)$$ where later trees fit **negative residuals** $$(y_i - \hat{y}_i) < 0$$! On an unseen combination of features where several negative residual corrections stack up, the sum can dip below zero unless constrained via a `log` link / Tweedie / Poisson objective!
+  * **Neural Network (with linear output head):** Unless wrapped in `ReLU`, `softplus`, or `exp` at the output layer, a linear output $$w^T h + b$$ is unconstrained and can output negative numbers.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Closed-Form Normal Equation vs. Gradient Descent vs. SVD for OLS</summary>
+
+Compare solving Ordinary Least Squares via the Normal Equation $$\hat{\beta} = (X^T X)^{-1} X^T y$$, SVD/QR decomposition, and Iterative Gradient Descent. When does each win?
+
+**Answer**
+
+1. **Normal Equation ($$\hat{\beta} = (X^T X)^{-1} X^T y$$):**
+   * *Complexity:* Forming $$X^T X$$ takes $$O(n d^2)$$ and inverting it takes $$O(d^3)$$.
+   * *Limitations:* Fails when $$X^T X$$ is singular (perfect multicollinearity or $$d > n$$), squares the matrix condition number $$\kappa(X^T X) = \kappa(X)^2$$ (hurting numerical precision), and becomes infeasible when $$d \ge 10^4\text{–}10^5$$.
+2. **QR / SVD Decomposition (Used by `sklearn.LinearRegression` & `numpy.linalg.lstsq`):**
+   * Avoids forming $$X^T X$$ explicitly, handles rank-deficient/underdetermined cases ($$d > n$$) by returning the **minimum-norm** Moore-Penrose pseudoinverse solution $$\hat{\beta} = X^+ y$$, and stays numerically stable at $$O(nd^2)$$ cost.
+3. **Gradient Descent / SGD / Conjugate Gradient:**
+   * Scales linearly in features $$O(n d)$$ per pass (or $$O(bd)$$ per mini-batch), requires no $$O(d^2)$$ matrix storage, and easily accommodates huge $$d$$ (e.g., 100K+ sparse TF-IDF columns), out-of-core streaming, or non-differentiable L1 penalties.
+
+</details>
+
+<details>
+
+<summary>[OLX] Interpreting Linear Model Weights and the Intercept Safely</summary>
+
+In a linear regression model $$\hat{y} = w_0 + w_1 x_1 + w_2 x_2$$, (1) what is the meaning of the intercept $$w_0$$, and (2) if $$|w_1| > |w_2|$$, can you conclude that feature $$x_1$$ is more important than $$x_2$$?
+
+**Answer**
+
+1. **Meaning of the Intercept ($$w_0$$):** The expected value of $$\hat{y}$$ when **all features equal zero** ($$x_1 = x_2 = 0$$).
+   * *Caveat:* If `x = 0` is outside the domain (e.g., predicting house price when `sqft = 0` or medical risk when `age = 0`), $$w_0$$ is not physically meaningful on its own unless you first **mean-center** features (then $$w_0$$ equals the predicted outcome at the average sample!).
+2. **Does $$|w_1| > |w_2|$$ Mean $$x_1$$ Is More Important? No—three traps!**
+   * **Feature Scale:** Changing `distance` from meters to kilometers multiplies its weight by `1,000` without changing importance at all! You must standardize features (Z-score) to compare standardized $$\beta$$ weights.
+   * **Multicollinearity:** If $$x_1$$ and $$x_2$$ are strongly correlated, OLS can split their combined effect arbitrarily (e.g., $$w_1 = +50, w_2 = -49$$), inflating magnitudes wildly.
+   * **Range & Sparsity:** A rare binary indicator with large weight may explain far less total target variance across the population than a common continuous variable with a moderate weight.
+
+</details>
+
 ---
 
 ## Related Chapters

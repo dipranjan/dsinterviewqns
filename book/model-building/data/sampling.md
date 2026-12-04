@@ -28,6 +28,75 @@ In **Oversampling** we try to duplicate the other classes' rows to be equal to t
 
 However, there is a caveat, over-sampling can cause overfitting and in case of under-sampling it can result in loss of information.
 
+## Questions
+
+<details>
+
+<summary>[META] Sampling With vs. Without Replacement in ML Workflows</summary>
+
+Compare sampling with replacement vs. sampling without replacement, and give concrete examples of where each is used in machine learning (bootstrapping, mini-batch SGD, and train/test splitting).
+
+**Answer**
+
+* **Sampling With Replacement:** Each drawn observation stays in the pool and can be drawn multiple times (independent, identically distributed draws).
+  * *Where used:* **Bootstrap / Bagging** (Random Forest draws $$N$$ samples with replacement per tree, leaving ~$$e^{-1} \approx 36.8\%$$ out-of-bag samples), **oversampling minority classes**, and **weighted importance sampling**.
+* **Sampling Without Replacement:** Once drawn, an observation cannot be picked again in the same draw/epoch.
+  * *Where used:* **Train/Validation/Test splitting** (having the same row in train and test causes catastrophic data leakage!), **mini-batch SGD epochs** (shuffling and visiting every training sample once per epoch guarantees equal weight per sample and lower gradient variance than with-replacement SGD).
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Stratified, Cluster, and Reservoir Sampling for Massive Streams</summary>
+
+Suppose you have a stream of 1 billion search queries of unknown total length and need a uniform random sample of exactly $$k = 10,000$$ queries in a single pass with $$O(k)$$ memory. How does Reservoir Sampling solve this, and when would you instead use Stratified or Cluster sampling?
+
+**Answer**
+
+1. **Reservoir Sampling (Uniform Single-Pass Stream Sampling):**
+   * Store the first $$k$$ incoming items in an array `reservoir[0..k-1]`.
+   * For each subsequent item $$i$$ (1-indexed, $$i > k$$), generate a random integer $$j \in \{1, \dots, i\}$$ uniformly. If $$j \le k$$, replace `reservoir[j - 1] = item_i`.
+   * *Proof sketch:* Item $$i$$ enters with probability $$\frac{k}{i}$$ and survives all later steps $$t = i+1, \dots, N$$ with probability $$\prod_{t=i+1}^{N} \left(1 - \frac{1}{t}\right) = \frac{i}{N}$$, so every item has exact probability $$\frac{k}{i} \cdot \frac{i}{N} = \frac{k}{N}$$!
+2. **Stratified Sampling:** Partition data into homogeneous strata (e.g., country, device, rare class) and sample within each—guaranteeing minority representation and **lower estimator variance** than simple random sampling.
+3. **Cluster Sampling:** Randomly sample whole groups/clusters (e.g., cities or schools) and observe everyone inside—cheaper logistically and preserves network/geo boundaries (used in cluster-randomized A/B tests), at the cost of higher variance if intra-cluster correlation is high.
+
+</details>
+
+<details>
+
+<summary>[STANFORD] Sample Duplication: When Removing Duplicates Helps vs. Hurts</summary>
+
+You discover duplicate rows in your dataset. Should you always deduplicate the training set and test set? What happens to linear/logistic regression or evaluation metrics if every row in the training set or test set is duplicated?
+
+**Answer**
+
+1. **Deduplicating Training Data (Depends on Source!):**
+   * *Remove* duplicates if they stem from logging bugs, repeated scraper fetches, or near-duplicate web boilerplate (prevents overfitting to repeated text and leaks across train/test splits!).
+   * *Keep* (or encode via sample weights) duplicates if they represent genuinely distinct real-world events that happen to share identical feature vectors (e.g., two different customers with the same age/plan buying a product)—otherwise you distort true class priors $$P(Y \mid X)$$!
+2. **Duplicating Every Row in Train vs. Test:**
+   * *In the test set:* Simply scales counts by 2; averages like accuracy, MSE, and ROC-AUC remain **unchanged** (unless duplicates only occur unevenly, biasing metrics toward duplicated subgroups, or if train rows leak into test!).
+   * *In the training set:* Unregularized OLS/Logistic Regression MLE is unchanged (sum of gradients scales by 2), **but regularized models shrink less** because doubling the data loss while keeping penalty $$\lambda \|\theta\|^2$$ fixed is equivalent to halving regularization strength $$\lambda \to \lambda / 2$$!
+
+</details>
+
+<details>
+
+<summary>[DATABRICKS] Active Learning Under a Fixed Human Labeling Budget</summary>
+
+You have 10 million unlabeled user comments and budget to label only 100,000 of them. How do you select which 100K examples to label instead of pure random sampling?
+
+**Answer**
+
+Combining **stratified/weighted sampling** with **Active Learning** yields far higher model accuracy per labeling dollar than uniform random sampling:
+
+1. **Seed Set (10–20% of budget):** Start with a stratified random sample across time, topics, and user segments to build an unbiased baseline model and an untouched **golden evaluation set** (never select the eval set via active learning, or metrics become biased!).
+2. **Iterative Active Learning (Pool-Based Sampling):** Score remaining unlabeled items with the current model and prioritize high-value examples:
+   * **Uncertainty Sampling:** Pick samples near the decision boundary—highest entropy $$-\sum p \log p$$ or smallest margin $$|P(\hat{y}_1) - P(\hat{y}_2)|$$.
+   * **Query-by-Committee (Disagreement):** Train an ensemble (or MC Dropout) and pick examples where models disagree most.
+   * **Diversity / Core-Set Filtering:** Cluster uncertain candidates in embedding space so you don't waste budget labeling 1,000 near-identical borderline comments.
+
+</details>
+
 ---
 
 ## Related Chapters

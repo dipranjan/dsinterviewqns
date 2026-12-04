@@ -420,6 +420,125 @@ Divide total required samples ($$2N$$ for a 50/50 split) by daily eligible traff
 
 </details>
 
+<details>
+
+<summary>[MICROSOFT] Sample Ratio Mismatch (SRM): Diagnosis & Chi-Square Test</summary>
+
+You launch a 50/50 A/B test. After one week, Control has `100,450` users and Treatment has `98,950` users. How do you test whether this split is broken (Sample Ratio Mismatch), and what engineering bugs usually cause SRM?
+
+**Answer**
+
+Even a tiny ~0.75% imbalance at large scale is a massive red flag! Run a **Pearson Chi-Square Goodness-of-Fit Test** against the expected 50/50 counts ($$E_C = E_T = \frac{100450 + 98950}{2} = 99,700$$):
+
+$$\chi^2 = \frac{(100450 - 99700)^2}{99700} + \frac{(98950 - 99700)^2}{99700} = \frac{750^2 + (-750)^2}{99700} = \frac{1,125,000}{99700} \approx 11.28$$
+
+With $$\text{df} = 1$$, the critical value at $$\alpha = 0.001$$ is $$10.83$$ (here $$p \approx 0.0008 \ll 0.001$$)—confirming a **severe SRM**! **Never trust or ship** an experiment with SRM, because any observed metric lift is likely confounded by selection bias.
+
+**Common Root Causes of SRM:**
+
+1. **Differential Latency / Redirect Drop-off:** Treatment adds a heavy client redirect or crashes on older iOS/Android versions before logging the exposure event. *(For example, if 1% of Treatment users on slow mobile connections bounce during a redirect before firing the exposure ping, Treatment loses its lowest-engagement users—making Treatment's conversion rate look artificially **higher** even if the feature is terrible!)*
+2. **Triggering After vs. Before Assignment:** Logging exposure only when a user opens a treatment-specific modal that doesn't exist in control.
+3. **Bot Filtering / Hashing Collisions:** Reusing a user-ID hash salt from a previous overlapping test, or bots disproportionately hitting one variant and getting stripped downstream.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Why Run an A/A Test?</summary>
+
+Why would a product team intentionally spend time and traffic running an **A/A test** where both Control and Treatment receive the exact same experience?
+
+**Answer**
+
+An A/A test acts as a **sanity check and calibration probe** for the entire experimentation platform—since the true treatment effect is guaranteed to be zero ($$\Delta = 0$$):
+
+1. **Verifies Randomization & Telemetry Pipelines:** Catches Sample Ratio Mismatch (SRM), broken logging hooks, caching bugs, and cross-bucket contamination before high-stakes product tests launch.
+2. **Checks Empirical False Positive Rate:** Under $$\alpha = 0.05$$, roughly 5% of repeated A/A tests should show $$p < 0.05$$. If you see 15–20% false positives, your variance estimator is wrong (e.g., you randomized by **user**—say 1,000 users generating 20 page views each—but plugged $$N = 20{,}000$$ page views into the standard error formula instead of clustering by user, artificially shrinking SE by $$\sqrt{20} \approx 4.5\times$$!).
+3. **Estimates Baseline Variance & Historical Covariates:** Measures empirical metric variance for future power calculations and validates variance-reduction pipelines (like CUPED).
+
+</details>
+
+<details>
+
+<summary>[LINKEDIN] Designing an A/B Test for an Opt-In Feature</summary>
+
+You want to evaluate the causal impact of a new **opt-in** feature (say, a new AI writing assistant that users must voluntarily enable). If you simply compare users who turned it on vs. those who didn't, your estimate is severely biased. How do you test it properly?
+
+**Answer**
+
+Comparing self-selected opt-in users against non-adopters suffers from **selection bias** (power users opt in more often and would already retain higher without the feature!).
+
+**Correct Experimental Design (Encouragement / Intent-to-Treat Design):**
+
+1. **Randomize Eligibility, Not Adoption:** Randomly assign eligible users 50/50 into Treatment (can see/enable the feature, optionally nudged with a banner) vs. Control (feature unavailable).
+2. **Primary Analysis — Intent-to-Treat (ITT):** Compare **all** Treatment users against **all** Control users regardless of whether Treatment users opted in. Because randomization is preserved, ITT gives an **unbiased** estimate of launching the feature to the population (diluted if adoption is low).
+3. **Effect Among Compliers — CACE / LATE (Instrumental Variables):** Assuming Control users cannot access the feature (zero crossovers) and Treatment assignment affects the outcome only through feature usage (exclusion restriction), scale the ITT lift by the adoption rate $$r_{\text{adopt}}$$:
+
+$$\widehat{\text{CACE}} = \frac{\bar{Y}_{\text{treat}} - \bar{Y}_{\text{ctrl}}}{r_{\text{adopt}}}$$
+
+*Example:* If Treatment overall retention rises `+1.0%` and `25%` of Treatment users opted in, the causal lift among adopters is `+1.0% / 0.25 = +4.0%`!
+
+</details>
+
+<details>
+
+<summary>[UBER] Handling Extremely Right-Skewed Metrics in A/B Tests (CUPED & Bootstrap)</summary>
+
+Metrics like user spend, ride bookings, or session duration are heavily right-skewed with many zeros and a few extreme whales—crushing statistical power. How do you analyze A/B tests on such metrics?
+
+**Answer**
+
+1. **CUPED (Controlled-Experiment Using Pre-Experiment Data):** Subtract out predictable pre-experiment variance using a pre-test covariate $$X_i$$ (e.g., user spend in the 14 days *before* the test starts):
+
+$$Y_i^{\text{cuped}} = Y_i - \theta (X_i - \bar{X}), \qquad \theta = \frac{\text{Cov}(Y, X)}{\text{Var}(X)}$$
+
+   Because $$X_i$$ is strictly pre-assignment, $$\mathbb{E}[Y^{\text{cuped}}] = \mathbb{E}[Y]$$ (zero bias!), while variance drops by a factor of $$(1 - \rho^2)$$—often shrinking required sample size by **30–50%**!
+2. **Metric Transformation / Outlier Capping:**
+   * **Winsorize / Cap** extreme whale values at a fixed threshold (e.g., 99th percentile pooled across variants) so one billionaire purchase doesn't flip the test result.
+   * Test **log-transformed** outcomes ($$\log(1 + Y)$$) or binary **conversion / threshold indicators** (`spend > $50`), noting that log-transform tests geometric mean/median shifts rather than arithmetic total revenue!
+3. **Non-Parametric / Bootstrap Tests:** Use **Mann-Whitney U** for rank/median shifts or **percentile/studentized bootstrap** (keeping user-level clustering intact) when sample sizes aren't large enough for CLT normality.
+
+</details>
+
+<details>
+
+<summary>[META] Testing Overlapping Experiments Simultaneously (Orthogonal Layers)</summary>
+
+You want to run two A/B tests at the same time that both modify the signup funnel (e.g., Button Color test and Headline Copy test). How can you run them concurrently without corrupting each other?
+
+**Answer**
+
+1. **Independent Hashing (Orthogonal Layers):** Assign users to Experiment A using `hash(user_id + "salt_A")` and to Experiment B using `hash(user_id + "salt_B")`. Because the hashes are independent, users split evenly across all $$2 \times 2$$ cells (`A0B0`, `A0B1`, `A1B0`, `A1B1`), keeping marginal comparisons unbiased **if there is no interaction effect**.
+2. **Watch for Interaction Effects (Factorial Analysis):** If Button Color and Headline Copy interfere (say, white text on a white button!), check for interaction in a regression:
+
+$$Y = \beta_0 + \beta_1 T_A + \beta_2 T_B + \beta_3 (T_A \cdot T_B) + \epsilon$$
+
+   If $$\beta_3$$ is significant or the two changes physically collide on the same UI component, place both tests inside the **same mutually exclusive layer** (splitting traffic 33/33/33 across Control, A-only, B-only, or testing full $$2 \times 2$$ combinations).
+
+</details>
+
+<details>
+
+<summary>[NETFLIX] Multi-Variant Testing (20+ Variants) and Multiple Comparison Control</summary>
+
+You want to test 20+ landing page variations simultaneously. Why does standard pairwise testing at $$\alpha = 0.05$$ fail, and how do you run this cleanly?
+
+**Answer**
+
+**The Multiple Testing Trap:** With 20 variants compared against Control (20 independent null tests), even if every single variant has zero true effect, the probability of seeing **at least one** false positive at $$\alpha = 0.05$$ is:
+
+$$P(\ge 1\text{ false positive}) = 1 - (1 - 0.05)^{20} \approx 64.2\%$$
+
+**Best Practices:**
+
+1. **Statistical Multiplicity Corrections:**
+   * **Bonferroni (Controls Family-Wise Error Rate — FWER):** Test each comparison at $$\alpha / m = 0.05 / 20 = 0.0025$$. Very conservative (hurts power).
+   * **Benjamini–Hochberg (Controls False Discovery Rate — FDR):** Ranks p-values $$p_{(1)} \le \dots \le p_{(m)}$$ and compares against $$\frac{k}{m}\alpha$$—far better power when screening many candidates. *(Example: With 20 variants and $$\alpha = 0.05$$, Bonferroni demands every winner clear `p < 0.0025`; under Benjamini-Hochberg, the top-ranked variant needs `0.0025`, the 2nd needs `0.005`, the 3rd needs `0.0075`, preserving far more discoveries while capping expected false discoveries at 5%.)*
+   * **Omnibus F-test / Chi-Square + Dunnett's Test:** First test whether *any* difference exists globally, then compare variants against the single Control arm.
+2. **Power & Architecture Fix:** Splitting traffic 20 ways leaves $$1/20$$ traffic per arm (requiring $$20\times$$ longer runtime!). Screen down to 3–4 strongest hypotheses first, or use **Multi-Armed Bandits (Thompson Sampling)** if the goal is fast winner selection rather than measuring exact lifts for all 20 arms.
+
+</details>
+
 ---
 
 ## Related Chapters

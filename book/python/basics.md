@@ -2302,6 +2302,184 @@ assert abs(station[0] - 1.0) < 1e-5 and abs(station[1] - 1.0) < 1e-5
 
 </details>
 
+<details>
+
+<summary>[AMAZON] Loyal Customers Across Two Days of Clickstream Logs</summary>
+
+You are given two daily clickstream log files (`day1_logs` and `day2_logs`), where each log entry is `(timestamp, page_id, customer_id)`. Return all **loyal customers**, defined as customers who:
+1. Visited the website on **both** Day 1 and Day 2, **and**
+2. Visited at least **two distinct pages total** across the two days (repeating the same page twice does not count!).
+
+Compare the $$O(n)$$ hash-map approach with the $$O(n \log n)$$ external-sort two-pointer approach when logs exceed RAM.
+
+**Answer**
+
+First notice the two subtle edge cases interviewers test here: (1) **"at least 2 unique pages total"** across both days (so visiting `p1` on Day 1 and `p2` on Day 2 qualifies, whereas `p1` twice on Day 1 + `p1` once on Day 2 does **not**), and (2) **memory optimization**: we only need to store Day 1 in a map `customer_id -> set(page_id)` capped at **2 pages**, then stream Day 2 without storing Day 2 in RAM at all!
+
+1. **In-Memory Streaming Pass — $$O(N_1 + N_2)$$ Time, $$O(U_1)$$ Space:**
+   * Read `day1_logs` into `day1_pages[cid]`, stopping additions once `len(day1_pages[cid]) == 2`.
+   * Stream `day2_logs`: if `cid` is in `day1_pages` and not yet marked loyal, `cid` is loyal iff `len(day1_pages[cid]) >= 2` OR `page_id not in day1_pages[cid]`.
+2. **External-Sort Two-Pointer Alternative (When Logs Don't Fit in RAM):**
+   * Externally sort both files by `(customer_id, page_id)` in $$O(N \log N)$$ time and $$O(1)$$ extra RAM, then run a classic **two-pointer merge** across customers (and an inner two-pointer scan to count distinct `page_id`s).
+
+**Step-by-step worked trace:**
+* Day 1 logs: `(101, "home")`, `(101, "home")`, `(102, "cart")`, `(102, "item")`, `(103, "home")`.
+  * `day1_pages` becomes `{101: {"home"}, 102: {"cart", "item"}, 103: {"home"}}`.
+* Stream Day 2 logs:
+  * `(101, "home")`: `101` has 1 Day-1 page (`"home"`), and `"home"` is already in its set → not loyal yet.
+  * `(101, "checkout")`: `"checkout"` is **not** in `{"home"}` → total distinct pages is now 2 → `101` is **loyal**!
+  * `(102, "cart")`: `102` already had 2 pages on Day 1 (`len >= 2`) → `102` is **loyal**!
+  * `(103, "home")`: `"home"` matches Day 1's only page → `103` is **not** loyal.
+* Result: `[101, 102]`.
+
+```python
+def find_loyal_customers(
+    day1_logs: list[tuple[int, str, int]],
+    day2_logs: list[tuple[int, str, int]],
+) -> list[int]:
+    """Return sorted customer IDs active on both days with >= 2 distinct pages total."""
+    day1_pages: dict[int, set[str]] = {}
+    for _, page_id, cust_id in day1_logs:
+        pages = day1_pages.setdefault(cust_id, set())
+        if len(pages) < 2:
+            pages.add(page_id)
+
+    loyal: set[int] = set()
+    for _, page_id, cust_id in day2_logs:
+        if cust_id in loyal or cust_id not in day1_pages:
+            continue
+        pages = day1_pages[cust_id]
+        if len(pages) >= 2 or page_id not in pages:
+            loyal.add(cust_id)
+
+    return sorted(loyal)
+
+
+d1 = [(1, "home", 101), (2, "home", 101), (3, "cart", 102), (4, "item", 102), (5, "home", 103)]
+d2 = [(6, "home", 101), (7, "checkout", 101), (8, "cart", 102), (9, "home", 103)]
+print(find_loyal_customers(d1, d2))  # [101, 102] (103 only saw "home")
+```
+
+</details>
+
+<details>
+
+<summary>[MICROSOFT] Uniform Random Integer 1..7 from an Unfair Coin</summary>
+
+You are given a biased coin function `unfair_coin()` that returns `1` (Heads) with unknown probability $$p \in (0, 1)$$ and `0` (Tails) with probability $$1 - p$$. Implement a function that generates an **exact uniform random integer in `1..7`**.
+
+**Answer**
+
+Solve this in two clean steps:
+
+1. **Step 1 — Debias the Coin (Von Neumann's Trick):** Flip the coin twice `(a, b)`:
+   * `P(1, 0) = p(1 - p)` and `P(0, 1) = (1 - p)p` — **exact symmetry!**
+   * If `a == b` (`(0, 0)` or `(1, 1)`), discard and repeat; if `a != b`, return `a` (`1` or `0`) with exact probability $$\frac{1}{2}$$.
+2. **Step 2 — Rejection Sampling Over 3 Fair Bits:** Draw 3 fair bits to form a uniform integer `val` in `0..7` ($$2^3 = 8$$ outcomes). If `val < 7`, return `val + 1`; if `val == 7`, reject and redraw.
+
+**Step-by-step worked trace:**
+* To get Bit 1: coin flips `(1, 1)` → tie, discard; next pair `(0, 1)` → `0 != 1`, emit `0`.
+* Repeat to get Bit 2 (`1`) and Bit 3 (`0`).
+* Combine bits `(0, 1, 0)` in binary: `(0 << 2) | (1 << 1) | 0 = 2`. Since `2 < 7`, return `2 + 1 = 3`! (If we had drawn `(1, 1, 1) = 7`, we simply discard all 3 bits and draw a fresh triplet so `1..7` remain exact $$\frac{1}{7}$$ each.)
+
+```python
+import random
+
+
+def unfair_coin(p: float = 0.37) -> int:
+    return 1 if random.random() < p else 0
+
+
+def fair_bit() -> int:
+    """Generate an unbiased 0/1 bit from a biased coin via Von Neumann debiasing."""
+    while True:
+        a, b = unfair_coin(), unfair_coin()
+        if a != b:
+            return a
+
+
+def rand1_to_7() -> int:
+    """Sample uniformly from {1, 2, 3, 4, 5, 6, 7} using rejection sampling."""
+    while True:
+        val = (fair_bit() << 2) | (fair_bit() << 1) | fair_bit()
+        if val < 7:
+            return val + 1
+```
+
+* **Expected Iterations:** Each fair bit averages $$\frac{1}{2p(1-p)}$$ pairs of coin flips, and `rand1_to_7` accepts with probability $$\frac{7}{8}$$, giving $$O(1)$$ expected flips per sample.
+
+</details>
+
+<details>
+
+<summary>[GOOGLE] Integer Square Root Without Built-In sqrt</summary>
+
+Given a non-negative integer $$x$$, implement `int_sqrt(x)` returning $$\lfloor \sqrt{x} \rfloor$$ without using built-in exponentiation or `math.sqrt`.
+
+**Answer**
+
+Since $$f(m) = m^2$$ is strictly increasing on $$m \ge 0$$, **binary search** on `[1, x // 2]` finds the largest integer `mid` with `mid * mid <= x` in $$O(\log x)$$ time and $$O(1)$$ space. *(Alternatively, integer Newton's method iterates `r = (r + x // r) // 2` until `r * r <= x`.)*
+
+**Step-by-step trace for `x = 8`:**
+* Initialize `lo = 1`, `hi = 8 // 2 = 4`.
+* Iteration 1: `mid = (1 + 4) // 2 = 2`, `sq = 4 < 8` → move right: `lo = 3`.
+* Iteration 2: `mid = (3 + 4) // 2 = 3`, `sq = 9 > 8` → move left: `hi = 2`.
+* Loop stops (`lo = 3 > hi = 2`). `hi` sits right at the largest integer with `hi * hi <= 8` → return **`2`**!
+
+```python
+def int_sqrt(x: int) -> int:
+    """Return floor(sqrt(x)) for non-negative integer x in O(log x) time."""
+    if x < 0:
+        raise ValueError("x must be non-negative.")
+    if x < 2:
+        return x
+
+    lo, hi = 1, x // 2
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        sq = mid * mid
+        if sq == x:
+            return mid
+        if sq < x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return hi
+
+
+print(int_sqrt(8))   # 2
+print(int_sqrt(16))  # 4
+```
+
+</details>
+
+<details>
+
+<summary>[FACEBOOK] First Recurring Character in a String</summary>
+
+Given a string `s`, return the first character whose **second occurrence** appears earliest as you scan left to right, or `None` if all characters are unique. For example, `"pythoninterviewquestion"` returns `"n"`.
+
+**Answer**
+
+Scan left to right while tracking seen characters in a `set`. The very first character already in `seen` is the first recurring character! This runs in **$$O(n)$$ time** and **$$O(\min(n, |\Sigma|))$$ space** (where $$|\Sigma|$$ is alphabet size).
+
+```python
+def first_recurring_char(s: str) -> str | None:
+    """Return the first character to appear a second time, or None."""
+    seen: set[str] = set()
+    for ch in s:
+        if ch in seen:
+            return ch
+        seen.add(ch)
+    return None
+
+
+print(first_recurring_char("pythoninterviewquestion"))  # "n"
+print(first_recurring_char("abcdef"))                   # None
+```
+
+</details>
+
 ---
 
 ## Related Chapters

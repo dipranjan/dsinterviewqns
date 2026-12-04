@@ -244,3 +244,142 @@ A metaclass in Python is a class of a class that defines how a class behaves. A 
 
 </details>
 
+<details>
+
+<summary>[GOOGLE] Global Interpreter Lock (GIL): Threads vs. Processes vs. Asyncio</summary>
+
+What is Python's Global Interpreter Lock (GIL), why does it exist, and how do you choose between `threading`, `multiprocessing`, and `asyncio`?
+
+**Answer**
+
+The **GIL** is a mutex in CPython (standard Python) that allows only **one thread at a time** to execute Python bytecode within a single process. It exists primarily to keep CPython's reference-counting memory management thread-safe without needing fine-grained locks on every Python object.
+
+*(Note: Python 3.13 introduced experimental free-threaded builds without the GIL, though standard CPython deployments still rely on the GIL.)*
+
+| Concurrency Model | Best For | Why |
+| :--- | :--- | :--- |
+| **`threading`** | **Blocking I/O** (REST APIs, DB queries, file reads) | CPython releases the GIL while waiting on OS network/disk I/O, allowing concurrent throughput with shared memory. |
+| **`asyncio`** | **Massive concurrent I/O** (10K+ HTTP/WebSocket calls) | Single-threaded cooperative event loop avoids OS thread-switching memory overhead. |
+| **`multiprocessing` / C Extensions** | **CPU-bound tasks** (data parsing, training loops) | Spawns separate OS processes (each with its own Python interpreter and GIL) across multiple CPU cores—or delegates heavy loops to NumPy/PyTorch C/CUDA kernels that release the GIL! |
+
+**Concrete Example:** Fetching 500 web API endpoints takes ~0.5s with `asyncio`/`threading` (instead of 50s sequentially) because threads wait on the network in parallel; conversely, computing pure-Python prime factorization across 8 threads runs *no faster* (often slower) than 1 thread due to the GIL, so you use `multiprocessing.Pool`!
+
+</details>
+
+<details>
+
+<summary>[YANDEX] Dictionary Hash Tables, Time Complexity, and Hashable Keys</summary>
+
+How does Python's `dict` work under the hood, what is its time complexity, and why does using `(1, [1, 2])` as a dictionary key raise a `TypeError`?
+
+**Answer**
+
+Under the hood, a Python `dict` is implemented as a **compact open-addressing hash table** (maintaining insertion order since Python 3.7):
+
+1. Python computes `hash(key)` and masks it to find a slot in an internal array.
+2. On collision, it probes new slots deterministically until finding an empty slot or matching key (`==`).
+3. **Complexity:** Average **$$O(1)$$** for lookup, insertion, and deletion (amortized $$O(1)$$ on table resize when load factor exceeds ~2/3); worst-case $$O(n)$$ only under pathological hash collisions.
+
+**Why `(1, [1, 2])` Fails as a Key:**
+
+Dictionary keys must be **hashable**—meaning they have a fixed hash value over their lifetime (`__hash__`) and support equality (`__eq__`). Think of it like filing a folder in a cabinet labeled by its contents: if you could change the list `[1, 2]` to `[1, 99]` *after* putting it in the hash bucket, its hash would change and Python could never find it again! While a `tuple` is immutable, it is only hashable if **all of its elements are also hashable**. Because `[1, 2]` is a mutable `list`, calling `hash((1, [1, 2]))` raises `TypeError: unhashable type: 'list'`. *(Converting the inner list to a tuple `(1, (1, 2))` makes it hashable!)*
+
+</details>
+
+<details>
+
+<summary>[META] @classmethod vs. @staticmethod vs. Instance Methods</summary>
+
+Explain the difference between regular instance methods, `@classmethod`, and `@staticmethod` in Python, with a practical example of when `@classmethod` shines over `@staticmethod`.
+
+**Answer**
+
+* **Instance Method (`def f(self, ...)`):** Receives the object instance `self` automatically; can read and mutate instance state (`self.x`) as well as class state.
+* **`@classmethod` (`def f(cls, ...)`):** Receives the **class object** `cls` (not an instance) as its first argument. Ideal for **alternative constructors / factory methods** because subclasses inherit the method and receive their own `cls`!
+* **`@staticmethod` (`def f(...)`):** Receives neither `self` nor `cls`—behaves like a plain utility function namespaced inside the class for organizational clarity.
+
+```python
+class DatasetConfig:
+    def __init__(self, path: str, batch_size: int):
+        self.path = path
+        self.batch_size = batch_size
+
+    @classmethod
+    def from_dict(cls, cfg: dict):
+        # Uses cls so subclasses return an instance of the subclass!
+        return cls(path=cfg["path"], batch_size=cfg.get("batch_size", 32))
+
+    @staticmethod
+    def is_valid_path(path: str) -> bool:
+        return path.endswith((".parquet", ".csv"))
+```
+
+</details>
+
+<details>
+
+<summary>[AMAZON] Generators vs. List Comprehensions (Memory & Lazy Evaluation)</summary>
+
+Compare a Python generator expression `(x * x for x in range(10**7))` against a list comprehension `[x * x for x in range(10**7)]`. When do you use each?
+
+**Answer**
+
+* **List Comprehension (`[...]`):** **Eagerly** evaluates every element and materializes the entire list in RAM immediately ($$O(n)$$ memory). Supports indexing (`res[5]`), `len()`, and multiple passes.
+* **Generator (`(...)` or `yield`):** **Lazily** produces one item at a time on demand via `__next__()`, suspending local stack state between yields (**$$O(1)$$ memory**!). Ideal for streaming multi-gigabyte log files, batch data loaders, or pipelines piped into `sum()`, `any()`, or `itertools`.
+* *Example:* `sum([x * x for x in range(10_000_000)])` allocates ~80+ MB for the list first, whereas `sum(x * x for x in range(10_000_000))` computes the exact same total using a few hundred bytes of RAM!
+* *Caveat:* A generator is **single-use** (exhausted after one full iteration) and does not support random indexing or `len()`.
+
+</details>
+
+<details>
+
+<summary>[MICROSOFT] Python Memory Management: Reference Counting and Cyclic GC</summary>
+
+How does CPython manage memory and reclaim unused objects, and why isn't reference counting alone sufficient?
+
+**Answer**
+
+CPython uses a two-layer memory reclamation system:
+
+1. **Primary Mechanism — Reference Counting:** Every `PyObject` stores an integer `ob_refcnt` tracking how many variables, containers, or stack frames point to it. When an object's reference count drops to `0`, CPython immediately frees its memory deterministically.
+2. **Why Reference Counting Alone Fails (Reference Cycles):** Consider two nodes pointing to each other: `a = []; b = []; a.append(b); b.append(a)` (both now have `ob_refcnt == 2`). After `del a, b`, neither list is reachable from your code, yet each still holds `ob_refcnt == 1` because of the other—leaking memory forever under pure refcounting!
+3. **Secondary Mechanism — Generational Cyclic Garbage Collector (`gc`):** Periodically scans container objects (`list`, `dict`, `class` instances) split across three generations (Gen 0, 1, 2) to detect isolated reference cycles and break/free them.
+
+</details>
+
+<details>
+
+<summary>[STRIPE] Decorators in Python (with Practical Caching/Timing Example)</summary>
+
+What is a Python decorator, how does `@functools.wraps` help, and write a clean decorator that measures a function's execution time.
+
+**Answer**
+
+A **decorator** is a higher-order callable that takes a function (or class), wraps or extends its behavior without modifying its source code, and returns a replacement callable.
+
+Using `@functools.wraps(fn)` is important because it copies the original function's `__name__`, `__doc__`, and signature metadata onto the wrapper (otherwise debugging and Sphinx docs break).
+
+```python
+import functools
+import time
+
+
+def timed(fn):
+    """Log wall-clock execution time of fn."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = fn(*args, **kwargs)
+        elapsed_ms = (time.perf_counter() - start) * 1000
+        print(f"{fn.__name__} took {elapsed_ms:.2f} ms")
+        return result
+    return wrapper
+
+
+@timed
+def square_sum(n: int) -> int:
+    return sum(i * i for i in range(n))
+```
+
+</details>
+
